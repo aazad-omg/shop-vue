@@ -6,13 +6,20 @@ import {
   updateProduct,
   uploadImage,
 } from '@/services'
-import { generateSlug, validateImageFile } from '@/helpers'
-import { useCategories, useProducts } from '@/composables'
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { generateSlug } from '@/helpers'
+import { useCategories, useProductImages, useProducts } from '@/composables'
+import { X } from '@lucide/vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
   RichTextEditor,
   Select,
   SelectContent,
@@ -43,11 +50,20 @@ const route = useRoute()
 const router = useRouter()
 const isSubmitting = ref(false)
 const submitError = ref('')
-const imageInput = ref<HTMLInputElement | null>(null)
-const imageFile = ref<File | null>(null)
-const imagePreviewUrl = ref<string | null>(null)
-const imageError = ref('')
-const isDraggingImage = ref(false)
+const {
+  MAX_PRODUCT_IMAGES,
+  imageInput,
+  existingImageUrls,
+  removedImageUrls,
+  selectedImages,
+  imageError,
+  isDraggingImage,
+  totalImageCount,
+  handleImageSelection,
+  handleImageDrop,
+  imageThumbnails,
+  removeStoredImages,
+} = useProductImages()
 const {
   categories: categoryOptions,
   isLoading: categoriesLoading,
@@ -63,7 +79,6 @@ const categories = computed(() =>
 )
 
 const form = reactive({
-  image: '',
   name: '',
   slug: '',
   subtitle: '',
@@ -98,7 +113,7 @@ onMounted(async () => {
   if (!product) return
 
   form.name = product.name
-  form.image = product.image
+  existingImageUrls.value = [...product.images]
   form.slug = product.slug
   form.subtitle = product.subtitle
   form.brand = product.brand ?? ''
@@ -111,41 +126,6 @@ onMounted(async () => {
       .filter((category) => category.name === name)
       .map((category) => category.id ?? ''),
   )
-})
-
-const previewImage = computed(() => imagePreviewUrl.value || form.image)
-
-const setImageFile = (file?: File) => {
-  imageError.value = ''
-  if (!file) return
-
-  try {
-    validateImageFile(file)
-  } catch (error: unknown) {
-    imageError.value = error instanceof Error ? error.message : 'Invalid image file.'
-    return
-  }
-
-  if (imagePreviewUrl.value) URL.revokeObjectURL(imagePreviewUrl.value)
-  imageFile.value = file
-  imagePreviewUrl.value = URL.createObjectURL(file)
-}
-
-const handleImageSelection = (event: Event) => {
-  const input = event.currentTarget
-  if (!(input instanceof HTMLInputElement)) return
-
-  setImageFile(input.files?.[0])
-  input.value = ''
-}
-
-const handleImageDrop = (event: DragEvent) => {
-  isDraggingImage.value = false
-  setImageFile(event.dataTransfer?.files[0])
-}
-
-onUnmounted(() => {
-  if (imagePreviewUrl.value) URL.revokeObjectURL(imagePreviewUrl.value)
 })
 
 const publishingStatus = computed({
@@ -171,23 +151,29 @@ const v$ = useVuelidate(rules, form)
 const handleSubmit = async () => {
   if (imageError.value) return
 
+  if (!totalImageCount()) {
+    imageError.value = 'Please add a product image.'
+    return
+  }
+
   const isValid = await v$.value.$validate()
   if (!isValid || form.price === null || form.stock === null) return
 
   isSubmitting.value = true
   submitError.value = ''
 
-  let uploadedImagePath: string | null = null
+  const uploadedImagePaths: string[] = []
   let productSaved = false
   try {
-    let image = form.image
-    if (imageFile.value) {
-      uploadedImagePath = await uploadImage(imageFile.value, { bucket: 'products' })
-      image = getPublicImageUrl('products', uploadedImagePath)
+    const newImageUrls: string[] = []
+    for (const { file } of selectedImages.value) {
+      const path = await uploadImage(file, { bucket: 'products' })
+      uploadedImagePaths.push(path)
+      newImageUrls.push(getPublicImageUrl('products', path))
     }
 
     const productInput = {
-      ...(imageFile.value ? { image } : {}),
+      images: [...existingImageUrls.value, ...newImageUrls],
       name: form.name.trim(),
       slug: form.slug.trim(),
       subtitle: form.subtitle.trim(),
@@ -207,13 +193,16 @@ const handleSubmit = async () => {
       toast.success('Product added successfully')
     }
     productSaved = true
+    await removeStoredImages(removedImageUrls.value)
     await router.push({ name: 'admin-products' })
   } catch (error) {
-    if (uploadedImagePath && !productSaved && props.mode === 'create') {
-      try {
-        await removeImage('products', uploadedImagePath)
-      } catch (cleanupError) {
-        console.error('Could not remove uploaded product image:', cleanupError)
+    if (uploadedImagePaths.length && !productSaved) {
+      for (const path of uploadedImagePaths) {
+        try {
+          await removeImage('products', path)
+        } catch (cleanupError) {
+          console.error('Could not remove uploaded product image:', cleanupError)
+        }
       }
     }
     submitError.value =
@@ -244,17 +233,20 @@ const handleSubmit = async () => {
 
       <div class="space-y-6">
         <div class="">
-          <span class="mb-2 block text-sm font-medium text-stone-700">Product image</span>
+          <span class="mb-2 block text-sm font-medium text-stone-700">
+            Product image <span class="text-red-700" aria-hidden="true">*</span>
+          </span>
           <input
             ref="imageInput"
             class="sr-only"
             type="file"
+            multiple
             accept="image/jpeg,image/png,image/webp"
-            aria-label="Choose a product image"
+            aria-label="Choose product images"
             @change="handleImageSelection"
           />
           <div
-            class="flex min-h-80 items-center justify-center rounded-xl border-2 border-dashed p-8 transition-colors"
+            class="flex min-h-80 flex-col items-center justify-center gap-6 rounded-xl border-2 border-dashed p-8 transition-colors"
             :class="
               isDraggingImage
                 ? 'border-stone-500 bg-stone-50'
@@ -265,28 +257,76 @@ const handleSubmit = async () => {
             @drop.prevent="handleImageDrop"
           >
             <div class="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-              <img
-                v-if="previewImage"
-                :src="previewImage"
-                alt="Product image preview"
-                class="size-24 rounded-lg border border-stone-200 object-cover"
-              />
-              <div v-else class="flex size-24 items-center justify-center rounded-lg bg-stone-100">
-                <span class="text-xs text-stone-500">No image</span>
-              </div>
               <div>
-                <p class="text-sm text-stone-600">Drag and drop an image here, or</p>
+                <p class="text-base font-medium text-stone-900">Drag and drop an image here, or</p>
                 <Button
                   type="button"
-                  variant="link"
-                  class="mt-1 h-auto px-0 py-0 text-sm text-stone-900"
+                  variant="outline"
+                  class="mt-3 h-10 px-4 text-sm font-semibold text-stone-900"
                   @click="imageInput?.click()"
                 >
                   Choose file
                 </Button>
-                <p class="mt-1 text-xs text-stone-500">JPG, PNG, or WebP. Maximum size: 2 MB.</p>
+                <p class="mt-3 text-sm text-stone-600">
+                  JPG, PNG, or WebP. Up to {{ MAX_PRODUCT_IMAGES }} images, 2 MB each.
+                </p>
               </div>
             </div>
+            <ul
+              v-if="imageThumbnails.length"
+              aria-label="Selected product images"
+              class="grid w-full grid-cols-3 gap-3 sm:grid-cols-6"
+            >
+              <li v-for="(image, index) in imageThumbnails" :key="image.key" class="group relative">
+                <Dialog>
+                  <DialogTrigger as-child>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      :aria-label="`Preview product image ${index + 1}`"
+                      class="block h-auto w-full rounded-lg p-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-600"
+                    >
+                      <img
+                        :src="image.src"
+                        :alt="`Product image ${index + 1}`"
+                        class="aspect-square w-full rounded-lg border border-stone-200 object-cover"
+                      />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent
+                    class="border-0 bg-transparent text-white shadow-none sm:max-w-3xl [&_[data-slot=dialog-close]]:bg-transparent! [&_[data-slot=dialog-close]]:text-white!"
+                  >
+                    <DialogHeader>
+                      <DialogTitle class="break-all pr-8">
+                        {{ image.name.trim() || `Product image ${index + 1}` }}
+                      </DialogTitle>
+                      <DialogDescription class="sr-only">
+                        Preview of product image {{ index + 1 }}.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <img
+                      :src="image.src"
+                      :alt="`Product image ${index + 1}`"
+                      class="max-h-[70vh] w-full rounded-lg object-contain"
+                    />
+                  </DialogContent>
+                </Dialog>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon-xs"
+                  :aria-label="`Remove product image ${index + 1}`"
+                  class="absolute -top-2 -right-2 rounded-full opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:bg-destructive"
+                  @click.stop="image.onRemove()"
+                >
+                  <X aria-hidden="true" :stroke-width="3.5" />
+                </Button>
+                <span v-if="index === 0" class="mt-1 block text-center text-xs text-stone-500">
+                  Primary
+                </span>
+              </li>
+            </ul>
           </div>
           <p v-if="imageError" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
             {{ imageError }}

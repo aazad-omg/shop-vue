@@ -15,7 +15,7 @@ type Props = {
 const props = withDefaults(defineProps<Props>(), {
   product: () => ({
     id: 0,
-    image: '',
+    images: [],
     name: '',
     slug: '',
     subtitle: '',
@@ -33,7 +33,7 @@ const isAboveMd = useMediaQuery('(min-width: 48rem)')
   <Card class="group w-full overflow-hidden gap-0 p-0 transition-shadow hover:shadow-md">
     <div class="relative">
       <img
-        :src="props.product.image || fallbackImage"
+        :src="props.product.images[0] || fallbackImage"
         :alt="props.product.name"
         loading="lazy"
         class="h-72 w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
@@ -69,7 +69,7 @@ const isAboveMd = useMediaQuery('(min-width: 48rem)')
     </CardHeader>
 
     <CardContent class="px-4 pt-3 pb-4">
-      <p class="text-sm text-gray-600 line-clamp-2">{{ props.product.description }}</p>
+      <p class="min-h-10 text-sm text-gray-600 line-clamp-2">{{ props.product.description }}</p>
       <div class="mt-3 flex items-center justify-between">
         <p class="text-sm text-amber-500" role="img" aria-label="Rating">⭐</p>
         <p class="flex items-center text-lg font-bold text-brand">

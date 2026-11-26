@@ -20,7 +20,6 @@ import {
   Button,
   Card,
   CardDescription,
-  CardTitle,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -170,12 +169,10 @@ const memberSince = computed(() => {
   <main class="min-h-screen bg-amber-50 px-4 py-8 sm:px-8 sm:py-12 flex justify-center">
     <Card class="w-full max-w-4xl border-stone-200/80 px-5 shadow-sm sm:px-8 gap-0">
       <CardHeader class="items-center">
-        <CardTitle>
-          <header class="border-b border-stone-200 pb-2">
-            <h1 class="mt-2 text-3xl text-brand sm:text-4xl">Profile</h1>
-            <p class="mt-2 text-stone-600">View and update your account details.</p>
-          </header>
-        </CardTitle>
+        <header class="border-b border-stone-200 pb-2">
+          <h1 class="mt-2 text-3xl text-brand sm:text-4xl">Profile</h1>
+          <CardDescription class="mt-2 text-base text-stone-600">View and update your account details.</CardDescription>
+        </header>
       </CardHeader>
 
       <CardContent class="items-center">

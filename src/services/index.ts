@@ -1,4 +1,5 @@
 export {
+  getImagePathFromPublicUrl,
   getPublicImageUrl,
   getSignedImageUrl,
   removeImage,

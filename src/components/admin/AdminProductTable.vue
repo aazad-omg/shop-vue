@@ -59,6 +59,9 @@ const table = useTable({
   features,
   data: computed(() => props.products),
   columns,
+  initialState: {
+    sorting: [{ id: 'name', desc: false }],
+  },
 })
 
 const nameColumn = table.getColumn('name')
@@ -66,12 +69,12 @@ const priceColumn = table.getColumn('price')
 
 function toggleNameSort() {
   if (!nameColumn) return
-  nameColumn.toggleSorting(nameColumn.getIsSorted() !== 'asc')
+  nameColumn.toggleSorting(nameColumn.getIsSorted() !== 'desc')
 }
 
 function togglePriceSort() {
   if (!priceColumn) return
-  priceColumn.toggleSorting(priceColumn.getIsSorted() !== 'asc')
+  priceColumn.toggleSorting(priceColumn.getIsSorted() !== 'desc')
 }
 </script>
 
@@ -119,7 +122,7 @@ function togglePriceSort() {
           <TableCell class="px-5 py-3.5">
             <div class="flex items-center gap-3">
               <img
-                :src="row.original.image"
+                :src="row.original.images[0]"
                 :alt="row.original.name"
                 class="size-11 rounded-xl bg-stone-100 object-cover"
               />

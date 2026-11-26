@@ -1,4 +1,5 @@
 export { useCategories } from './useCategories'
 export { useImageUpload } from './useImageUpload'
 export { usePasswordStrength } from './usePasswordStrength'
+export { useProductImages } from './useProductImages'
 export { useProducts } from './useProducts'
