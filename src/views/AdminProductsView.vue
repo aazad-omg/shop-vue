@@ -42,6 +42,14 @@ watch(
   },
   { immediate: true },
 )
+
+function handleProductDeleted() {
+  if (products.value.length === 1 && currentPage.value > 1) {
+    currentPage.value -= 1
+    return
+  }
+  fetchProducts(currentPage.value)
+}
 </script>
 
 <template>
@@ -115,7 +123,12 @@ watch(
       <p v-if="error" role="alert" class="px-5 py-4 text-sm text-rose-700">
         Could not load products: {{ error }}
       </p>
-      <AdminProductTable v-else :products="products" :loading="isLoading" />
+      <AdminProductTable
+        v-else
+        :products="products"
+        :loading="isLoading"
+        @deleted="handleProductDeleted"
+      />
       <div
         class="flex flex-col items-center justify-between gap-3 border-t border-stone-100 px-5 py-3 sm:flex-row"
       >

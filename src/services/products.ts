@@ -90,6 +90,16 @@ export async function deleteCategory(id: string): Promise<void> {
   if (response.error) throw response.error
 }
 
+export async function deleteProduct(id: number): Promise<void> {
+  const categoriesResponse = await supabase.from('product_categories').delete().eq('product_id', id)
+
+  if (categoriesResponse.error) throw categoriesResponse.error
+
+  const response = await supabase.from('products').delete().eq('id', id)
+
+  if (response.error) throw response.error
+}
+
 export async function createProduct(product: CreateProductInput): Promise<void> {
   const { categories, ...productData } = product
   const response = await supabase.from('products').insert(productData).select('id').single()

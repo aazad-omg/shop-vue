@@ -10,9 +10,17 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { Pencil as EditIcon, Ellipsis } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { toast } from 'vue-sonner'
 import {
   Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,6 +41,7 @@ import {
 
 import type { AdminProduct } from '@/types/admin'
 import type { Product } from '@/types'
+import { deleteProduct } from '@/services'
 import TableHeadSorter from './TableHeadSorter.vue'
 
 type AdminProductRow = Product & Partial<Pick<AdminProduct, 'sku' | 'stock' | 'status'>>
@@ -41,6 +50,37 @@ const props = defineProps<{
   products: AdminProductRow[]
   loading?: boolean
 }>()
+
+const emit = defineEmits<{
+  deleted: []
+}>()
+
+const productToDelete = ref<AdminProductRow | null>(null)
+const isDeleteDialogOpen = ref(false)
+const isDeleting = ref(false)
+
+function requestDeleteProduct(product: AdminProductRow) {
+  productToDelete.value = product
+  isDeleteDialogOpen.value = true
+}
+
+async function confirmDeleteProduct() {
+  const product = productToDelete.value
+  if (!product || isDeleting.value) return
+
+  isDeleting.value = true
+  try {
+    await deleteProduct(product.id)
+    toast.success('Product deleted')
+    isDeleteDialogOpen.value = false
+    productToDelete.value = null
+    emit('deleted')
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : 'Failed to delete product')
+  } finally {
+    isDeleting.value = false
+  }
+}
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -190,7 +230,11 @@ function togglePriceSort() {
                 <DropdownMenuItem class="cursor-pointer px-3 py-2 text-amber-700">
                   Archive
                 </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" class="cursor-pointer px-3 py-2">
+                <DropdownMenuItem
+                  variant="destructive"
+                  class="cursor-pointer px-3 py-2"
+                  @select="requestDeleteProduct(row.original)"
+                >
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -200,4 +244,38 @@ function togglePriceSort() {
       </template>
     </TableBody>
   </Table>
+
+  <Dialog v-model:open="isDeleteDialogOpen">
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle class="text-brand-900">Delete product?</DialogTitle>
+        <DialogDescription>
+          Are you sure you want to delete
+          <span class="font-bold">"{{ productToDelete?.name }}"</span>? This action cannot be
+          undone.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <DialogClose as-child>
+          <Button
+            type="button"
+            variant="outline"
+            class="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50"
+            :disabled="isDeleting"
+          >
+            Cancel
+          </Button>
+        </DialogClose>
+        <Button
+          type="button"
+          variant="destructive"
+          class="rounded-xl bg-rose-700 hover:bg-rose-800"
+          :disabled="isDeleting || !productToDelete"
+          @click="confirmDeleteProduct"
+        >
+          {{ isDeleting ? 'Deleting...' : 'Delete product' }}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>

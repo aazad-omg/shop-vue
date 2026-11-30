@@ -11,6 +11,7 @@ export {
   fetchCategories,
   createCategory,
   deleteCategory,
+  deleteProduct,
   fetchProductById,
   fetchProductBrands,
   fetchProducts,
