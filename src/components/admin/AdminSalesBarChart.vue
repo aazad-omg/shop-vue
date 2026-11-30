@@ -16,10 +16,7 @@ const props = withDefaults(defineProps<{ sales?: SalesPoint[] }>(), { sales: () 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' })
-const formatMonth = (period: string) => {
-  const [year, month] = period.split('-').map(Number)
-  return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)))
-}
+const formatMonth = (period: string) => monthFormatter.format(new Date(`${period}-01T00:00:00Z`))
 
 const chartData = computed(() => {
   const peak = Math.max(0, ...props.sales.map((sale) => sale.amount))
