@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  ArrowUpRight,
   CalendarDays,
   ClipboardList,
   Package,
@@ -11,25 +10,19 @@ import {
 import { onClickOutside } from '@vueuse/core'
 import { getLocalTimeZone, today } from '@internationalized/date'
 import type { DateRange } from 'reka-ui'
-import { RouterLink } from 'vue-router'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import {
   AdminMetricCard,
-  AdminProductTable,
-  AdminSalesChart,
+  AdminOrderDoughnut,
+  AdminSalesBarChart,
   Button,
   RangeCalendar,
 } from '@/components'
-
-import { useProducts } from '@/composables'
-const {
-  products,
-  isLoading: productsLoading,
-  error: productsError,
-  fetchProducts,
-} = useProducts({
-  limit: 5,
-})
+import {
+  catalogueSnapshot,
+  dailyOrderStats,
+} from '@/services/mockAnalytics'
+import type { DailyOrderStats, OrderStatusCount, SalesPoint } from '@/types/analytics'
 
 const isCalendarOpen = ref(false)
 const calendarPicker = ref<HTMLElement | null>(null)
@@ -66,7 +59,77 @@ const handleRangeChange = (range: DateRange) => {
 
 onClickOutside(calendarPicker, closeCalendar)
 
-onMounted(() => fetchProducts())
+type DayTotals = Omit<DailyOrderStats, 'date'>
+
+const sumDays = (days: DailyOrderStats[]): DayTotals =>
+  days.reduce(
+    (totals, day) => ({
+      orders: totals.orders + day.orders,
+      completed: totals.completed + day.completed,
+      processing: totals.processing + day.processing,
+      cancelled: totals.cancelled + day.cancelled,
+      sales: totals.sales + day.sales,
+    }),
+    { orders: 0, completed: 0, processing: 0, cancelled: 0, sales: 0 },
+  )
+
+const percentChange = (current: number, previous: number) =>
+  previous === 0 ? 0 : Math.round(((current - previous) / previous) * 1000) / 10
+
+// Only update the applied range once both dates are chosen, so a half-picked range keeps the last valid data.
+const appliedRange = shallowRef({
+  start: localToday.subtract({ days: 29 }).toString(),
+  end: localToday.toString(),
+})
+watch(dateRange, ({ start, end }) => {
+  if (start && end) appliedRange.value = { start: start.toString(), end: end.toString() }
+})
+
+const periods = computed(() => {
+  const { start, end } = appliedRange.value
+  const current = dailyOrderStats.filter((day) => day.date >= start && day.date <= end)
+  const startIndex = dailyOrderStats.findIndex((day) => day.date >= start)
+  const previous =
+    startIndex === -1
+      ? []
+      : dailyOrderStats.slice(Math.max(0, startIndex - current.length), startIndex)
+
+  return { current, previousTotals: sumDays(previous), totals: sumDays(current) }
+})
+
+const numberFormatter = new Intl.NumberFormat('en-US')
+const formatChange = (percent: number) => `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}%`
+
+const metrics = computed(() => {
+  const { totals, previousTotals } = periods.value
+  return {
+    totalSales: `NPR ${numberFormatter.format(totals.sales)}`,
+    totalSalesChange: formatChange(percentChange(totals.sales, previousTotals.sales)),
+    orders: numberFormatter.format(totals.orders),
+    ordersChange: formatChange(percentChange(totals.orders, previousTotals.orders)),
+    activeProducts: String(catalogueSnapshot.activeProducts),
+    newProductsThisMonth: `+${catalogueSnapshot.newProductsThisMonth}`,
+    lowStock: `${catalogueSnapshot.lowStockCount} items`,
+  }
+})
+
+const salesByMonth = computed<SalesPoint[]>(() => {
+  const amountByMonth = new Map<string, number>()
+  for (const day of dailyOrderStats) {
+    const period = day.date.slice(0, 7)
+    amountByMonth.set(period, (amountByMonth.get(period) ?? 0) + day.sales)
+  }
+  return Array.from(amountByMonth, ([period, amount]) => ({ period, amount }))
+})
+
+const orderStatuses = computed<OrderStatusCount[]>(() => {
+  const { completed, processing, cancelled } = sumDays(dailyOrderStats)
+  return [
+    { status: 'completed', count: completed },
+    { status: 'processing', count: processing },
+    { status: 'cancelled', count: cancelled },
+  ]
+})
 </script>
 
 <template>
@@ -112,8 +175,8 @@ onMounted(() => fetchProducts())
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <AdminMetricCard
         label="Total sales"
-        value="NPR 284,500"
-        change="+12.8%"
+        :value="metrics.totalSales"
+        :change="metrics.totalSalesChange"
         comparison="vs. previous period"
         tone="green"
       >
@@ -121,8 +184,8 @@ onMounted(() => fetchProducts())
       </AdminMetricCard>
       <AdminMetricCard
         label="Orders"
-        value="1,284"
-        change="+8.2%"
+        :value="metrics.orders"
+        :change="metrics.ordersChange"
         comparison="vs. previous period"
         tone="blue"
       >
@@ -130,8 +193,8 @@ onMounted(() => fetchProducts())
       </AdminMetricCard>
       <AdminMetricCard
         label="Active products"
-        value="86"
-        change="+4"
+        :value="metrics.activeProducts"
+        :change="metrics.newProductsThisMonth"
         comparison="added this month"
         tone="violet"
       >
@@ -139,7 +202,7 @@ onMounted(() => fetchProducts())
       </AdminMetricCard>
       <AdminMetricCard
         label="Low stock"
-        value="4 items"
+        :value="metrics.lowStock"
         change="Needs attention"
         comparison="at or below 8 units"
         tone="amber"
@@ -148,7 +211,7 @@ onMounted(() => fetchProducts())
       </AdminMetricCard>
     </div>
 
-    <div class="grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(270px,0.8fr)]">
+    <div class="grid gap-6 xl:grid-cols-2">
       <section class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -157,10 +220,10 @@ onMounted(() => fetchProducts())
           </div>
           <div class="flex items-center gap-2 text-emerald-700">
             <TrendingUp class="size-4" />
-            <span class="text-sm font-semibold">12.8%</span>
+            <span class="text-sm font-semibold">{{ metrics.totalSalesChange }}</span>
           </div>
         </div>
-        <AdminSalesChart />
+        <AdminSalesBarChart :sales="salesByMonth" />
       </section>
 
       <section class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
@@ -170,43 +233,11 @@ onMounted(() => fetchProducts())
             <p class="mt-1 text-sm text-stone-500">Order status breakdown</p>
           </div>
           <span class="rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-500">
-            1,284 total
+            {{ metrics.orders }} total
           </span>
         </div>
-        <div class="mt-7 flex items-center gap-5">
-          <div
-            class="relative flex size-28 shrink-0 items-center justify-center rounded-full"
-            style="background: conic-gradient(#292524 0 64%, #a8a29e 64% 84%, #e7e5e4 84% 100%)"
-            role="img"
-            aria-label="Order status illustration"
-          >
-            <div class="flex size-19 flex-col items-center justify-center rounded-full bg-white">
-              <span class="text-xl font-semibold text-stone-900">1.2k</span>
-              <span class="text-[10px] text-stone-400">orders</span>
-            </div>
-          </div>
-          <div class="min-w-0 flex-1 space-y-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="flex items-center gap-2 text-stone-600">
-                <span class="size-2 rounded-full bg-stone-800"></span>Completed
-              </span>
-              <span class="font-semibold text-stone-800">64%</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="flex items-center gap-2 text-stone-600">
-                <span class="size-2 rounded-full bg-stone-400"></span>Processing
-              </span>
-              <span class="font-semibold text-stone-800">20%</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="flex items-center gap-2 text-stone-600">
-                <span class="size-2 rounded-full bg-stone-200"></span>Cancelled
-              </span>
-              <span class="font-semibold text-stone-800">16%</span>
-            </div>
-          </div>
-        </div>
-        <div class="mt-7 rounded-xl bg-stone-50 p-4">
+        <AdminOrderDoughnut :statuses="orderStatuses" />
+        <!-- <div class="mt-7 rounded-xl bg-stone-50 p-4">
           <div class="flex items-center gap-2 text-sm font-medium text-stone-800">
             <ArrowUpRight class="size-4 text-emerald-700" />
             Orders are up this month
@@ -214,28 +245,8 @@ onMounted(() => fetchProducts())
           <p class="mt-1.5 pl-6 text-xs leading-5 text-stone-500">
             This chart is a visual preview using sample analytics.
           </p>
-        </div>
+        </div> -->
       </section>
     </div>
-
-    <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6">
-        <div>
-          <h2 class="text-base font-semibold text-stone-900">Products</h2>
-          <p class="mt-1 text-sm text-stone-500">A quick look at your product inventory</p>
-        </div>
-        <RouterLink
-          :to="{ name: 'admin-products' }"
-          class="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-700 transition hover:text-stone-950"
-        >
-          View all products
-          <ArrowUpRight class="size-4" />
-        </RouterLink>
-      </div>
-      <p v-if="productsError" role="alert" class="px-5 py-4 text-sm text-rose-700">
-        Could not load products: {{ productsError }}
-      </p>
-      <AdminProductTable v-else :products="products" :loading="productsLoading" />
-    </section>
   </section>
 </template>

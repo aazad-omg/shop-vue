@@ -41,10 +41,9 @@ const authStore = useAuthStore()
           variant="ghost"
           size="icon"
           aria-label="Open cart"
-          class="relative size-auto p-2"
           @click="cart.openDrawer"
         >
-          <ShoppingCart :size="30" color="#2a3a5e" :stroke-width="2.5" />
+          <ShoppingCart class="size-7" color="#2a3a5e" :stroke-width="2.5" />
 
           <span
             v-if="cart.itemCount > 0"
