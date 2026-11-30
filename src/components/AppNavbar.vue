@@ -40,14 +40,14 @@ const authStore = useAuthStore()
           type="button"
           variant="ghost"
           size="icon"
+          class="relative"
           aria-label="Open cart"
           @click="cart.openDrawer"
         >
           <ShoppingCart class="size-7" color="#2a3a5e" :stroke-width="2.5" />
-
           <span
             v-if="cart.itemCount > 0"
-            class="absolute right-0 top-0 flex size-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white"
+            class="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-red-500 text-xs text-white"
             aria-hidden="true"
           >
             {{ cart.itemCount }}
@@ -61,7 +61,6 @@ const authStore = useAuthStore()
         >
           Log in
         </RouterLink>
-
         <AccountDropdown v-else />
       </div>
     </div>
