@@ -169,6 +169,7 @@ const addCurrentProductToCart = () => {
         </section>
       </template>
 
+      <!-- Refactor skeleton cards later -->
       <template v-else-if="isLoading">
         <section class="grid gap-4 md:grid-cols-2 md:gap-14" aria-label="Loading product">
           <div class="hidden aspect-square w-full animate-pulse rounded-md bg-gray-400 md:block" />

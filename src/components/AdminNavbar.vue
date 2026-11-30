@@ -10,7 +10,7 @@ import ShopLogo from './ShopLogo.vue'
   >
     <nav
       aria-label="Admin header"
-      class="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
+      class="mx-auto flex w-full max-w-360 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
     >
       <RouterLink to="/admin" class="flex min-w-0 items-center gap-2 font-extrabold text-brand">
         <ShopLogo />
