@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   src: string
   alt: string
+  zoomDisabled?: boolean
+}>()
+
+const emit = defineEmits<{
+  'zooming-change': [zooming: boolean]
 }>()
 
 const fallbackImage = '/product-placeholder.svg'
@@ -12,7 +17,8 @@ const imageSrc = ref(props.src || fallbackImage)
 const isFallbackImage = ref(!props.src || props.src === fallbackImage)
 
 // Disable image zoom for smaller screen sizes
-const canZoom = useMediaQuery('(min-width: 48rem)')
+const isLargeScreen = useMediaQuery('(min-width: 48rem)')
+const isZoomable = computed(() => isLargeScreen.value && !props.zoomDisabled)
 
 watch(
   () => props.src,
@@ -23,7 +29,7 @@ watch(
   },
 )
 
-watch(canZoom, (enabled) => {
+watch(isZoomable, (enabled) => {
   if (!enabled) isZooming.value = false
 })
 
@@ -34,11 +40,13 @@ const resultRef = ref<HTMLDivElement | null>(null)
 
 const isZooming = ref(false)
 
+watch(isZooming, (zooming) => emit('zooming-change', zooming))
+
 let zoomX = 1
 let zoomY = 1
 
 const moveLens = (event: MouseEvent) => {
-  if (!canZoom.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return
 
   const image = imageRef.value
   const lens = lensRef.value
@@ -72,7 +80,7 @@ const moveLens = (event: MouseEvent) => {
 }
 
 const setupZoom = () => {
-  if (!canZoom.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return
 
   // To use template refs
   const image = imageRef.value
@@ -99,7 +107,7 @@ const setupZoom = () => {
 }
 
 const showZoom = async () => {
-  if (!canZoom.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return
 
   isZooming.value = true
   // Continue only after vue has finished updating the DOM
@@ -135,7 +143,7 @@ onUnmounted(() => {
 <template>
   <div class="relative w-full">
     <div
-      :class="{ 'cursor-zoom-in': canZoom && !isFallbackImage }"
+      :class="{ 'cursor-zoom-in': isZoomable && !isFallbackImage }"
       class="relative h-full w-full cursor-default"
       @mouseenter="showZoom"
       @mouseleave="isZooming = false"
@@ -162,7 +170,7 @@ onUnmounted(() => {
       <div
         v-show="isZooming"
         ref="resultRef"
-        class="absolute top-0 left-full z-50 ml-4 aspect-square w-96 shrink-0 bg-no-repeat lg:w-[32rem] xl:w-[36rem]"
+        class="absolute top-0 left-full z-50 ml-15 aspect-square w-96 shrink-0 bg-no-repeat lg:w-[32rem] xl:w-[36rem]"
       />
     </div>
   </div>

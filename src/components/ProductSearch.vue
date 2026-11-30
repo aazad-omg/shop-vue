@@ -132,7 +132,7 @@ onUnmounted(() => {
               @select="handleProductSelect(product)"
             >
               <img
-                :src="product.image || fallbackImage"
+                :src="product.images[0] || fallbackImage"
                 alt=""
                 loading="lazy"
                 class="size-10 shrink-0 rounded object-cover"

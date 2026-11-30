@@ -15,7 +15,7 @@ export type FetchProductsByCategoriesOptions = FetchProductsOptions & {
 
 export type Product = {
   id: number
-  image: string
+  images: string[]
   name: string
   slug: string
   subtitle: string
@@ -28,7 +28,7 @@ export type Product = {
 }
 
 export type CreateProductInput = {
-  image?: string
+  images: string[]
   name: string
   slug: string
   subtitle: string

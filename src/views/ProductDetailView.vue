@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, ProductCard, ProductCardSkeleton, ProductImageZoom } from '@/components'
+import { Button, ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components'
 import { Card } from '@/components/'
 import { useCartStore } from '@/stores'
 import { useProducts } from '@/composables'
@@ -61,20 +61,20 @@ const addCurrentProductToCart = () => {
     <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
       <template v-if="currentProduct">
         <section class="grid gap-4 md:grid-cols-2 md:gap-14">
-          <ProductImageZoom
-            :src="currentProduct.image"
+          <ProductImageCarousel
+            :images="currentProduct.images"
             :alt="currentProduct.name"
-            class="hidden aspect-square w-full md:block"
+            class="hidden md:block"
           />
           <Card class="h-fit gap-0 rounded-xl border-0 bg-transparent p-6 shadow-none sm:p-8">
             <p class="text-sm font-semibold text-amber-800">{{ currentProduct.subtitle }}</p>
             <h1 class="mt-2 text-4xl leading-tight font-extrabold text-brand sm:text-5xl">
               {{ currentProduct.name }}
             </h1>
-            <ProductImageZoom
-              :src="currentProduct.image"
+            <ProductImageCarousel
+              :images="currentProduct.images"
               :alt="currentProduct.name"
-              class="mt-6 aspect-square w-full md:hidden"
+              class="mt-6 md:hidden"
             />
             <p class="mt-7 flex items-center text-3xl font-bold text-stone-900">
               <NepaliRupee :size="22" color="#2a3a5e" :stroke-width="2.75" />

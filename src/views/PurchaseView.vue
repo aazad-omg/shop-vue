@@ -278,9 +278,9 @@ const submitOrder = async () => {
                 class="flex gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4"
               >
                 <img
-                  :src="item.product.image || fallbackImage"
+                  :src="item.product.images[0] || fallbackImage"
                   :alt="item.product.name"
-                  class="size-[4.5rem] shrink-0 rounded-xl bg-stone-100 object-cover ring-1 ring-stone-900/5"
+                  class="size-18 shrink-0 rounded-xl bg-stone-100 object-cover ring-1 ring-stone-900/5"
                   @error="handleImageError"
                 />
                 <div class="flex min-w-0 flex-1 flex-col justify-center">

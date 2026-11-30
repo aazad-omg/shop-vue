@@ -79,7 +79,7 @@ const handleInteractOutside = (event: Event) => {
       <ul v-else class="flex-1 divide-y divide-stone-200 overflow-y-auto px-5">
         <li v-for="item in cart.items" :key="item.product.id" class="flex gap-4 py-5">
           <img
-            :src="item.product.image || fallbackImage"
+            :src="item.product.images[0] || fallbackImage"
             :alt="item.product.name"
             class="size-20 shrink-0 rounded-md object-cover"
             @error="handleImageError"

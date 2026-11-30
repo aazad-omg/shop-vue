@@ -34,6 +34,14 @@ export function getPublicImageUrl(bucket: string, path: string) {
   return data.publicUrl
 }
 
+export function getImagePathFromPublicUrl(bucket: string, url: string) {
+  const marker = `/storage/v1/object/public/${bucket}/`
+  const index = url.indexOf(marker)
+  if (index === -1) return null
+
+  return decodeURIComponent(url.slice(index + marker.length))
+}
+
 export async function getSignedImageUrl(bucket: string, path: string, expiresIn = 3600) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, expiresIn)
 
