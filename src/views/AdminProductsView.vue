@@ -4,7 +4,10 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AdminProductTable from '@/components/admin/AdminProductTable.vue'
 import { useProducts } from '@/composables'
+import { fetchAllProducts } from '@/services'
+import { buildProductsCsv, downloadCsv } from '@/utils/csv'
 import {
+  FullPageSpinner,
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -18,6 +21,9 @@ import {
   SelectValue,
   Button,
 } from '@/components'
+import { useUiStore } from '@/stores'
+
+const uiStore = useUiStore()
 
 const currentPage = ref(1)
 const pageSize = ref(5)
@@ -30,6 +36,23 @@ const firstVisibleProduct = computed(() =>
 const lastVisibleProduct = computed(() =>
   Math.min(currentPage.value * pageSize.value, totalCount.value),
 )
+
+const exportError = ref<string | null>(null)
+
+async function exportCsv() {
+  uiStore.startSpinner()
+
+  exportError.value = null
+  try {
+    // handle for when the product list gets too big later
+    const allProducts = await fetchAllProducts()
+    downloadCsv(buildProductsCsv(allProducts), 'products.csv')
+  } catch (err) {
+    exportError.value = err instanceof Error ? err.message : 'Failed to export products'
+  } finally {
+    uiStore.stopSpinner()
+  }
+}
 
 watch(pageSize, () => {
   currentPage.value = 1
@@ -95,11 +118,15 @@ function handleProductDeleted() {
           type="button"
           variant="ghost"
           class="h-10 gap-2 rounded-xl px-3.5 text-stone-600 hover:bg-stone-50"
+          @click="exportCsv"
         >
           <Download class="size-4 text-stone-400" />
           Export
         </Button>
       </div>
+      <p v-if="exportError" role="alert" class="px-5 pt-4 text-sm text-rose-700">
+        Could not export products: {{ exportError }}
+      </p>
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-y border-stone-100 bg-stone-50/60 px-5 py-3"
       >

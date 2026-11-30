@@ -142,6 +142,17 @@ export async function updateProduct(product: UpdateProductInput): Promise<void> 
   }
 }
 
+function toProductWithCategoryNames({
+  product_categories,
+  ...product
+}: ProductWithCategories): Product {
+  return {
+    ...product,
+    categories:
+      product_categories?.flatMap(({ categories }) => (categories ? [categories.name] : [])) ?? [],
+  }
+}
+
 async function fetchProductPage(
   { searchTerm, minPrice, maxPrice, brands, excludeId, from, to, signal }: FetchProductsOptions,
   categoryId?: string,
@@ -189,12 +200,7 @@ async function fetchProductPage(
   }
 
   const products = ((response.data ?? []) as ProductWithCategories[]).map(
-    ({ product_categories, ...product }) => ({
-      ...product,
-      categories:
-        product_categories?.flatMap(({ categories }) => (categories ? [categories.name] : [])) ??
-        [],
-    }),
+    toProductWithCategoryNames,
   )
 
   return {
@@ -205,6 +211,36 @@ async function fetchProductPage(
 
 export function fetchProducts(options: FetchProductsOptions) {
   return fetchProductPage(options)
+}
+
+export async function fetchAllProducts(signal?: AbortSignal): Promise<Product[]> {
+  const pageSize = 1000
+  const rows: ProductWithCategories[] = []
+  let from = 0
+
+  while (true) {
+    let query = supabase
+      .from('products')
+      .select('*, product_categories(categories(name))')
+      .order('name', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + pageSize - 1)
+
+    if (signal) {
+      query = query.abortSignal(signal)
+    }
+
+    const response = await query
+
+    if (response.error) throw response.error
+
+    const chunk = (response.data ?? []) as ProductWithCategories[]
+    rows.push(...chunk)
+    if (chunk.length < pageSize) break
+    from += pageSize
+  }
+
+  return rows.map(toProductWithCategoryNames)
 }
 
 export function fetchProductsByCategories({

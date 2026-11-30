@@ -8,6 +8,7 @@ export {
 export {
   createProduct,
   updateProduct,
+  fetchAllProducts,
   fetchCategories,
   createCategory,
   deleteCategory,
