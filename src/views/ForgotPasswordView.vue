@@ -4,7 +4,15 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import useVuelidate from '@vuelidate/core'
 import { emailRules } from '@/validations/common'
-import { Button, InputGroup, InputGroupInput, Label, ShopLogo, Spinner } from '@/components'
+import {
+  Button,
+  FormErrorMessage,
+  InputGroup,
+  InputGroupInput,
+  Label,
+  ShopLogo,
+  Spinner,
+} from '@/components'
 import { useAuthStore } from '@/stores'
 
 const router = useRouter()
@@ -67,9 +75,9 @@ const onSubmit = async () => {
             :aria-invalid="v$.email.$error"
           />
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <Button
@@ -79,9 +87,9 @@ const onSubmit = async () => {
         <Spinner v-if="isRequestingPasswordReset" class="size-4" />
         {{ isRequestingPasswordReset ? 'Sending…' : 'Send recovery email' }}
       </Button>
-      <p v-if="error" class="mt-3 text-center text-sm font-medium text-destructive" role="alert">
+      <FormErrorMessage>
         {{ error }}
-      </p>
+      </FormErrorMessage>
     </form>
 
     <div
