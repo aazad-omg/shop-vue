@@ -1,0 +1,18 @@
+export const ROUTES = {
+  SHOP_LAYOUT: 'shop-layout',
+  HOME: 'HomePage',
+  PROFILE: 'Profile',
+  PRODUCT_DETAIL: 'product-detail',
+  PURCHASE: 'purchase',
+  ADMIN_LAYOUT: 'admin-layout',
+  ADMIN_DASHBOARD: 'admin-dashboard',
+  ADMIN_PRODUCTS: 'admin-products',
+  ADMIN_CATEGORIES: 'admin-categories',
+  ADMIN_PRODUCT_CREATE: 'admin-product-create',
+  ADMIN_PRODUCT_EDIT: 'admin-product-edit',
+  LOGIN: 'login',
+  FORGOT_PASSWORD: 'forgot-password',
+  RESET_PASSWORD: 'reset-password',
+  REGISTER: 'register',
+  NOT_FOUND: 'not-found',
+}

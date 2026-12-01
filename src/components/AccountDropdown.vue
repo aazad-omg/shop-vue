@@ -3,6 +3,7 @@ import { LogOut } from '@lucide/vue'
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { getInitials } from '@/helpers'
+import { ROUTES } from '@/constants'
 import { useAuthStore, useCartStore, useUiStore } from '@/stores'
 import { toast } from 'vue-sonner'
 import {
@@ -72,7 +73,7 @@ const handleLogout = async () => {
       <DropdownMenuSeparator class="mx-1 bg-stone-200" />
       <DropdownMenuItem class="rounded-md p-0 focus:bg-stone-100 focus:text-brand">
         <RouterLink
-          to="/profile"
+          :to="{ name: ROUTES.PROFILE }"
           :aria-label="`Open ${userName}`"
           class="block w-full rounded-md px-3 py-2 text-lg font-medium text-stone-700 transition-colors hover:text-brand"
         >

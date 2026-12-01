@@ -14,6 +14,7 @@ import {
   Spinner,
 } from '@/components'
 import { useAuthStore } from '@/stores'
+import { ROUTES } from '@/constants'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -47,7 +48,7 @@ const onSubmit = async () => {
   <div
     class="mx-auto my-10 flex w-full max-w-lg flex-col gap-5 rounded-2xl border border-amber-900/15 bg-white p-10 shadow-2xl shadow-amber-950/25 md:border"
   >
-    <RouterLink :to="{ name: 'home' }" class="flex justify-center">
+    <RouterLink :to="{ name: ROUTES.HOME }" class="flex justify-center">
       <ShopLogo />
     </RouterLink>
 
@@ -101,7 +102,7 @@ const onSubmit = async () => {
     </div>
 
     <RouterLink
-      to="/login"
+      :to="{ name: ROUTES.LOGIN }"
       class="text-center text-sm font-semibold text-brand-500 hover:text-brand hover:underline"
     >
       Back to login

@@ -2,15 +2,15 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useUiStore = defineStore('ui', () => {
-  const isFullPageLoading = ref(false)
+  const isLoading = ref(false)
 
   const startSpinner = () => {
-    isFullPageLoading.value = true
+    isLoading.value = true
   }
 
   const stopSpinner = () => {
-    isFullPageLoading.value = false
+    isLoading.value = false
   }
 
-  return { isFullPageLoading, startSpinner, stopSpinner }
+  return { isLoading, startSpinner, stopSpinner }
 })

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import useVuelidate from '@vuelidate/core'
+import { ROUTES } from '@/constants'
 import { Eye, EyeOff, NepaliRupee } from '@lucide/vue'
 import {
   Button,
@@ -151,7 +152,7 @@ const onSubmit = async () => {
     <div v-else class="text-center text-sm text-gray-600">
       This reset link is invalid or has expired.
       <RouterLink
-        to="/forgot-password"
+        :to="{ name: ROUTES.FORGOT_PASSWORD }"
         class="font-semibold text-brand-500 hover:text-brand hover:underline"
       >
         Request a new one
@@ -160,7 +161,7 @@ const onSubmit = async () => {
 
     <RouterLink
       v-if="isPasswordRecovery || resetSubmitted"
-      to="/login"
+      :to="{ name: ROUTES.LOGIN }"
       class="text-center text-sm font-semibold text-brand-500 hover:text-brand hover:underline"
     >
       Back to login
