@@ -90,6 +90,16 @@ export async function deleteCategory(id: string): Promise<void> {
   if (response.error) throw response.error
 }
 
+export async function deleteProduct(id: number): Promise<void> {
+  const categoriesResponse = await supabase.from('product_categories').delete().eq('product_id', id)
+
+  if (categoriesResponse.error) throw categoriesResponse.error
+
+  const response = await supabase.from('products').delete().eq('id', id)
+
+  if (response.error) throw response.error
+}
+
 export async function createProduct(product: CreateProductInput): Promise<void> {
   const { categories, ...productData } = product
   const response = await supabase.from('products').insert(productData).select('id').single()
@@ -129,6 +139,17 @@ export async function updateProduct(product: UpdateProductInput): Promise<void> 
     const categoriesResponse = await supabase.from('product_categories').insert(categoryLinks)
 
     if (categoriesResponse.error) throw categoriesResponse.error
+  }
+}
+
+function toProductWithCategoryNames({
+  product_categories,
+  ...product
+}: ProductWithCategories): Product {
+  return {
+    ...product,
+    categories:
+      product_categories?.flatMap(({ categories }) => (categories ? [categories.name] : [])) ?? [],
   }
 }
 
@@ -179,12 +200,7 @@ async function fetchProductPage(
   }
 
   const products = ((response.data ?? []) as ProductWithCategories[]).map(
-    ({ product_categories, ...product }) => ({
-      ...product,
-      categories:
-        product_categories?.flatMap(({ categories }) => (categories ? [categories.name] : [])) ??
-        [],
-    }),
+    toProductWithCategoryNames,
   )
 
   return {
@@ -195,6 +211,36 @@ async function fetchProductPage(
 
 export function fetchProducts(options: FetchProductsOptions) {
   return fetchProductPage(options)
+}
+
+export async function fetchAllProducts(signal?: AbortSignal): Promise<Product[]> {
+  const pageSize = 1000
+  const rows: ProductWithCategories[] = []
+  let from = 0
+
+  while (true) {
+    let query = supabase
+      .from('products')
+      .select('*, product_categories(categories(name))')
+      .order('name', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + pageSize - 1)
+
+    if (signal) {
+      query = query.abortSignal(signal)
+    }
+
+    const response = await query
+
+    if (response.error) throw response.error
+
+    const chunk = (response.data ?? []) as ProductWithCategories[]
+    rows.push(...chunk)
+    if (chunk.length < pageSize) break
+    from += pageSize
+  }
+
+  return rows.map(toProductWithCategoryNames)
 }
 
 export function fetchProductsByCategories({

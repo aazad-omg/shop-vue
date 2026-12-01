@@ -10,10 +10,17 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { Pencil as EditIcon, Ellipsis } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { toast } from 'vue-sonner'
 import {
-  Badge,
   Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -34,6 +41,7 @@ import {
 
 import type { AdminProduct } from '@/types/admin'
 import type { Product } from '@/types'
+import { deleteProduct } from '@/services'
 import TableHeadSorter from './TableHeadSorter.vue'
 
 type AdminProductRow = Product & Partial<Pick<AdminProduct, 'sku' | 'stock' | 'status'>>
@@ -42,6 +50,37 @@ const props = defineProps<{
   products: AdminProductRow[]
   loading?: boolean
 }>()
+
+const emit = defineEmits<{
+  deleted: []
+}>()
+
+const productToDelete = ref<AdminProductRow | null>(null)
+const isDeleteDialogOpen = ref(false)
+const isDeleting = ref(false)
+
+function requestDeleteProduct(product: AdminProductRow) {
+  productToDelete.value = product
+  isDeleteDialogOpen.value = true
+}
+
+async function confirmDeleteProduct() {
+  const product = productToDelete.value
+  if (!product || isDeleting.value) return
+
+  isDeleting.value = true
+  try {
+    await deleteProduct(product.id)
+    toast.success('Product deleted')
+    isDeleteDialogOpen.value = false
+    productToDelete.value = null
+    emit('deleted')
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : 'Failed to delete product')
+  } finally {
+    isDeleting.value = false
+  }
+}
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -79,19 +118,18 @@ function togglePriceSort() {
 </script>
 
 <template>
-  <Table class="min-w-180 border-collapse text-left">
+  <Table class="min-w-210 border-collapse text-left">
     <TableHeader class="border-y border-stone-100">
       <TableRow
-        class="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700 hover:bg-transparent"
+        class="text-xs font-semibold uppercase tracking-[0.12em] text-brand-700 hover:bg-transparent"
       >
         <TableHeadSorter
           label="Product"
           sortable
-          class="px-5 py-3.5 font-semibold text-brand-700"
+          class="px-6 py-4 font-semibold text-brand-700"
           :sort-direction="nameColumn?.getIsSorted()"
           @sort="toggleNameSort"
         />
-        <TableHeadSorter label="SKU" />
         <TableHeadSorter label="Category" />
         <TableHeadSorter
           label="Price"
@@ -100,16 +138,15 @@ function togglePriceSort() {
           @sort="togglePriceSort"
         />
         <TableHeadSorter label="Stock" />
-        <TableHeadSorter label="Status" />
         <TableHeadSorter label="Actions">
           <span class="sr-only">Actions</span>
         </TableHeadSorter>
       </TableRow>
     </TableHeader>
     <TableBody class="divide-y divide-stone-100">
-      <TableEmpty v-if="loading" :colspan="7">
-        <div class="flex items-center gap-2 text-sm text-stone-500" role="status">
-          <Spinner class="size-8 text-brand-700" aria-hidden="true" />
+      <TableEmpty v-if="loading" :colspan="5">
+        <div class="flex items-center gap-2 text-base text-stone-500" role="status">
+          <Spinner class="size-9 text-brand-700" aria-hidden="true" />
           <p class="text-brand-700 font-medium">Loading products...</p>
         </div>
       </TableEmpty>
@@ -119,31 +156,28 @@ function togglePriceSort() {
           :key="row.id"
           class="group hover:bg-stone-50/70"
         >
-          <TableCell class="px-5 py-3.5">
-            <div class="flex items-center gap-3">
+          <TableCell class="px-6 py-4">
+            <div class="flex items-center gap-4">
               <img
                 :src="row.original.images[0]"
                 :alt="row.original.name"
-                class="size-11 rounded-xl bg-stone-100 object-cover"
+                class="size-14 rounded-xl bg-stone-100 object-cover"
               />
               <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-stone-800">{{ row.original.name }}</p>
-                <p class="mt-0.5 truncate text-xs text-stone-400">{{ row.original.subtitle }}</p>
+                <p class="truncate text-base font-semibold text-stone-800">{{ row.original.name }}</p>
+                <p class="mt-0.5 truncate text-sm text-stone-400">{{ row.original.subtitle }}</p>
               </div>
             </div>
           </TableCell>
-          <TableCell class="px-4 py-3.5 text-xs font-medium text-stone-500">
-            {{ row.original.sku ?? '—' }}
-          </TableCell>
-          <TableCell class="px-4 py-3.5 text-sm text-stone-600">
+          <TableCell class="px-5 py-4 text-base text-stone-600">
             {{ row.original.categories[0] }}
           </TableCell>
-          <TableCell class="px-4 py-3.5 text-sm font-medium text-stone-700">
+          <TableCell class="px-5 py-4 text-base font-medium text-stone-700">
             NPR {{ row.original.price }}
           </TableCell>
-          <TableCell class="px-4 py-3.5">
+          <TableCell class="px-5 py-4">
             <span
-              class="text-sm font-medium"
+              class="text-base font-medium"
               :class="
                 row.original.stock !== undefined && row.original.stock <= 8
                   ? 'text-amber-700'
@@ -152,35 +186,20 @@ function togglePriceSort() {
             >
               {{ row.original.stock ?? '—' }}
             </span>
-            <span v-if="row.original.stock !== undefined" class="ml-1 text-xs text-stone-400">
+            <span v-if="row.original.stock !== undefined" class="ml-1 text-sm text-stone-400">
               units
             </span>
           </TableCell>
-          <TableCell class="px-4 py-3.5">
-            <Badge
-              v-if="row.original.status"
-              variant="secondary"
-              class="border-transparent px-2.5 py-1 text-[11px] font-semibold"
-              :class="{
-                'bg-emerald-50 text-emerald-700': row.original.status === 'Active',
-                'bg-amber-50 text-amber-700': row.original.status === 'Draft',
-                'bg-rose-50 text-rose-700': row.original.status === 'Out of stock',
-              }"
-            >
-              {{ row.original.status }}
-            </Badge>
-            <span v-else class="text-sm text-stone-400">—</span>
-          </TableCell>
-          <TableCell class="px-4 py-3.5 text-right">
+          <TableCell class="px-5 py-4 text-right">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger as-child>
                   <RouterLink
                     :to="{ name: 'admin-product-edit', params: { id: row.original.id } }"
-                    class="inline-flex size-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white hover:text-stone-800"
+                    class="inline-flex size-9 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white hover:text-stone-800"
                     :aria-label="`Edit ${row.original.name}`"
                   >
-                    <EditIcon :size="20" color="#2a3a5e" :stroke-width="1.75" />
+                    <EditIcon :size="22" color="#2a3a5e" :stroke-width="1.75" />
                   </RouterLink>
                 </TooltipTrigger>
                 <TooltipContent>Edit</TooltipContent>
@@ -193,10 +212,10 @@ function togglePriceSort() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  class="size-8 rounded-lg text-stone-400 hover:bg-white hover:text-stone-800"
+                  class="size-9 rounded-lg text-stone-400 hover:bg-white hover:text-stone-800"
                   :aria-label="`More actions for ${row.original.name}`"
                 >
-                  <Ellipsis :size="20" color="#2a3a5e" :stroke-width="1.75" />
+                  <Ellipsis :size="22" color="#2a3a5e" :stroke-width="1.75" />
                 </Button>
               </DropdownMenuTrigger>
 
@@ -211,7 +230,11 @@ function togglePriceSort() {
                 <DropdownMenuItem class="cursor-pointer px-3 py-2 text-amber-700">
                   Archive
                 </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" class="cursor-pointer px-3 py-2">
+                <DropdownMenuItem
+                  variant="destructive"
+                  class="cursor-pointer px-3 py-2"
+                  @select="requestDeleteProduct(row.original)"
+                >
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -221,4 +244,38 @@ function togglePriceSort() {
       </template>
     </TableBody>
   </Table>
+
+  <Dialog v-model:open="isDeleteDialogOpen">
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle class="text-brand-900">Delete product?</DialogTitle>
+        <DialogDescription>
+          Are you sure you want to delete
+          <span class="font-bold">"{{ productToDelete?.name }}"</span>? This action cannot be
+          undone.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <DialogClose as-child>
+          <Button
+            type="button"
+            variant="outline"
+            class="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50"
+            :disabled="isDeleting"
+          >
+            Cancel
+          </Button>
+        </DialogClose>
+        <Button
+          type="button"
+          variant="destructive"
+          class="rounded-xl bg-rose-700 hover:bg-rose-800"
+          :disabled="isDeleting || !productToDelete"
+          @click="confirmDeleteProduct"
+        >
+          {{ isDeleting ? 'Deleting...' : 'Delete product' }}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
