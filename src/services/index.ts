@@ -13,6 +13,7 @@ export {
   createCategory,
   deleteCategory,
   deleteProduct,
+  deleteProducts,
   fetchProductById,
   fetchProductBrands,
   fetchProducts,

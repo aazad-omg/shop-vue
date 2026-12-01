@@ -1,24 +1,29 @@
 <script setup lang="ts">
-import { Button, Input } from './ui'
+import { computed } from 'vue';
+import BrandChecklistSkeleton from './BrandChecklistSkeleton.vue';
+import { Button, Input } from './ui';
 
 defineProps<{
-  availableBrands: string[]
-  isLoadingBrands: boolean
-  brandError: string | null
-}>()
+  availableBrands: string[];
+  isLoadingBrands: boolean;
+  brandError: string | null;
+}>();
 
-const maxPriceInput = defineModel<number | ''>('maxPriceInput', { required: true })
-const minPriceInput = defineModel<number | ''>('minPriceInput', { required: true })
-const selectedBrands = defineModel<string[]>('selectedBrands', { required: true })
+const maxPriceInput = defineModel<number | ''>('maxPriceInput', { required: true });
+const minPriceInput = defineModel<number | ''>('minPriceInput', { required: true });
+const selectedBrands = defineModel<string[]>('selectedBrands', { required: true });
 
 const emit = defineEmits<{
-  clear: []
-  applyPrice: [minPrice: number | '', maxPrice: number | '']
-}>()
+  clear: [];
+  applyPrice: [minPrice: number | '', maxPrice: number | ''];
+}>();
 
+const hasActiveFilters = computed(
+  () => selectedBrands.value.length > 0 || minPriceInput.value !== '' || maxPriceInput.value !== '',
+);
 const emitPriceFilter = () => {
-  emit('applyPrice', minPriceInput.value, maxPriceInput.value)
-}
+  emit('applyPrice', minPriceInput.value, maxPriceInput.value);
+};
 </script>
 
 <template>
@@ -28,20 +33,22 @@ const emitPriceFilter = () => {
   >
     <div class="flex items-center justify-between gap-3">
       <h2 class="text-lg font-semibold text-stone-900">Filters</h2>
-      <button
+      <Button
         type="button"
-        class="text-sm font-medium text-brand hover:underline hover:cursor-pointer"
+        variant="link"
+        class="h-auto p-0 text-sm font-medium text-brand cursor-pointer hover:no-underline disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:cursor-not-allowed"
+        :disabled="!hasActiveFilters"
         @click="emit('clear')"
       >
         Clear
-      </button>
+      </Button>
     </div>
 
     <section class="mt-5 border-t border-stone-200 pt-4">
       <h3 class="text-sm font-semibold text-stone-800">Brand</h3>
-      <p v-if="isLoadingBrands" class="mt-3 text-sm text-stone-500" role="status">
-        Loading brands...
-      </p>
+      <div v-if="isLoadingBrands" role="status">
+        <BrandChecklistSkeleton />
+      </div>
       <p v-else-if="brandError" class="mt-3 text-sm text-red-700" role="alert">
         Could not load brands: {{ brandError }}
       </p>
