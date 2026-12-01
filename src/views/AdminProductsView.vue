@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { Download, Plus, Search, SlidersHorizontal } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
-import AdminProductTable from '@/components/admin/AdminProductTable.vue'
-import { useProducts } from '@/composables'
-import { fetchAllProducts } from '@/services'
-import { buildProductsCsv, downloadCsv } from '@/utils/csv'
+import { Download, Plus, Search, SlidersHorizontal } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import { RouterLink } from 'vue-router';
+import AdminProductTable from '@/components/admin/AdminProductTable.vue';
+import { useProducts } from '@/composables';
+import { fetchAllProducts } from '@/services';
+import { buildProductsCsv, downloadCsv } from '@/utils/csv';
 import {
-  FullPageSpinner,
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -20,58 +19,58 @@ import {
   SelectTrigger,
   SelectValue,
   Button,
-} from '@/components'
-import { useUiStore } from '@/stores'
+} from '@/components';
+import { useUiStore } from '@/stores';
 
-const uiStore = useUiStore()
+const uiStore = useUiStore();
 
-const currentPage = ref(1)
-const pageSize = ref(5)
+const currentPage = ref(1);
+const pageSize = ref(5);
 const { products, totalCount, isLoading, error, fetchProducts } = useProducts(() => ({
   limit: pageSize.value,
-}))
+}));
 const firstVisibleProduct = computed(() =>
   totalCount.value === 0 ? 0 : (currentPage.value - 1) * pageSize.value + 1,
-)
+);
 const lastVisibleProduct = computed(() =>
   Math.min(currentPage.value * pageSize.value, totalCount.value),
-)
+);
 
-const exportError = ref<string | null>(null)
+const exportError = ref<string | null>(null);
 
 async function exportCsv() {
-  uiStore.startSpinner()
+  uiStore.startSpinner();
 
-  exportError.value = null
+  exportError.value = null;
   try {
     // handle for when the product list gets too big later
-    const allProducts = await fetchAllProducts()
-    downloadCsv(buildProductsCsv(allProducts), 'products.csv')
+    const allProducts = await fetchAllProducts();
+    downloadCsv(buildProductsCsv(allProducts), 'products.csv');
   } catch (err) {
-    exportError.value = err instanceof Error ? err.message : 'Failed to export products'
+    exportError.value = err instanceof Error ? err.message : 'Failed to export products';
   } finally {
-    uiStore.stopSpinner()
+    uiStore.stopSpinner();
   }
 }
 
 watch(pageSize, () => {
-  currentPage.value = 1
-})
+  currentPage.value = 1;
+});
 
 watch(
   [currentPage, pageSize],
   ([page]) => {
-    fetchProducts(page)
+    fetchProducts(page);
   },
   { immediate: true },
-)
+);
 
 function handleProductDeleted() {
   if (products.value.length === 1 && currentPage.value > 1) {
-    currentPage.value -= 1
-    return
+    currentPage.value -= 1;
+    return;
   }
-  fetchProducts(currentPage.value)
+  fetchProducts(currentPage.value);
 }
 </script>
 

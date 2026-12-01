@@ -1,47 +1,52 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { Button, ProductCard, ProductCardSkeleton, ProductFilters, Spinner } from '@/components';
+import { useCategories, useProducts } from '@/composables';
+import { fetchProductBrands } from '@/services';
+import { useCartStore } from '@/stores';
+import type { Product } from '@/types';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 
-import { Button, ProductCard, ProductCardSkeleton, ProductFilters, Spinner } from '@/components'
-import type { Product } from '@/types'
-import { useCartStore } from '@/stores'
-import { useCategories, useProducts } from '@/composables'
-import { fetchProductBrands } from '@/services'
+const cart = useCartStore();
+const route = useRoute();
+const router = useRouter();
 
-const cart = useCartStore()
-const route = useRoute()
-const router = useRouter()
+const { categories, isLoaded: categoriesLoaded, fetchCategories } = useCategories();
 
-const { categories, isLoaded: categoriesLoaded, fetchCategories } = useCategories()
-const selectedCategorySlug = ref('')
-const minPriceInput = ref<number | ''>('')
-const maxPriceInput = ref<number | ''>('')
+const selectedCategorySlug = ref('');
+const minPriceInput = ref<number | ''>('');
+const maxPriceInput = ref<number | ''>('');
 
 const parsePrice = (value: number | ''): number | undefined => {
-  if (value === '') return undefined
-  return Number.isFinite(value) && value >= 0 ? value : undefined
-}
+  if (value === '') return undefined;
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+};
 
 const parseQueryPrice = (value: unknown): number | '' => {
-  if (typeof value !== 'string' || value.trim() === '') return ''
-  const parsedValue = Number(value)
-  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : ''
-}
+  if (typeof value !== 'string' || value.trim() === '') return '';
+  const parsedValue = Number(value);
+  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : '';
+};
 
 const minPrice = computed(() => {
-  return parsePrice(minPriceInput.value)
-})
+  return parsePrice(minPriceInput.value);
+});
+
 const maxPrice = computed(() => {
-  return parsePrice(maxPriceInput.value)
-})
-const selectedBrands = ref<string[]>([])
-const availableBrands = ref<string[]>([])
-const isLoadingBrands = ref(false)
-const brandError = ref<string | null>(null)
+  return parsePrice(maxPriceInput.value);
+});
+
+const selectedBrands = ref<string[]>([]);
+const availableBrands = ref<string[]>([]);
+const isLoadingBrands = ref(false);
+const brandError = ref<string | null>(null);
+
 const selectedCategoryId = computed(
   () => categories.value.find(({ slug }) => slug === selectedCategorySlug.value)?.id,
-)
-const loadMoreTrigger = ref<HTMLElement | null>(null)
+);
+
+const loadMoreTrigger = ref<HTMLElement | null>(null);
+
 const { products, isLoading, error, hasMore, fetchProducts, loadMoreProducts } = useProducts(
   () => ({
     limit: 20,
@@ -50,85 +55,85 @@ const { products, isLoading, error, hasMore, fetchProducts, loadMoreProducts } =
     maxPrice: maxPrice.value,
     brands: selectedBrands.value,
   }),
-)
+);
 
 // Detect when an HTML element
 // enters or leaves the visible area of the browser
-let observer: IntersectionObserver | null = null
+let observer: IntersectionObserver | null = null;
 
 watch(
   () => route.query.category,
   async (value) => {
-    const categorySlug = typeof value === 'string' ? value : ''
-    if (categorySlug !== selectedCategorySlug.value) selectedBrands.value = []
-    selectedCategorySlug.value = categorySlug
-    if (selectedCategorySlug.value && !categoriesLoaded.value) return
-    await fetchProducts()
+    const categorySlug = typeof value === 'string' ? value : '';
+    if (categorySlug !== selectedCategorySlug.value) selectedBrands.value = [];
+    selectedCategorySlug.value = categorySlug;
+    if (selectedCategorySlug.value && !categoriesLoaded.value) return;
+    await fetchProducts();
   },
   { immediate: true },
-)
+);
 
 watch(
   () => route.query.brand,
   (value) => {
-    const brandNames = typeof value === 'string' ? [value] : (value ?? []).map(String)
-    selectedBrands.value = [...new Set(brandNames)]
+    const brandNames = typeof value === 'string' ? [value] : (value ?? []).map(String);
+    selectedBrands.value = [...new Set(brandNames)];
   },
   { immediate: true },
-)
+);
 
 watch(
   () => route.query.maxPrice,
   (value) => {
-    const maxPriceValue = parseQueryPrice(value)
-    if (maxPriceValue !== maxPriceInput.value) maxPriceInput.value = maxPriceValue
+    const maxPriceValue = parseQueryPrice(value);
+    if (maxPriceValue !== maxPriceInput.value) maxPriceInput.value = maxPriceValue;
   },
   { immediate: true },
-)
+);
 
 watch(
   () => route.query.minPrice,
   (value) => {
-    const minPriceValue = parseQueryPrice(value)
-    if (minPriceValue !== minPriceInput.value) minPriceInput.value = minPriceValue
+    const minPriceValue = parseQueryPrice(value);
+    if (minPriceValue !== minPriceInput.value) minPriceInput.value = minPriceValue;
   },
   { immediate: true },
-)
+);
 
 watch([() => route.query.minPrice, () => route.query.maxPrice], async () => {
-  await fetchProducts()
-})
+  await fetchProducts();
+});
 
 watch(
   selectedCategoryId,
   async (categoryId, _, onCleanup) => {
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    isLoadingBrands.value = true
-    brandError.value = null
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    isLoadingBrands.value = true;
+    brandError.value = null;
 
     try {
-      availableBrands.value = await fetchProductBrands(categoryId, controller.signal)
+      availableBrands.value = await fetchProductBrands(categoryId, controller.signal);
       selectedBrands.value = selectedBrands.value.filter((brand) =>
         availableBrands.value.includes(brand),
-      )
-      await fetchProducts()
+      );
+      await fetchProducts();
     } catch (err) {
-      if (controller.signal.aborted) return
-      console.error('Error fetching product brands:', err)
-      brandError.value = err instanceof Error ? err.message : 'Failed to load product brands'
+      if (controller.signal.aborted) return;
+      console.error('Error fetching product brands:', err);
+      brandError.value = err instanceof Error ? err.message : 'Failed to load product brands';
     } finally {
-      if (!controller.signal.aborted) isLoadingBrands.value = false
+      if (!controller.signal.aborted) isLoadingBrands.value = false;
     }
   },
   { immediate: true },
-)
+);
 
 watch(categoriesLoaded, async (loaded) => {
   if (loaded && selectedCategorySlug.value) {
-    await fetchProducts()
+    await fetchProducts();
   }
-})
+});
 
 watch(
   selectedBrands,
@@ -138,19 +143,19 @@ watch(
         ...route.query,
         brand: selectedBrands.value.length ? [...selectedBrands.value] : undefined,
       },
-    })
-    await fetchProducts()
+    });
+    await fetchProducts();
   },
   { deep: true },
-)
+);
 
 onMounted(() => {
-  fetchCategories()
+  fetchCategories();
 
   observer = new IntersectionObserver(
     (entries) => {
       if (entries[0]?.isIntersecting) {
-        loadMore()
+        loadMore();
       }
     },
     {
@@ -158,21 +163,21 @@ onMounted(() => {
       rootMargin: '300px',
       threshold: 0,
     },
-  )
+  );
 
   if (loadMoreTrigger.value) {
     // tell the IntersectionObserver to watch the element
-    observer?.observe(loadMoreTrigger.value)
+    observer?.observe(loadMoreTrigger.value);
   }
-})
+});
 
 onUnmounted(() => {
-  observer?.disconnect()
-})
+  observer?.disconnect();
+});
 
 const loadMore = () => {
-  loadMoreProducts()
-}
+  loadMoreProducts();
+};
 
 const selectCategory = (categorySlug: string) => {
   router.push({
@@ -180,13 +185,13 @@ const selectCategory = (categorySlug: string) => {
       ...route.query,
       category: categorySlug || undefined,
     },
-  })
-}
+  });
+};
 
 const clearFilters = () => {
-  minPriceInput.value = ''
-  maxPriceInput.value = ''
-  selectedBrands.value = []
+  minPriceInput.value = '';
+  maxPriceInput.value = '';
+  selectedBrands.value = [];
   router.replace({
     query: {
       ...route.query,
@@ -194,26 +199,26 @@ const clearFilters = () => {
       minPrice: undefined,
       maxPrice: undefined,
     },
-  })
-}
+  });
+};
 
 const applyPriceFilter = async (submittedMinPrice: number | '', submittedMaxPrice: number | '') => {
-  const normalizedMinPrice = parsePrice(submittedMinPrice)
-  const normalizedMaxPrice = parsePrice(submittedMaxPrice)
+  const normalizedMinPrice = parsePrice(submittedMinPrice);
+  const normalizedMaxPrice = parsePrice(submittedMaxPrice);
 
-  minPriceInput.value = normalizedMinPrice ?? ''
-  maxPriceInput.value = normalizedMaxPrice ?? ''
+  minPriceInput.value = normalizedMinPrice ?? '';
+  maxPriceInput.value = normalizedMaxPrice ?? '';
 
   if (
     normalizedMinPrice !== undefined &&
     normalizedMaxPrice !== undefined &&
     normalizedMinPrice > normalizedMaxPrice
   ) {
-    maxPriceInput.value = normalizedMinPrice
+    maxPriceInput.value = normalizedMinPrice;
   }
 
-  const appliedMinPrice = parsePrice(minPriceInput.value)
-  const appliedMaxPrice = parsePrice(maxPriceInput.value)
+  const appliedMinPrice = parsePrice(minPriceInput.value);
+  const appliedMaxPrice = parsePrice(maxPriceInput.value);
 
   await router.replace({
     query: {
@@ -221,14 +226,14 @@ const applyPriceFilter = async (submittedMinPrice: number | '', submittedMaxPric
       minPrice: appliedMinPrice === undefined ? undefined : String(appliedMinPrice),
       maxPrice: appliedMaxPrice === undefined ? undefined : String(appliedMaxPrice),
     },
-  })
-  await fetchProducts()
-}
+  });
+  await fetchProducts();
+};
 
 const addCurrentProductToCart = (product: Product) => {
-  cart.addToCart(product, 1)
-  cart.openDrawer()
-}
+  cart.addToCart(product, 1);
+  cart.openDrawer();
+};
 </script>
 
 <template>

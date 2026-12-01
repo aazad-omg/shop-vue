@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ShoppingCart } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
+import { ROUTES } from '@/constants'
 import { useAuthStore, useCartStore } from '@/stores'
 import { CartDrawer } from '@/components/cart'
 import { Button } from '@/components'
@@ -19,7 +20,7 @@ const authStore = useAuthStore()
     <div
       class="mx-auto grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-6 lg:gap-x-8 lg:px-8"
     >
-      <RouterLink :to="{ name: 'home' }" class="min-w-0">
+      <RouterLink :to="{ name: ROUTES.HOME }" class="min-w-0">
         <ShopLogo />
       </RouterLink>
 
@@ -30,7 +31,7 @@ const authStore = useAuthStore()
       >
         <RouterLink
           v-if="authStore.isAdmin"
-          to="/admin"
+          :to="{ name: ROUTES.ADMIN_DASHBOARD }"
           class="text-xl font-semibold text-brand-900"
         >
           Admin
@@ -56,7 +57,7 @@ const authStore = useAuthStore()
 
         <RouterLink
           v-if="!authStore.isAuth"
-          to="/login"
+          :to="{ name: ROUTES.LOGIN }"
           class="rounded-full px-3 py-2 text-xl font-semibold transition-colors hover:bg-stone-100"
         >
           Log in

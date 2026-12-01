@@ -17,6 +17,8 @@ export const useCartStore = defineStore('cart', () => {
   // add items in cart to localStorage to persist across browser refresh
   const items = useStorage<CartItem[]>('cart-items', [])
   const isDrawerOpen = ref(false)
+  // selectedIds: product ids the user has ticked in the cart drawer.
+  const selectedIds = useStorage<number[]>('cart-selected-ids', [])
 
   // itemCount: a getter that totals the quantities across all cart lines,
   //            for a navbar badge.
@@ -30,6 +32,34 @@ export const useCartStore = defineStore('cart', () => {
   const subTotal = computed(() =>
     items.value.reduce((total, item) => total + item.product.price * item.quantity, 0),
   )
+
+  const selectedItems = computed(() =>
+    items.value.filter((item) => selectedIds.value.includes(item.product.id)),
+  )
+
+  const selectedSubTotal = computed(() =>
+    selectedItems.value.reduce((total, item) => total + item.product.price * item.quantity, 0),
+  )
+
+  const hasSelection = computed(() => selectedItems.value.length > 0)
+
+  const allSelected = computed(
+    () => items.value.length > 0 && selectedItems.value.length === items.value.length,
+  )
+
+  const isSelected = (productId: number) => selectedIds.value.includes(productId)
+
+  const toggleSelected = (productId: number) => {
+    if (isSelected(productId)) {
+      selectedIds.value = selectedIds.value.filter((id) => id !== productId)
+    } else {
+      selectedIds.value.push(productId)
+    }
+  }
+
+  const toggleSelectAll = () => {
+    selectedIds.value = allSelected.value ? [] : items.value.map((item) => item.product.id)
+  }
 
   // addToCart: an action that adds a product, or increases its quantity
   //            if it’s already in the cart.
@@ -48,6 +78,7 @@ export const useCartStore = defineStore('cart', () => {
     }
 
     items.value.push({ product, quantity })
+    selectedIds.value.push(product.id)
 
     toast.success('Added to cart', {
       description: product.name,
@@ -81,10 +112,12 @@ export const useCartStore = defineStore('cart', () => {
 
   const removeFromCart = (productId: number) => {
     items.value = items.value.filter((item) => item.product.id !== productId)
+    selectedIds.value = selectedIds.value.filter((id) => id !== productId)
   }
 
   const clearCart = () => {
     items.value = []
+    selectedIds.value = []
     isDrawerOpen.value = false
   }
 
@@ -100,6 +133,13 @@ export const useCartStore = defineStore('cart', () => {
     items,
     itemCount,
     subTotal,
+    selectedItems,
+    selectedSubTotal,
+    hasSelection,
+    allSelected,
+    isSelected,
+    toggleSelected,
+    toggleSelectAll,
     isDrawerOpen,
     addToCart,
     updateQuantity,

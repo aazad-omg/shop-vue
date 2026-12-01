@@ -14,6 +14,7 @@ import {
 import { Eye, EyeOff } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores'
+import { ROUTES } from '@/constants'
 import { storeToRefs } from 'pinia'
 
 const router = useRouter()
@@ -62,7 +63,7 @@ const onSubmit = async () => {
   <div
     class="mx-auto my-10 flex w-full max-w-lg flex-col gap-5 rounded-2xl md:border border-amber-900/15 bg-white p-10 md:shadow-2xl shadow-amber-950/25"
   >
-    <RouterLink :to="{ name: 'home' }" class="flex justify-center">
+    <RouterLink :to="{ name: ROUTES.HOME }" class="flex justify-center">
       <ShopLogo />
     </RouterLink>
     <div><p class="text-center text-2xl font-semibold text-brand">Create your account</p></div>
@@ -201,7 +202,7 @@ const onSubmit = async () => {
       <div class="flex justify-center items-center mt-4 text-center text-base text-brand-700">
         Already have an account?
         <span class="ml-1">
-          <RouterLink to="/login">
+          <RouterLink :to="{ name: ROUTES.LOGIN }">
             <p class="text-brand-500 hover:text-brand hover:underline font-bold">Login</p>
           </RouterLink></span
         >

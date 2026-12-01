@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores'
+import { ROUTES } from '@/constants'
 import useVuelidate from '@vuelidate/core'
 import {
   Button,
@@ -91,7 +92,7 @@ const onSubmit = async () => {
   <div
     class="mx-auto my-10 flex w-full max-w-lg flex-col gap-5 rounded-2xl md:border border-amber-900/15 bg-white p-10 md:shadow-2xl shadow-amber-950/25"
   >
-    <RouterLink :to="{ name: 'home' }" class="flex justify-center">
+    <RouterLink :to="{ name: ROUTES.HOME }" class="flex justify-center">
       <ShopLogo />
     </RouterLink>
 
@@ -170,7 +171,7 @@ const onSubmit = async () => {
 
         <div class="">
           <RouterLink
-            to="/forgot-password"
+            :to="{ name: ROUTES.FORGOT_PASSWORD }"
             class="text-sm font-semibold text-brand-500 hover:text-brand hover:underline"
           >
             Forgot password?
@@ -192,7 +193,7 @@ const onSubmit = async () => {
       <div class="flex justify-center gap-1 text-base Zoom">
         Dont have an account?
         <span
-          ><RouterLink to="/register"
+          ><RouterLink :to="{ name: ROUTES.REGISTER }"
             ><p class="text-brand-500 hover:text-brand font-bold hover:underline">
               Register
             </p></RouterLink

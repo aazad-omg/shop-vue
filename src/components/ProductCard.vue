@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import type { Product } from '@/types'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
-import { NepaliRupee } from '@lucide/vue'
-import { handleImageFallback } from '@/helpers'
-import { useMediaQuery } from '@vueuse/core'
-import { Button } from './ui'
+import type { Product } from '@/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { NepaliRupee } from '@lucide/vue';
+import { handleImageFallback } from '@/helpers';
+import { useMediaQuery } from '@vueuse/core';
+import { Button } from './ui';
 
 type Props = {
-  product: Product
-  addToCart: () => void
-}
+  product: Product;
+  addToCart: () => void;
+};
 
 const props = withDefaults(defineProps<Props>(), {
   product: () => ({
@@ -23,10 +23,10 @@ const props = withDefaults(defineProps<Props>(), {
     description: '',
     categories: [],
   }),
-})
+});
 
-const { fallbackImage, handleImageError } = handleImageFallback()
-const isAboveMd = useMediaQuery('(min-width: 48rem)')
+const { fallbackImage, handleImageError } = handleImageFallback();
+const isAboveMd = useMediaQuery('(min-width: 48rem)');
 </script>
 
 <template>

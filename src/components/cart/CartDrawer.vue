@@ -13,6 +13,7 @@ import {
   DrawerTitle,
 } from '@/components'
 import { handleImageFallback } from '@/helpers'
+import { ROUTES } from '@/constants'
 
 const cart = useCartStore()
 const { fallbackImage, handleImageError } = handleImageFallback()
@@ -61,6 +62,19 @@ const handleInteractOutside = (event: Event) => {
         </DrawerClose>
       </DrawerHeader>
 
+      <label
+        v-if="cart.items.length > 0"
+        class="flex items-center gap-3 border-b border-stone-200 px-5 py-3 text-sm font-medium text-stone-700"
+      >
+        <input
+          type="checkbox"
+          class="size-5 accent-brand-700"
+          :checked="cart.allSelected"
+          @change="cart.toggleSelectAll"
+        />
+        Select all ({{ cart.selectedItems.length }} of {{ cart.items.length }})
+      </label>
+
       <div
         v-if="cart.items.length === 0"
         class="flex flex-1 flex-col items-center justify-center px-6 text-center"
@@ -68,7 +82,7 @@ const handleInteractOutside = (event: Event) => {
         <p class="text-lg font-semibold text-stone-900">Your cart is empty</p>
         <p class="mt-1 text-sm text-stone-500">Find something you love and add it here.</p>
         <RouterLink
-          :to="{ name: 'home' }"
+          :to="{ name: ROUTES.HOME }"
           class="mt-5 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
           @click="cart.closeDrawer"
         >
@@ -78,6 +92,13 @@ const handleInteractOutside = (event: Event) => {
 
       <ul v-else class="flex-1 divide-y divide-stone-200 overflow-y-auto px-5">
         <li v-for="item in cart.items" :key="item.product.id" class="flex gap-4 py-5">
+          <input
+            type="checkbox"
+            class="size-5 shrink-0 self-center accent-brand-700"
+            :checked="cart.isSelected(item.product.id)"
+            :aria-label="`Select ${item.product.name}`"
+            @change="cart.toggleSelected(item.product.id)"
+          />
           <img
             :src="item.product.images[0] || fallbackImage"
             :alt="item.product.name"
@@ -144,15 +165,18 @@ const handleInteractOutside = (event: Event) => {
           <span>Subtotal</span>
           <span class="flex items-center">
             <NepaliRupee :size="17" :stroke-width="2.5" />
-            {{ cart.subTotal.toFixed(2) }}
+            {{ cart.selectedSubTotal.toFixed(2) }}
           </span>
         </div>
         <p class="mt-1 text-sm text-stone-500">Shipping and taxes calculated at checkout.</p>
         <RouterLink
-          to="/purchase"
-          class="mt-4 flex min-h-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
-          @click="cart.closeDrawer"
+          :to="{ name: ROUTES.PURCHASE }"
+          :class="{ 'pointer-events-none opacity-50': !cart.hasSelection }"
+          :aria-disabled="!cart.hasSelection"
+          class="mt-4 flex min-h-11 gap-1 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
+          @click="cart.hasSelection ? cart.closeDrawer() : $event.preventDefault()"
           >Proceed to checkout
+          <span v-if="cart.selectedItems.length > 0">({{ cart.selectedItems.length }})</span>
         </RouterLink>
         <Button
           type="button"

@@ -7,6 +7,7 @@ import { Progress } from '@/components'
 import { ArrowLeft, NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { ROUTES } from '@/constants'
 import { toast } from 'vue-sonner'
 import { nameRules, emailRules, addressRules } from '@/validations/common'
 
@@ -50,13 +51,14 @@ const v$ = useVuelidate(rules, { fullName, email, address })
 const submitOrder = async () => {
   const isValid = await v$.value.$validate()
 
-  if (!isValid) return
+  if (!isValid || !cart.hasSelection) return
 
+  const purchasedIds = cart.selectedItems.map((item) => item.product.id)
   cleanupTimers()
   uiStore.startSpinner()
   loadingTimeout = setTimeout(() => {
     uiStore.stopSpinner()
-    cart.clearCart()
+    purchasedIds.forEach((id) => cart.removeFromCart(id))
     orderPlaced.value = true
     trackingStep.value = 1
     toast.success('Your order has been placed', {})
@@ -68,7 +70,7 @@ const submitOrder = async () => {
   <main class="min-h-screen bg-amber-50 px-4 py-8 sm:px-8 sm:py-12">
     <div class="mx-auto max-w-6xl">
       <RouterLink
-        :to="{ name: 'home' }"
+        :to="{ name: ROUTES.HOME }"
         class="inline-flex justify-start items-center gap-3 p-2 rounded-full border border-amber-200 bg-white px-5 text-base font-bold text-stone-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-50 hover:text-brand hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:text-lg"
       >
         <ArrowLeft :size="20" aria-hidden="true" />
@@ -87,7 +89,7 @@ const submitOrder = async () => {
         </div>
       </header>
 
-      <div v-if="orderPlaced || cart.items.length > 0" class="mx-auto mt-7 max-w-3xl px-3 pt-3">
+      <div v-if="orderPlaced || cart.selectedItems.length > 0" class="mx-auto mt-7 max-w-3xl px-3 pt-3">
         <div class="relative">
           <Progress
             :model-value="(trackingStep / (trackingSteps.length - 1)) * 100"
@@ -119,7 +121,7 @@ const submitOrder = async () => {
       </div>
 
       <div
-        v-if="!orderPlaced && cart.items.length === 0"
+        v-if="!orderPlaced && cart.selectedItems.length === 0"
         class="mx-auto mt-10 max-w-xl rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center shadow-sm sm:px-10"
       >
         <div
@@ -132,7 +134,7 @@ const submitOrder = async () => {
           Find something you love, then come back here to complete your order.
         </p>
         <RouterLink
-          :to="{ name: 'home' }"
+          :to="{ name: ROUTES.HOME }"
           class="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           Explore products
@@ -158,7 +160,7 @@ const submitOrder = async () => {
         </p>
 
         <RouterLink
-          :to="{ name: 'home' }"
+          :to="{ name: ROUTES.HOME }"
           class="mt-8 inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           Continue shopping
@@ -273,7 +275,7 @@ const submitOrder = async () => {
           <div class="p-5 sm:p-7">
             <ul class="divide-y divide-stone-100">
               <li
-                v-for="item in cart.items"
+                v-for="item in cart.selectedItems"
                 :key="item.product.id"
                 class="flex gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4"
               >
@@ -316,7 +318,7 @@ const submitOrder = async () => {
                 <span>Subtotal</span>
                 <span class="flex items-center font-medium text-stone-900">
                   <NepaliRupee :size="14" :stroke-width="2.5" />
-                  {{ cart.subTotal.toFixed(2) }}
+                  {{ cart.selectedSubTotal.toFixed(2) }}
                 </span>
               </div>
               <div class="flex justify-between text-stone-600">
@@ -329,7 +331,7 @@ const submitOrder = async () => {
                 <span>Total</span>
                 <span class="flex items-center">
                   <NepaliRupee :size="17" :stroke-width="2.5" />
-                  {{ cart.subTotal.toFixed(2) }}
+                  {{ cart.selectedSubTotal.toFixed(2) }}
                 </span>
               </div>
             </div>
