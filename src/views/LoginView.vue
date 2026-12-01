@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores'
 import useVuelidate from '@vuelidate/core'
 import {
   Button,
+  FormErrorMessage,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -60,7 +61,10 @@ const onSubmit = async () => {
   }
 
   const name =
-    authStore.user?.full_name?.trim() || authStore.user?.email || authStore.authUser?.email || 'there'
+    authStore.user?.full_name?.trim() ||
+    authStore.user?.email ||
+    authStore.authUser?.email ||
+    'there'
   const greeting = authStore.canManageProducts()
     ? `Welcome back, ${name}! Admin access is ready.`
     : `Welcome back, ${name}!`
@@ -109,13 +113,11 @@ const onSubmit = async () => {
             placeholder="Enter your email"
             data-slot="input-group-control"
             :aria-invalid="v$.email.$error"
-            :aria-describedby="v$.email.$error ? 'email-error' : undefined"
           />
         </InputGroup>
-        <!-- create an error component -->
-        <p id="email-error" class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="mb-4">
@@ -134,7 +136,6 @@ const onSubmit = async () => {
             placeholder="Enter your password"
             data-slot="input-group-control"
             :aria-invalid="v$.password.$error"
-            :aria-describedby="v$.password.$error ? 'password-error' : undefined"
           />
           <InputGroupAddon align="inline-end">
             <Button
@@ -150,13 +151,13 @@ const onSubmit = async () => {
             </Button>
           </InputGroupAddon>
         </InputGroup>
-        <p id="password-error" class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="mb-4 flex items-center justify-between">
-        <div class="flex gap-2">
+        <!-- <div class="flex gap-2">
           <input
             id="remember-me"
             v-model="rememberMe"
@@ -165,7 +166,7 @@ const onSubmit = async () => {
             class="size-5 accent-brand-700"
           />
           <Label for="remember-me" class="text-brand-900">Remember me</Label>
-        </div>
+        </div> -->
 
         <div class="">
           <RouterLink

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core'
-import { Button, Card } from '@/components'
+import { Button, Card, FormErrorMessage } from '@/components'
 import { handleImageFallback } from '@/helpers'
 import { useCartStore, useUiStore } from '@/stores'
 import { Progress } from '@/components'
@@ -192,9 +192,9 @@ const submitOrder = async () => {
                   @blur="v$.fullName.$touch()"
                   class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
-                <span class="min-h-5 text-sm font-medium text-destructive" role="alert">
+                <FormErrorMessage>
                   {{ v$.fullName.$error ? v$.fullName.$errors[0]?.$message : '' }}
-                </span>
+                </FormErrorMessage>
               </label>
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="email">
                 Email address
@@ -209,9 +209,9 @@ const submitOrder = async () => {
                   @blur="v$.email.$touch()"
                   class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
-                <span class="min-h-5 text-sm font-medium text-destructive" role="alert">
+                <FormErrorMessage>
                   {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
-                </span>
+                </FormErrorMessage>
               </label>
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="address">
                 Delivery address
@@ -226,9 +226,9 @@ const submitOrder = async () => {
                   @blur="v$.address.$touch()"
                   class="resize-y rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 py-3 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
-                <span class="min-h-5 text-sm font-medium text-destructive" role="alert">
+                <FormErrorMessage>
                   {{ v$.address.$error ? v$.address.$errors[0]?.$message : '' }}
-                </span>
+                </FormErrorMessage>
               </label>
               <label
                 class="grid gap-2 text-sm font-semibold text-stone-700"

@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  FormErrorMessage,
   RichTextEditor,
   Select,
   SelectContent,
@@ -294,7 +295,7 @@ const handleSubmit = async () => {
                     </Button>
                   </DialogTrigger>
                   <DialogContent
-                    class="border-0 bg-transparent text-white shadow-none sm:max-w-3xl [&_[data-slot=dialog-close]]:bg-transparent! [&_[data-slot=dialog-close]]:text-white!"
+                    class="border-0 bg-transparent text-white shadow-none sm:max-w-3xl **:data-[slot=dialog-close]:bg-transparent! **:data-[slot=dialog-close]:text-white!"
                   >
                     <DialogHeader>
                       <DialogTitle class="break-all pr-8">
@@ -328,9 +329,10 @@ const handleSubmit = async () => {
               </li>
             </ul>
           </div>
-          <p v-if="imageError" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-            {{ imageError }}
-          </p>
+
+          <FormErrorMessage>
+            {{ imageError ? imageError : '' }}
+          </FormErrorMessage>
         </div>
 
         <label class="block">
@@ -343,9 +345,9 @@ const handleSubmit = async () => {
             :aria-invalid="v$.name.$error"
             class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
           />
-          <p v-if="v$.name.$error" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-            {{ v$.name.$errors[0]?.$message }}
-          </p>
+          <FormErrorMessage>
+            {{ v$.name.$error ? v$.name.$errors[0]?.$message : '' }}
+          </FormErrorMessage>
         </label>
 
         <label class="block">
@@ -358,9 +360,9 @@ const handleSubmit = async () => {
             :aria-invalid="v$.brand.$error"
             class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
           />
-          <p v-if="v$.brand.$error" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-            {{ v$.brand.$errors[0]?.$message }}
-          </p>
+          <FormErrorMessage>
+            {{ v$.brand.$error ? v$.brand.$errors[0]?.$message : '' }}
+          </FormErrorMessage>
         </label>
 
         <div class="grid gap-5 sm:grid-cols-2">
@@ -375,9 +377,9 @@ const handleSubmit = async () => {
               class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
               @input="markSlugAsManuallyEdited"
             />
-            <p v-if="v$.slug.$error" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-              {{ v$.slug.$errors[0]?.$message }}
-            </p>
+            <FormErrorMessage>
+              {{ v$.slug.$error ? v$.slug.$errors[0]?.$message : '' }}
+            </FormErrorMessage>
           </label>
           <label class="block">
             <span class="mb-2 block text-sm font-medium text-stone-700">
@@ -389,13 +391,9 @@ const handleSubmit = async () => {
               :aria-invalid="v$.subtitle.$error"
               class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
             />
-            <p
-              v-if="v$.subtitle.$error"
-              role="alert"
-              class="mt-1.5 text-sm font-medium text-red-700"
-            >
-              {{ v$.subtitle.$errors[0]?.$message }}
-            </p>
+            <FormErrorMessage>
+              {{ v$.subtitle.$error ? v$.subtitle.$errors[0]?.$message : '' }}
+            </FormErrorMessage>
           </label>
         </div>
 
@@ -418,9 +416,9 @@ const handleSubmit = async () => {
                 class="h-11 w-full rounded-xl border border-stone-200 bg-white pl-12 pr-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
               />
             </div>
-            <p v-if="v$.price.$error" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-              {{ v$.price.$errors[0]?.$message }}
-            </p>
+            <FormErrorMessage>
+              {{ v$.price.$error ? v$.price.$errors[0]?.$message : '' }}
+            </FormErrorMessage>
           </label>
           <label class="block">
             <span class="mb-2 block text-sm font-medium text-stone-700">
@@ -435,9 +433,9 @@ const handleSubmit = async () => {
               :aria-invalid="v$.stock.$error"
               class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
             />
-            <p v-if="v$.stock.$error" role="alert" class="mt-1.5 text-sm font-medium text-red-700">
-              {{ v$.stock.$errors[0]?.$message }}
-            </p>
+            <FormErrorMessage>
+              {{ v$.stock.$error ? v$.stock.$errors[0]?.$message : '' }}
+            </FormErrorMessage>
           </label>
         </div>
 
@@ -481,13 +479,9 @@ const handleSubmit = async () => {
                 </SelectGroup>
               </SelectContent>
             </Select>
-            <p
-              v-if="v$.categories.$error"
-              role="alert"
-              class="mt-1.5 text-sm font-medium text-red-700"
-            >
-              {{ v$.categories.$errors[0]?.$message }}
-            </p>
+            <FormErrorMessage>
+              {{ v$.categories.$error ? v$.categories.$errors[0]?.$message : '' }}
+            </FormErrorMessage>
           </fieldset>
 
           <label class="block">
@@ -518,13 +512,9 @@ const handleSubmit = async () => {
             Full description <span class="text-red-700" aria-hidden="true">*</span>
           </span>
           <RichTextEditor v-model="v$.description.$model" :invalid="v$.description.$error" />
-          <p
-            v-if="v$.description.$error"
-            role="alert"
-            class="mt-1.5 text-sm font-medium text-red-700"
-          >
-            {{ v$.description.$errors[0]?.$message }}
-          </p>
+          <FormErrorMessage>
+            {{ v$.description.$error ? v$.description.$errors[0]?.$message : '' }}
+          </FormErrorMessage>
         </label>
       </div>
     </section>

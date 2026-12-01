@@ -3,7 +3,7 @@ import useVuelidate from '@vuelidate/core'
 import { computed, reactive, ref, toRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { nameRules, emailRules, passwordRules, confirmPasswordRules } from '@/validations/common'
-import { Button, PasswordStrengthIndicator, ShopLogo } from '@/components'
+import { Button, FormErrorMessage, PasswordStrengthIndicator, ShopLogo } from '@/components'
 import {
   InputGroup,
   InputGroupAddon,
@@ -86,9 +86,9 @@ const onSubmit = async () => {
             :aria-invalid="v$.name.$error"
           />
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.name.$error ? v$.name.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="">
@@ -109,9 +109,9 @@ const onSubmit = async () => {
             :aria-invalid="v$.email.$error"
           />
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="">
@@ -146,9 +146,9 @@ const onSubmit = async () => {
           </InputGroupAddon>
         </InputGroup>
         <PasswordStrengthIndicator :password="registrationForm.password" />
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="">
@@ -182,9 +182,9 @@ const onSubmit = async () => {
             </Button>
           </InputGroupAddon>
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.confirmPassword.$error ? v$.confirmPassword.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="mt-2 flex justify-center py-2 bg">

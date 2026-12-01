@@ -3,7 +3,15 @@ import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import useVuelidate from '@vuelidate/core'
 import { Eye, EyeOff, NepaliRupee } from '@lucide/vue'
-import { Button, InputGroup, InputGroupAddon, InputGroupInput, Label, Spinner } from '@/components'
+import {
+  Button,
+  FormErrorMessage,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Label,
+  Spinner,
+} from '@/components'
 import { useAuthStore } from '@/stores'
 import { passwordRules, confirmPasswordRules } from '@/validations/common'
 
@@ -78,9 +86,9 @@ const onSubmit = async () => {
             </Button>
           </InputGroupAddon>
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <div class="mb-4">
@@ -114,9 +122,9 @@ const onSubmit = async () => {
             </Button>
           </InputGroupAddon>
         </InputGroup>
-        <p class="mt-1.5 min-h-5 text-sm font-medium text-destructive" role="alert">
+        <FormErrorMessage>
           {{ v$.confirmPassword.$error ? v$.confirmPassword.$errors[0]?.$message : '' }}
-        </p>
+        </FormErrorMessage>
       </div>
 
       <Button
@@ -127,9 +135,9 @@ const onSubmit = async () => {
         <Spinner v-if="isChangingPassword" class="size-4" />
         {{ isChangingPassword ? 'Updating…' : 'Reset password' }}
       </Button>
-      <p v-if="error" class="mt-3 text-center text-sm font-medium text-destructive" role="alert">
+      <FormErrorMessage v-if="error" class="mt-3 text-center text-sm font-medium" role="alert">
         {{ error }}
-      </p>
+      </FormErrorMessage>
     </form>
 
     <div
