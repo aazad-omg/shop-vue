@@ -90,7 +90,7 @@ export async function deleteCategory(id: string): Promise<void> {
   if (response.error) throw response.error
 }
 
-export async function deleteProducts(ids: number[]): Promise<number[]> {
+export async function deleteProducts(ids: string[]): Promise<string[]> {
   if (!ids.length) return []
 
   const categoriesResponse = await supabase
@@ -104,10 +104,10 @@ export async function deleteProducts(ids: number[]): Promise<number[]> {
 
   if (response.error) throw response.error
 
-  return ((response.data ?? []) as Array<{ id: number }>).map(({ id }) => id)
+  return ((response.data ?? []) as Array<{ id: string }>).map(({ id }) => id)
 }
 
-export async function deleteProduct(id: number): Promise<void> {
+export async function deleteProduct(id: string): Promise<void> {
   await deleteProducts([id])
 }
 
@@ -117,7 +117,7 @@ export async function createProduct(product: CreateProductInput): Promise<void> 
 
   if (response.error) throw response.error
 
-  const createdProduct = response.data as { id: number }
+  const createdProduct = response.data as { id: string }
   const categoryLinks = categories.map((categoryId) => ({
     product_id: createdProduct.id,
     category_id: categoryId,

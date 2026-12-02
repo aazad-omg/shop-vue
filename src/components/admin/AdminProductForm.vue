@@ -9,7 +9,8 @@ import {
 import { generateSlug } from '@/helpers'
 import { useCategories, useProductImages, useProducts } from '@/composables'
 import { X } from '@lucide/vue'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useUiStore } from '@/stores'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -72,6 +73,17 @@ const {
   fetchCategories,
 } = useCategories()
 const { fetchProductById, isLoading: productLoading, error: productError } = useProducts()
+
+const uiStore = useUiStore()
+watch(
+  () => categoriesLoading.value || productLoading.value,
+  (loading) => {
+    if (loading) uiStore.startSpinner()
+    else uiStore.stopSpinner()
+  },
+)
+// the composables reset their loading flags on unmount, after this watcher has stopped
+onUnmounted(() => uiStore.stopSpinner())
 const categories = computed(() =>
   categoryOptions.value.filter(
     (category): category is typeof category & { id: string } =>

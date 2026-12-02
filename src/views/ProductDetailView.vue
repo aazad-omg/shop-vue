@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { Button, ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components'
-import { Card } from '@/components/'
-import { useCartStore } from '@/stores'
-import { useProducts } from '@/composables'
-import type { Product } from '@/types'
-import { NepaliRupee } from '@lucide/vue'
-import { ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { sanitizeHtml } from '@/helpers'
+import { Button, ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components';
+import { Card } from '@/components/';
+import { useProducts } from '@/composables';
+import { sanitizeHtml } from '@/helpers';
+import { useCartStore } from '@/stores';
+import type { Product } from '@/types';
+import { NepaliRupee } from '@lucide/vue';
+import { ref, watch } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
 
-const route = useRoute()
+const route = useRoute();
 // use reactively even while destructuring
-const { fetchProductById, isLoading, error } = useProducts()
-const currentProduct = ref<Product | null>(null)
+const currentProduct = ref<Product | null>(null);
+const { fetchProductById, isLoading, error } = useProducts();
 const {
   products: recommendedProducts,
   isLoading: isLoadingRecommendations,
@@ -21,39 +21,39 @@ const {
   cancelFetch: cancelRecommendedFetch,
 } = useProducts(() => ({
   limit: 4,
-  excludeId: currentProduct.value?.id,
-}))
+  excludeId: String(route.query.id ?? '') || undefined,
+}));
 
-const cart = useCartStore()
+const cart = useCartStore();
 
-const quantity = ref<number>(1)
-let productRequestId = 0
+const quantity = ref<number>(1);
+let productRequestId = 0;
 
 watch(
   () => route.query.id,
   async () => {
-    const requestId = ++productRequestId
-    currentProduct.value = null
-    recommendedProducts.value = []
-    cancelRecommendedFetch()
-    const id = String(route.query.id ?? '')
-    const product = id ? await fetchProductById(id) : null
+    const requestId = ++productRequestId;
+    currentProduct.value = null;
+    recommendedProducts.value = [];
+    cancelRecommendedFetch();
+    const id = String(route.query.id ?? '');
+    const product = id ? await fetchProductById(id) : null;
     if (requestId === productRequestId && product) {
-      currentProduct.value = product
-      await fetchRecommendedProducts()
+      currentProduct.value = product;
+      await fetchRecommendedProducts();
     }
   },
   { immediate: true },
-)
+);
 
 const addProductToCart = (product: Product, amount = 1) => {
-  cart.addToCart(product, amount)
-  cart.openDrawer()
-}
+  cart.addToCart(product, amount);
+  cart.openDrawer();
+};
 
 const addCurrentProductToCart = () => {
-  if (currentProduct.value) addProductToCart(currentProduct.value, quantity.value)
-}
+  if (currentProduct.value) addProductToCart(currentProduct.value, quantity.value);
+};
 </script>
 
 <template>
