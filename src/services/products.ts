@@ -90,14 +90,25 @@ export async function deleteCategory(id: string): Promise<void> {
   if (response.error) throw response.error
 }
 
-export async function deleteProduct(id: number): Promise<void> {
-  const categoriesResponse = await supabase.from('product_categories').delete().eq('product_id', id)
+export async function deleteProducts(ids: number[]): Promise<number[]> {
+  if (!ids.length) return []
+
+  const categoriesResponse = await supabase
+    .from('product_categories')
+    .delete()
+    .in('product_id', ids)
 
   if (categoriesResponse.error) throw categoriesResponse.error
 
-  const response = await supabase.from('products').delete().eq('id', id)
+  const response = await supabase.from('products').delete().in('id', ids).select('id')
 
   if (response.error) throw response.error
+
+  return ((response.data ?? []) as Array<{ id: number }>).map(({ id }) => id)
+}
+
+export async function deleteProduct(id: number): Promise<void> {
+  await deleteProducts([id])
 }
 
 export async function createProduct(product: CreateProductInput): Promise<void> {

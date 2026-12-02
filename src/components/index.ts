@@ -1,19 +1,20 @@
-export * from './admin'
-export * from './ui'
+export * from './admin';
+export * from './ui';
 
-export { default as AppNavbar } from './AppNavbar.vue'
-export { default as AdminNavbar } from './AdminNavbar.vue'
-export { default as AccountDropdown } from './AccountDropdown.vue'
-export { default as FormErrorMessage } from './FormErrorMessage.vue'
-export { default as FullPageSpinner } from './FullPageSpinner.vue'
-export { default as ImageUploadInput } from './ImageUploadInput.vue'
-export { default as PasswordStrengthIndicator } from './PasswordStrengthIndicator.vue'
-export { default as ProductBanner } from './ProductBanner.vue'
-export { default as ProductCard } from './ProductCard.vue'
-export { default as ProductCardSkeleton } from './ProductCardSkeleton.vue'
-export { default as ProductFilters } from './ProductFilters.vue'
-export { default as ProductImageCarousel } from './ProductImageCarousel.vue'
-export { default as ProductImageZoom } from './ProductImageZoom.vue'
-export { default as ProductSearch } from './ProductSearch.vue'
-export { default as RichTextEditor } from './RichTextEditor.vue'
-export { default as ShopLogo } from './ShopLogo.vue'
+export { default as AppNavbar } from './AppNavbar.vue';
+export { default as AdminNavbar } from './AdminNavbar.vue';
+export { default as AccountDropdown } from './AccountDropdown.vue';
+export { default as BrandChecklistSkeleton } from './BrandChecklistSkeleton.vue';
+export { default as FormErrorMessage } from './FormErrorMessage.vue';
+export { default as FullPageSpinner } from './FullPageSpinner.vue';
+export { default as ImageUploadInput } from './ImageUploadInput.vue';
+export { default as PasswordStrengthIndicator } from './PasswordStrengthIndicator.vue';
+export { default as ProductBanner } from './ProductBanner.vue';
+export { default as ProductCard } from './ProductCard.vue';
+export { default as ProductCardSkeleton } from './ProductCardSkeleton.vue';
+export { default as ProductFilters } from './ProductFilters.vue';
+export { default as ProductImageCarousel } from './ProductImageCarousel.vue';
+export { default as ProductImageZoom } from './ProductImageZoom.vue';
+export { default as ProductSearch } from './ProductSearch.vue';
+export { default as RichTextEditor } from './RichTextEditor.vue';
+export { default as ShopLogo } from './ShopLogo.vue';
