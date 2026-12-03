@@ -8,7 +8,7 @@ it('adds a product to the cart', () => {
   setActivePinia(createPinia())
   const cart = useCartStore()
   const product: Product = {
-    id: 1,
+    id: '1',
     name: 'Watch',
     slug: 'watch',
     subtitle: '',
@@ -29,7 +29,7 @@ it('remove a product to the cart', () => {
   localStorage.removeItem('cart-items')
   setActivePinia(createPinia())
   const cart = useCartStore()
-  const productId = 2
+  const productId = '2'
 
   cart.removeFromCart(productId)
 

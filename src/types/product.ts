@@ -37,6 +37,11 @@ export type Product = {
   is_active?: boolean;
 };
 
+export type ProductCardProps = {
+  product: Product;
+  addToCart: () => void;
+};
+
 export type CreateProductInput = {
   images: string[];
   name: string;
