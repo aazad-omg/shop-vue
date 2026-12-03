@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   CategoryNavBar,
+  ProductBanner,
   ProductCard,
   ProductCardSkeleton,
   ProductFilters,
@@ -239,7 +240,6 @@ const addCurrentProductToCart = (product: Product) => {
     />
 
     <main class="w-full max-w-screen-2xl px-4 pb-10">
-      <!-- <ProductBanner /> -->
       <div class="mt-6 grid items-start gap-6 md:grid-cols-4 lg:gap-8">
         <ProductFilters
           class="grid md:sticky md:top-24 md:col-span-1"
@@ -253,6 +253,7 @@ const addCurrentProductToCart = (product: Product) => {
           @apply-price="applyPriceFilter"
         />
         <section aria-label="Products" class="min-w-0 md:col-span-3">
+          <ProductBanner />
           <div
             v-if="isLoading && products.length === 0"
             class="mt-1 grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
