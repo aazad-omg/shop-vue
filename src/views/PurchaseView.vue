@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import useVuelidate from '@vuelidate/core'
 import { Button, Card, FormErrorMessage } from '@/components'
-import { handleImageFallback } from '@/helpers'
+import { getFieldErrorMessage, handleImageFallback } from '@/helpers'
 import { useCartStore, useUiStore } from '@/stores'
 import { Progress } from '@/components'
 import { ArrowLeft, NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue'
@@ -195,7 +195,7 @@ const submitOrder = async () => {
                   class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
                 <FormErrorMessage>
-                  {{ v$.fullName.$error ? v$.fullName.$errors[0]?.$message : '' }}
+                  {{ getFieldErrorMessage(v$.fullName) }}
                 </FormErrorMessage>
               </label>
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="email">
@@ -212,7 +212,7 @@ const submitOrder = async () => {
                   class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
                 <FormErrorMessage>
-                  {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
+                  {{ getFieldErrorMessage(v$.email) }}
                 </FormErrorMessage>
               </label>
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="address">
@@ -229,7 +229,7 @@ const submitOrder = async () => {
                   class="resize-y rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 py-3 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
                 />
                 <FormErrorMessage>
-                  {{ v$.address.$error ? v$.address.$errors[0]?.$message : '' }}
+                  {{ getFieldErrorMessage(v$.address) }}
                 </FormErrorMessage>
               </label>
               <label

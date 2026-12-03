@@ -42,7 +42,11 @@ const selectedIndex = ref(0);
 const isHovering = ref(false);
 const api = ref<CarouselApi | undefined>();
 
-const { pause, resume } = useCarouselAutoScroll(api, props.opts.autoScrollInterval);
+const { pause, resume } = useCarouselAutoScroll(
+  api,
+  props.opts.autoScrollInterval,
+  props.opts.autoScroll ?? false,
+);
 
 const onInitApi = (carouselApi: CarouselApi) => {
   api.value = carouselApi;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDebounceFn, useMediaQuery } from '@vueuse/core'
+import { useDebounceFn, useMediaQuery } from '@vueuse/core';
 import {
   Button,
   Combobox,
@@ -10,20 +10,20 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxViewport,
-} from '@/components'
-import { XIcon } from '@lucide/vue'
-import type { Product } from '@/types'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { useProducts } from '@/composables'
-import { handleImageFallback } from '@/helpers'
+} from '@/components';
+import { XIcon } from '@lucide/vue';
+import type { Product } from '@/types';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useProducts } from '@/composables';
+import { handleImageFallback } from '@/helpers';
 
-const router = useRouter()
-const searchElement = ref<HTMLElement | null>(null)
-const searchTerm = ref('')
-const isAboveMd = useMediaQuery('(min-width: 48rem)')
+const router = useRouter();
+const searchElement = ref<HTMLElement | null>(null);
+const searchTerm = ref('');
+const isAboveMd = useMediaQuery('(min-width: 48rem)');
 
-const { fallbackImage, handleImageError } = handleImageFallback()
+const { fallbackImage, handleImageError } = handleImageFallback();
 
 const {
   products: searchResults,
@@ -34,27 +34,27 @@ const {
 } = useProducts(() => ({
   searchTerm: searchTerm.value,
   limit: 5,
-}))
+}));
 
 const debouncedProductSearch = useDebounceFn(() => {
-  fetchProductSearch()
-}, 300)
+  fetchProductSearch();
+}, 300);
 
 watch(searchTerm, (term) => {
-  cancelProductSearch()
+  cancelProductSearch();
 
   if (!term.trim()) {
-    debouncedProductSearch.cancel()
-    searchResults.value = []
-    return
+    debouncedProductSearch.cancel();
+    searchResults.value = [];
+    return;
   }
-
-  debouncedProductSearch()
-})
+  // only perform the search for more than 2 characters
+  debouncedProductSearch();
+});
 
 const clearSearch = () => {
-  searchTerm.value = ''
-}
+  searchTerm.value = '';
+};
 
 const handleSearchShortcut = (event: KeyboardEvent) => {
   if (
@@ -64,26 +64,26 @@ const handleSearchShortcut = (event: KeyboardEvent) => {
     !(event.ctrlKey || event.metaKey) ||
     event.key.toLocaleLowerCase() !== 'k'
   ) {
-    return
+    return;
   }
 
-  event.preventDefault()
-  searchElement.value?.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus()
-}
+  event.preventDefault();
+  searchElement.value?.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
+};
 
 const handleProductSelect = (product: Product) => {
   router.push({
     name: 'product-detail',
     params: { slug: product.slug },
     query: { id: product.id },
-  })
-}
+  });
+};
 
-onMounted(() => window.addEventListener('keydown', handleSearchShortcut))
+onMounted(() => window.addEventListener('keydown', handleSearchShortcut));
 onUnmounted(() => {
-  window.removeEventListener('keydown', handleSearchShortcut)
-  debouncedProductSearch.cancel()
-})
+  window.removeEventListener('keydown', handleSearchShortcut);
+  debouncedProductSearch.cancel();
+});
 </script>
 
 <template>

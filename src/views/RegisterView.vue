@@ -15,6 +15,7 @@ import { Eye, EyeOff } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores'
 import { ROUTES } from '@/constants'
+import { getFieldErrorMessage } from '@/helpers'
 import { storeToRefs } from 'pinia'
 
 const router = useRouter()
@@ -88,7 +89,7 @@ const onSubmit = async () => {
           />
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.name.$error ? v$.name.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.name) }}
         </FormErrorMessage>
       </div>
 
@@ -111,7 +112,7 @@ const onSubmit = async () => {
           />
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.email) }}
         </FormErrorMessage>
       </div>
 
@@ -148,7 +149,7 @@ const onSubmit = async () => {
         </InputGroup>
         <PasswordStrengthIndicator :password="registrationForm.password" />
         <FormErrorMessage>
-          {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.password) }}
         </FormErrorMessage>
       </div>
 
@@ -184,7 +185,7 @@ const onSubmit = async () => {
           </InputGroupAddon>
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.confirmPassword.$error ? v$.confirmPassword.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.confirmPassword) }}
         </FormErrorMessage>
       </div>
 

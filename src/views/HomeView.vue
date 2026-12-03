@@ -289,14 +289,13 @@ const addCurrentProductToCart = (product: Product) => {
               No products match these filters.
             </p>
           </div>
+          <!-- Infinite scroll trigger -->
+          <div ref="loadMoreTrigger" class="flex justify-center py-8">
+            <Spinner class="size-10" aria-hidden="true" v-if="isLoading" />
+
+            <p v-else-if="!hasMore" class="text-sm text-gray-500">You've reached the end.</p>
+          </div>
         </section>
-      </div>
-
-      <!-- Infinite scroll trigger -->
-      <div ref="loadMoreTrigger" class="flex justify-center py-8">
-        <Spinner class="size-10" aria-hidden="true" v-if="isLoading" />
-
-        <p v-else-if="!hasMore" class="text-sm text-gray-500">You've reached the end.</p>
       </div>
     </main>
   </div>

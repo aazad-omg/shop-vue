@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores'
 import { ROUTES } from '@/constants'
+import { getFieldErrorMessage } from '@/helpers'
 import useVuelidate from '@vuelidate/core'
 import {
   Button,
@@ -117,7 +118,7 @@ const onSubmit = async () => {
           />
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.email) }}
         </FormErrorMessage>
       </div>
 
@@ -153,7 +154,7 @@ const onSubmit = async () => {
           </InputGroupAddon>
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.password) }}
         </FormErrorMessage>
       </div>
 

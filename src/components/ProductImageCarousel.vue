@@ -24,14 +24,21 @@ const isZooming = ref(false);
       :carousel-class="isZooming ? '[&_[data-slot=carousel-content]]:overflow-visible' : ''"
       content-class="ml-0"
     >
-      <CarouselItem v-for="(image, index) in slides" :key="`${index}-${image}`" class="pl-0">
-        <ProductImageZoom
-          :src="image"
-          :alt="`${alt} (image ${index + 1} of ${slides.length})`"
-          class="aspect-square w-full"
-          @zooming-change="isZooming = $event"
-        />
-      </CarouselItem>
+      <template #default="{ selectedIndex }">
+        <CarouselItem
+          v-for="(image, index) in slides"
+          :key="`${index}-${image}`"
+          class="pl-0"
+          :class="{ invisible: isZooming && index !== selectedIndex }"
+        >
+          <ProductImageZoom
+            :src="image"
+            :alt="`${alt} (image ${index + 1} of ${slides.length})`"
+            class="aspect-square w-full"
+            @zooming-change="isZooming = $event"
+          />
+        </CarouselItem>
+      </template>
 
       <template #indicators="{ selectedIndex, scrollTo }">
         <div v-if="slides.length > 1" class="mt-3 flex items-center justify-center gap-2">

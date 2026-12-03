@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { LayoutDashboard, Package, Tags } from '@lucide/vue'
-import { AdminNavbar } from '@/components'
+import { LayoutDashboard, Package, Tags } from '@lucide/vue';
+import { AdminNavbar } from '@/components';
 
 const navigation = [
   { label: 'Overview', name: 'admin-dashboard', icon: LayoutDashboard },
   { label: 'Products', name: 'admin-products', icon: Package },
   { label: 'Categories', name: 'admin-categories', icon: Tags },
-]
+];
 </script>
 
 <template>
@@ -14,9 +14,9 @@ const navigation = [
     <AdminNavbar />
 
     <div
-      class="mx-auto flex w-full max-w-360 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-10 lg:px-8 lg:py-10"
+      class="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-10 lg:px-8 lg:py-10"
     >
-      <aside class="shrink-0 lg:w-56">
+      <aside class="mx-auto shrink-0 lg:w-72">
         <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-stone-400">
           Workspace
         </p>
@@ -25,7 +25,7 @@ const navigation = [
             v-for="item in navigation"
             :key="item.name"
             :to="{ name: item.name }"
-            class="flex shrink-0 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-brand-900 transition-colors hover:bg-stone-100 hover:text-stone-950"
+            class="flex shrink-0 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-lg font-medium text-brand-900 transition-colors hover:bg-stone-100 hover:text-stone-950"
             active-class="border-stone-200 bg-white text-stone-950 shadow-sm"
             exact-active-class="border-stone-200 bg-white text-stone-950 shadow-sm"
           >
