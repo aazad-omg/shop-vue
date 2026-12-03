@@ -12,17 +12,6 @@ export type FetchProductsOptions = {
 export type FetchProductsByCategoriesOptions = FetchProductsOptions & {
   categoryId: string;
 };
-
-export type ProductOptions = {
-  searchTerm?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  brands?: string[];
-  categoryId?: string;
-  limit?: number;
-  excludeId?: string;
-};
-
 export type Product = {
   id: string;
   images: string[];
@@ -35,6 +24,21 @@ export type Product = {
   description: string;
   stock?: number;
   is_active?: boolean;
+};
+
+export type ProductOptions = {
+  searchTerm?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  brands?: string[];
+  categoryId?: string;
+  limit?: number;
+  excludeId?: string;
+};
+
+export type ProductBannerSlide = {
+  image: string;
+  alt: string;
 };
 
 export type ProductCardProps = {
