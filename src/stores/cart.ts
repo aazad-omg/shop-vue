@@ -18,7 +18,7 @@ export const useCartStore = defineStore('cart', () => {
   const items = useStorage<CartItem[]>('cart-items', []);
   const isDrawerOpen = ref(false);
   // selectedIds: product ids the user has ticked in the cart drawer.
-  const selectedIds = useStorage<number[]>('cart-selected-ids', []);
+  const selectedIds = useStorage<string[]>('cart-selected-ids', []);
 
   // itemCount: a getter that totals the quantities across all cart lines,
   //            for a navbar badge.
@@ -47,9 +47,9 @@ export const useCartStore = defineStore('cart', () => {
     () => items.value.length > 0 && selectedItems.value.length === items.value.length,
   );
 
-  const isSelected = (productId: number) => selectedIds.value.includes(productId);
+  const isSelected = (productId: string) => selectedIds.value.includes(productId);
 
-  const toggleSelected = (productId: number) => {
+  const toggleSelected = (productId: string) => {
     if (isSelected(productId)) {
       selectedIds.value = selectedIds.value.filter((id) => id !== productId);
     } else {
@@ -85,7 +85,7 @@ export const useCartStore = defineStore('cart', () => {
     });
   };
 
-  const updateQuantity = (productId: number, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(productId);
       toast.success('Item removed from cart');
@@ -110,7 +110,7 @@ export const useCartStore = defineStore('cart', () => {
     });
   };
 
-  const removeFromCart = (productId: number) => {
+  const removeFromCart = (productId: string) => {
     items.value = items.value.filter((item) => item.product.id !== productId);
     selectedIds.value = selectedIds.value.filter((id) => id !== productId);
   };

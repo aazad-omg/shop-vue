@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Product } from '@/types';
+import type { ProductCardProps } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { NepaliRupee } from '@lucide/vue';
@@ -7,14 +7,9 @@ import { handleImageFallback } from '@/helpers';
 import { useMediaQuery } from '@vueuse/core';
 import { Button } from './ui';
 
-type Props = {
-  product: Product;
-  addToCart: () => void;
-};
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<ProductCardProps>(), {
   product: () => ({
-    id: 0,
+    id: '',
     images: [],
     name: '',
     slug: '',
