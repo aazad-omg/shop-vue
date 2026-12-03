@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { ShoppingCart } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
-import { ROUTES } from '@/constants'
-import { useAuthStore, useCartStore } from '@/stores'
-import { CartDrawer } from '@/components/cart'
-import { Button } from '@/components'
-import ShopLogo from './ShopLogo.vue'
-import AccountDropdown from './AccountDropdown.vue'
-import ProductSearch from './ProductSearch.vue'
+import { Button, CartDrawer } from '@/components';
+import { ROUTES } from '@/constants';
+import { useAuthStore, useCartStore } from '@/stores';
+import { ShoppingCart } from '@lucide/vue';
+import { RouterLink } from 'vue-router';
+import AccountDropdown from './AccountDropdown.vue';
+import ProductSearch from './ProductSearch.vue';
+import ShopLogo from './ShopLogo.vue';
 
-const cart = useCartStore()
-const authStore = useAuthStore()
+const cart = useCartStore();
+const authStore = useAuthStore();
 </script>
 
 <template>
@@ -66,5 +65,6 @@ const authStore = useAuthStore()
       </div>
     </div>
   </nav>
+
   <CartDrawer />
 </template>

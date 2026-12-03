@@ -1,10 +1,12 @@
 export * from './admin';
+export * from './cart';
 export * from './ui';
 
 export { default as AppNavbar } from './AppNavbar.vue';
 export { default as AdminNavbar } from './AdminNavbar.vue';
 export { default as AccountDropdown } from './AccountDropdown.vue';
 export { default as BrandChecklistSkeleton } from './BrandChecklistSkeleton.vue';
+export { default as CategoryNavBar } from './CategoryNavBar.vue';
 export { default as FormErrorMessage } from './FormErrorMessage.vue';
 export { default as FullPageSpinner } from './FullPageSpinner.vue';
 export { default as ImageUploadInput } from './ImageUploadInput.vue';

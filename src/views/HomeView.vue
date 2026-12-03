@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Button, ProductCard, ProductCardSkeleton, ProductFilters, Spinner } from '@/components';
+import {
+  CategoryNavBar,
+  ProductCard,
+  ProductCardSkeleton,
+  ProductFilters,
+  Spinner,
+} from '@/components';
 import { useCategories, useProducts } from '@/composables';
 import { fetchProductBrands } from '@/services';
 import { useCartStore } from '@/stores';
@@ -28,14 +34,6 @@ const parseQueryPrice = (value: unknown): number | '' => {
   return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : '';
 };
 
-const minPrice = computed(() => {
-  return parsePrice(minPriceInput.value);
-});
-
-const maxPrice = computed(() => {
-  return parsePrice(maxPriceInput.value);
-});
-
 const selectedBrands = ref<string[]>([]);
 const availableBrands = ref<string[]>([]);
 const isLoadingBrands = ref(false);
@@ -51,8 +49,8 @@ const { products, isLoading, error, hasMore, fetchProducts, loadMoreProducts } =
   () => ({
     limit: 20,
     categoryId: selectedCategoryId.value,
-    minPrice: minPrice.value,
-    maxPrice: maxPrice.value,
+    minPrice: parsePrice(parseQueryPrice(route.query.minPrice)),
+    maxPrice: parsePrice(parseQueryPrice(route.query.maxPrice)),
     brands: selectedBrands.value,
   }),
 );
@@ -76,26 +74,20 @@ watch(
 watch(
   () => route.query.brand,
   (value) => {
-    const brandNames = typeof value === 'string' ? [value] : (value ?? []).map(String);
+    const brandNames = [value].flat().filter((name): name is string => typeof name === 'string');
     selectedBrands.value = [...new Set(brandNames)];
   },
   { immediate: true },
 );
 
 watch(
-  () => route.query.maxPrice,
-  (value) => {
-    const maxPriceValue = parseQueryPrice(value);
-    if (maxPriceValue !== maxPriceInput.value) maxPriceInput.value = maxPriceValue;
-  },
-  { immediate: true },
-);
-
-watch(
-  () => route.query.minPrice,
-  (value) => {
-    const minPriceValue = parseQueryPrice(value);
-    if (minPriceValue !== minPriceInput.value) minPriceInput.value = minPriceValue;
+  () => ({
+    min: parseQueryPrice(route.query.minPrice),
+    max: parseQueryPrice(route.query.maxPrice),
+  }),
+  ({ min, max }) => {
+    minPriceInput.value = min;
+    maxPriceInput.value = max;
   },
   { immediate: true },
 );
@@ -239,37 +231,12 @@ const addCurrentProductToCart = (product: Product) => {
 <template>
   <!-- Root div -->
   <div class="min-h-screen w-full bg-amber-50">
-    <!-- Category Navigation -->
-    <nav
+    <CategoryNavBar
       v-if="categoriesLoaded"
-      aria-label="Product categories"
-      class="overflow-x-auto border-b border-stone-200 lg:overflow-visible"
-    >
-      <ul
-        class="mx-auto flex w-max min-w-full list-none items-center gap-2 px-4 py-2 sm:px-6 lg:w-full lg:max-w-7xl lg:justify-center lg:gap-x-2"
-      >
-        <li
-          v-for="category in categories"
-          :key="category.slug || category.name"
-          class="shrink-0 lg:min-w-0 lg:flex-1"
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            class="h-full rounded-full px-4 py-2 text-center text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-base lg:w-full lg:whitespace-normal lg:px-2"
-            :class="
-              selectedCategorySlug === category.slug
-                ? 'bg-brand text-white shadow-sm'
-                : 'text-stone-600 hover:bg-stone-100 hover:text-brand'
-            "
-            :aria-pressed="selectedCategorySlug === category.slug"
-            @click="selectCategory(category.slug)"
-          >
-            {{ category.name }}
-          </Button>
-        </li>
-      </ul>
-    </nav>
+      :categories="categories"
+      :selected-slug="selectedCategorySlug"
+      @select="selectCategory"
+    />
 
     <main class="w-full max-w-screen-2xl px-4 pb-10">
       <!-- <ProductBanner /> -->
