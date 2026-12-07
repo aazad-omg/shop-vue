@@ -46,6 +46,16 @@ export type ProductCardProps = {
   addToCart: () => void;
 };
 
+export type ProductSampleReview = {
+  id: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+  author: string;
+  verified: boolean;
+};
+
 export type CreateProductInput = {
   images: string[];
   name: string;

@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap');
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -6,6 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --font-serif: 'Lora', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
   --color-brand: #2a3a5e;
   --color-brand-100: #e9ecf2;
   --color-brand-200: #cbd1df;
@@ -17,6 +19,16 @@
   --color-brand-800: #394765;
   --color-brand-900: #303f5e;
   --color-brand-1000: #1e2942;
+  --color-canvas: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-sand: #e6eaf0;
+  --color-line: #d8dde5;
+  --color-ink: #1e2230;
+  --color-muted: #6a6d78;
+  --color-brand: #2a3a5e;
+  --color-brand-deep: #1c2944;
+  --color-clay: #c2653a;
+  --color-clay-soft: #f3dccd;
 }
 
 @theme inline {

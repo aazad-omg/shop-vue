@@ -1,5 +1,6 @@
 export * from './admin';
 export * from './cart';
+export * from './review';
 export * from './ui';
 
 export { default as AppNavbar } from './AppNavbar.vue';

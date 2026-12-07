@@ -29,7 +29,7 @@ const editor = useEditor({
 // the product loads async in edit mode, so sync outside changes into the editor
 watch(model, (value) => {
   if (editor.value && value !== editor.value.getHTML()) {
-    editor.value.commands.setContent(value)
+    editor.value.commands.setContent(value, { emitUpdate: false })
   }
 })
 

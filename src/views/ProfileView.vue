@@ -513,7 +513,7 @@ const memberSince = computed(() => {
               title: 'Deactivate your account?',
               description:
                 'You will be signed out. You can reactivate your account by signing in again.',
-              confirmLabel: 'Deactivate accountss',
+              confirmLabel: 'Deactivate account',
             }"
             @confirm="onDeactivateAccount"
           />
