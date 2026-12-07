@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { ROUTES } from '@/constants'
-import AccountDropdown from './AccountDropdown.vue'
-import ShopLogo from './ShopLogo.vue'
+import { RouterLink } from 'vue-router';
+import { ROUTES } from '@/constants';
+import AccountDropdown from './AccountDropdown.vue';
+import ShopLogo from './ShopLogo.vue';
 </script>
 
 <template>
@@ -11,9 +11,12 @@ import ShopLogo from './ShopLogo.vue'
   >
     <nav
       aria-label="Admin header"
-      class="mx-auto flex w-full max-w-360 items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
+      class="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
     >
-      <RouterLink :to="{ name: ROUTES.ADMIN_DASHBOARD }" class="flex min-w-0 items-center gap-2 font-extrabold text-brand">
+      <RouterLink
+        :to="{ name: ROUTES.ADMIN_DASHBOARD }"
+        class="flex min-w-0 items-center gap-2 font-extrabold text-brand"
+      >
         <ShopLogo />
         <span
           class="ml-1 hidden border-l border-stone-300 pl-3 text-xl font-semibold text-brand-900 sm:inline"

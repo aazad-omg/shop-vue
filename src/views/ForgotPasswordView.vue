@@ -15,6 +15,7 @@ import {
 } from '@/components'
 import { useAuthStore } from '@/stores'
 import { ROUTES } from '@/constants'
+import { getFieldErrorMessage } from '@/helpers'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -77,7 +78,7 @@ const onSubmit = async () => {
           />
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.email.$error ? v$.email.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.email) }}
         </FormErrorMessage>
       </div>
 

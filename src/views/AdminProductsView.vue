@@ -94,8 +94,9 @@ function handleProductDeleted() {
     </header>
 
     <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-      <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div class="flex flex-1 flex-col gap-3 sm:flex-row">
+      <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-end sm:px-5">
+        <!-- Hide product table search and filter for now -->
+        <!-- <div class="flex flex-1 flex-col gap-3 sm:flex-row">
           <label class="relative block w-full sm:max-w-xs">
             <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
             <input
@@ -112,40 +113,21 @@ function handleProductDeleted() {
             <SlidersHorizontal class="size-4 text-stone-400" />
             Filters
           </Button>
-        </div>
+        </div> -->
         <Button
           type="button"
           variant="ghost"
-          class="h-10 gap-2 rounded-xl px-3.5 text-stone-600 hover:bg-stone-50"
+          class="h-10 gap-2 rounded-xl p-6 text-stone-600 hover:bg-stone-100"
           @click="exportCsv"
         >
-          <Download class="size-4 text-stone-400" />
-          Export
+          <Download class="size-6 text-stone-400" />
+          <span class="text-base">Export All</span>
         </Button>
       </div>
       <p v-if="exportError" role="alert" class="px-5 pt-4 text-sm text-rose-700">
         Could not export products: {{ exportError }}
       </p>
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 border-y border-stone-100 bg-stone-50/60 px-5 py-3"
-      >
-        <div class="flex items-center gap-2">
-          <label for="products-page-size" class="text-xs font-medium text-stone-500">
-            Rows per page
-          </label>
-          <Select v-model="pageSize">
-            <SelectTrigger id="products-page-size" class="h-8 w-[76px] rounded-lg bg-white">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem :value="5">5</SelectItem>
-              <SelectItem :value="10">10</SelectItem>
-              <SelectItem :value="20">20</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <span class="text-xs text-stone-400">All products</span>
-      </div>
+
       <p v-if="error" role="alert" class="px-5 py-4 text-sm text-rose-700">
         Could not load products: {{ error }}
       </p>
@@ -154,7 +136,27 @@ function handleProductDeleted() {
         :products="products"
         :loading="isLoading"
         @deleted="handleProductDeleted"
-      />
+      >
+        <template #toolbar>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="products-page-size" class="text-xs font-medium text-stone-500">
+                Rows per page
+              </label>
+              <Select v-model="pageSize">
+                <SelectTrigger id="products-page-size" class="h-8 w-19 rounded-lg bg-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="5">5</SelectItem>
+                  <SelectItem :value="10">10</SelectItem>
+                  <SelectItem :value="20">20</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </template>
+      </AdminProductTable>
       <div
         class="flex flex-col items-center justify-between gap-3 border-t border-stone-100 px-5 py-3 sm:flex-row"
       >

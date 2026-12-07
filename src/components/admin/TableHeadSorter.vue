@@ -1,42 +1,44 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp } from '@lucide/vue'
-import { Button, TableHead } from '@/components'
+import { ChevronDown, ChevronUp } from '@lucide/vue';
+import { Button, TableHead } from '@/components';
 
 const props = withDefaults(
   defineProps<{
-    label: string
-    sortable?: boolean
-    sortDirection?: false | 'asc' | 'desc'
-    class?: string
+    label: string;
+    sortable?: boolean;
+    sortDirection?: false | 'asc' | 'desc';
+    class?: string;
   }>(),
   {
     sortable: false,
     sortDirection: false,
   },
-)
+);
 
 const emit = defineEmits<{
-  sort: []
-}>()
+  sort: [];
+}>();
 </script>
 
 <template>
   <TableHead
-    :class="props.class || 'px-4 py-3.5 font-semibold text-brand-700'"
-    :aria-sort="props.sortable
-      ? props.sortDirection === 'asc'
-        ? 'ascending'
-        : props.sortDirection === 'desc'
-          ? 'descending'
-          : 'none'
-      : undefined"
+    :class="props.class || 'px-4 py-3.5 font-semibold text-brand-700 text-sm'"
+    :aria-sort="
+      props.sortable
+        ? props.sortDirection === 'asc'
+          ? 'ascending'
+          : props.sortDirection === 'desc'
+            ? 'descending'
+            : 'none'
+        : undefined
+    "
   >
     <Button
       v-if="props.sortable"
       type="button"
       variant="ghost"
       size="xs"
-      class="items-center gap-2 px-0 font-semibold uppercase tracking-[0.12em] text-brand-700 hover:bg-transparent"
+      class="items-center gap-2 px-0 font-semibold uppercase tracking-[0.12em] text-sm text-brand-700 hover:bg-transparent"
       @click="emit('sort')"
     >
       <slot>{{ props.label }}</slot>

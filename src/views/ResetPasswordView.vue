@@ -15,6 +15,7 @@ import {
 } from '@/components'
 import { useAuthStore } from '@/stores'
 import { passwordRules, confirmPasswordRules } from '@/validations/common'
+import { getFieldErrorMessage } from '@/helpers'
 
 const authStore = useAuthStore()
 const { error, isChangingPassword, isPasswordRecovery } = storeToRefs(authStore)
@@ -88,7 +89,7 @@ const onSubmit = async () => {
           </InputGroupAddon>
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.password.$error ? v$.password.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.password) }}
         </FormErrorMessage>
       </div>
 
@@ -124,7 +125,7 @@ const onSubmit = async () => {
           </InputGroupAddon>
         </InputGroup>
         <FormErrorMessage>
-          {{ v$.confirmPassword.$error ? v$.confirmPassword.$errors[0]?.$message : '' }}
+          {{ getFieldErrorMessage(v$.confirmPassword) }}
         </FormErrorMessage>
       </div>
 

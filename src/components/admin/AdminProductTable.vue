@@ -10,7 +10,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table';
-import { Pencil as EditIcon, Ellipsis } from '@lucide/vue';
+import { Pencil as EditIcon, Ellipsis, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import {
@@ -158,24 +158,23 @@ function togglePriceSort() {
 
 <template>
   <div
-    class="flex min-h-14 items-center justify-between gap-4 border-b border-stone-100 bg-stone-50 px-6 py-3"
+    class="flex items-center justify-between border-b px-6 py-3"
     role="region"
     aria-label="Bulk actions"
   >
-    <template v-if="table.getSelectedRowModel().rows.length">
-      <p class="text-sm font-medium text-stone-700">
-        {{ table.getSelectedRowModel().rows.length }} selected
-      </p>
-      <Button
-        type="button"
-        variant="destructive"
-        size="sm"
-        class="rounded-xl bg-rose-700 hover:bg-rose-800"
-        @click="isBulkDeleteDialogOpen = true"
-      >
-        Delete selected
-      </Button>
-    </template>
+    <slot name="toolbar" />
+    <Button
+      v-if="table.getSelectedRowModel().rows.length"
+      type="button"
+      variant="destructive"
+      size="sm"
+      class="rounded-xl bg-rose-700 hover:bg-rose-800 p-5"
+      @click="isBulkDeleteDialogOpen = true"
+    >
+      <Trash2 class="size-5" />
+
+      Delete ({{ table.getSelectedRowModel().rows.length }})
+    </Button>
   </div>
 
   <Table class="min-w-210 border-collapse text-left">

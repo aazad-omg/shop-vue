@@ -10,7 +10,7 @@ import {
 } from '@/validations/common'
 import { toast } from 'vue-sonner'
 import { ChevronDown, Eye, EyeOff } from '@lucide/vue'
-import { getInitials } from '@/helpers'
+import { getFieldErrorMessage, getInitials } from '@/helpers'
 import {
   Accordion,
   AccordionContent,
@@ -242,7 +242,7 @@ const memberSince = computed(() => {
                         class="mt-1.5 text-sm font-medium text-destructive"
                         role="alert"
                       >
-                        {{ profileV$.name.$error ? profileV$.name.$errors[0]?.$message : '' }}
+                        {{ getFieldErrorMessage(profileV$.name) }}
                       </p>
                     </div>
                     <div>
@@ -269,7 +269,7 @@ const memberSince = computed(() => {
                         class="mt-1.5 text-sm font-medium text-destructive"
                         role="alert"
                       >
-                        {{ profileV$.email.$error ? profileV$.email.$errors[0]?.$message : '' }}
+                        {{ getFieldErrorMessage(profileV$.email) }}
                       </p>
                     </div>
                     <div class="mb-4">
@@ -362,9 +362,7 @@ const memberSince = computed(() => {
                       <PasswordStrengthIndicator :password="newPassword" />
                       <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
                         {{
-                          passwordV$.newPassword.$error
-                            ? passwordV$.newPassword.$errors[0]?.$message
-                            : ''
+                          getFieldErrorMessage(passwordV$.newPassword)
                         }}
                       </p>
                     </div>
@@ -409,9 +407,7 @@ const memberSince = computed(() => {
                       </InputGroup>
                       <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
                         {{
-                          passwordV$.confirmPassword.$error
-                            ? passwordV$.confirmPassword.$errors[0]?.$message
-                            : ''
+                          getFieldErrorMessage(passwordV$.confirmPassword)
                         }}
                       </p>
                     </div>

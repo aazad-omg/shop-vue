@@ -5,14 +5,14 @@ import {
   removeImage,
   updateProduct,
   uploadImage,
-} from '@/services'
-import { generateSlug } from '@/helpers'
-import { useCategories, useProductImages, useProducts } from '@/composables'
-import { X } from '@lucide/vue'
-import { useUiStore } from '@/stores'
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { toast } from 'vue-sonner'
+} from '@/services';
+import { generateSlug, getFieldErrorMessage } from '@/helpers';
+import { useCategories, useProductImages, useProducts } from '@/composables';
+import { X } from '@lucide/vue';
+import { useUiStore } from '@/stores';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 import {
   Button,
   Dialog,
@@ -31,8 +31,8 @@ import {
   SelectTrigger,
   SelectValue,
   Spinner,
-} from '@/components'
-import useVuelidate from '@vuelidate/core'
+} from '@/components';
+import useVuelidate from '@vuelidate/core';
 import {
   productCategoryRules,
   productBrandRules,
@@ -42,16 +42,16 @@ import {
   productSlugRules,
   productStockRules,
   productSubtitleRules,
-} from '@/validations/common'
+} from '@/validations/common';
 
 const props = defineProps<{
-  mode: 'create' | 'edit'
-}>()
+  mode: 'create' | 'edit';
+}>();
 
-const route = useRoute()
-const router = useRouter()
-const isSubmitting = ref(false)
-const submitError = ref('')
+const route = useRoute();
+const router = useRouter();
+const isSubmitting = ref(false);
+const submitError = ref('');
 const {
   MAX_PRODUCT_IMAGES,
   imageInput,
@@ -65,31 +65,31 @@ const {
   handleImageDrop,
   imageThumbnails,
   removeStoredImages,
-} = useProductImages()
+} = useProductImages();
 const {
   categories: categoryOptions,
   isLoading: categoriesLoading,
   error: categoriesError,
   fetchCategories,
-} = useCategories()
-const { fetchProductById, isLoading: productLoading, error: productError } = useProducts()
+} = useCategories();
+const { fetchProductById, isLoading: productLoading, error: productError } = useProducts();
 
-const uiStore = useUiStore()
+const uiStore = useUiStore();
 watch(
   () => categoriesLoading.value || productLoading.value,
   (loading) => {
-    if (loading) uiStore.startSpinner()
-    else uiStore.stopSpinner()
+    if (loading) uiStore.startSpinner();
+    else uiStore.stopSpinner();
   },
-)
+);
 // the composables reset their loading flags on unmount, after this watcher has stopped
-onUnmounted(() => uiStore.stopSpinner())
+onUnmounted(() => uiStore.stopSpinner());
 const categories = computed(() =>
   categoryOptions.value.filter(
     (category): category is typeof category & { id: string } =>
       Boolean(category.slug) && Boolean(category.id),
   ),
-)
+);
 
 const form = reactive({
   name: '',
@@ -101,52 +101,52 @@ const form = reactive({
   stock: null as number | null,
   is_active: true,
   description: '',
-})
+});
 
-const isSlugManuallyEdited = ref(false)
+const isSlugManuallyEdited = ref(false);
 
 watch(
   () => form.name,
   (name) => {
-    if (!isSlugManuallyEdited.value) form.slug = generateSlug(name)
+    if (!isSlugManuallyEdited.value) form.slug = generateSlug(name);
   },
   { flush: 'sync' },
-)
+);
 
 const markSlugAsManuallyEdited = () => {
-  isSlugManuallyEdited.value = true
-}
+  isSlugManuallyEdited.value = true;
+};
 
 onMounted(async () => {
   const [, product] = await Promise.all([
     fetchCategories(),
     props.mode === 'edit' ? fetchProductById(String(route.params.id ?? '')) : Promise.resolve(null),
-  ])
+  ]);
 
-  if (!product) return
+  if (!product) return;
 
-  form.name = product.name
-  existingImageUrls.value = [...product.images]
-  form.slug = product.slug
-  form.subtitle = product.subtitle
-  form.brand = product.brand ?? ''
-  form.price = product.price
-  form.stock = product.stock ?? null
-  form.is_active = product.is_active ?? true
-  form.description = product.description
+  form.name = product.name;
+  existingImageUrls.value = [...product.images];
+  form.slug = product.slug;
+  form.subtitle = product.subtitle;
+  form.brand = product.brand ?? '';
+  form.price = product.price;
+  form.stock = product.stock ?? null;
+  form.is_active = product.is_active ?? true;
+  form.description = product.description;
   form.categories = product.categories.flatMap((name) =>
     categoryOptions.value
       .filter((category) => category.name === name)
       .map((category) => category.id ?? ''),
-  )
-})
+  );
+});
 
 const publishingStatus = computed({
   get: () => (form.is_active ? 'active' : 'draft'),
   set: (value: string) => {
-    form.is_active = value === 'active'
+    form.is_active = value === 'active';
   },
-})
+});
 
 const rules = {
   name: productNameRules,
@@ -157,32 +157,32 @@ const rules = {
   price: productPriceRules,
   stock: productStockRules,
   description: productDescriptionRules,
-}
+};
 
-const v$ = useVuelidate(rules, form)
+const v$ = useVuelidate(rules, form);
 
 const handleSubmit = async () => {
-  if (imageError.value) return
+  if (imageError.value) return;
 
   if (!totalImageCount()) {
-    imageError.value = 'Please add a product image.'
-    return
+    imageError.value = 'Please add a product image.';
+    return;
   }
 
-  const isValid = await v$.value.$validate()
-  if (!isValid || form.price === null || form.stock === null) return
+  const isValid = await v$.value.$validate();
+  if (!isValid || form.price === null || form.stock === null) return;
 
-  isSubmitting.value = true
-  submitError.value = ''
+  isSubmitting.value = true;
+  submitError.value = '';
 
-  const uploadedImagePaths: string[] = []
-  let productSaved = false
+  const uploadedImagePaths: string[] = [];
+  let productSaved = false;
   try {
-    const newImageUrls: string[] = []
+    const newImageUrls: string[] = [];
     for (const { file } of selectedImages.value) {
-      const path = await uploadImage(file, { bucket: 'products' })
-      uploadedImagePaths.push(path)
-      newImageUrls.push(getPublicImageUrl('products', path))
+      const path = await uploadImage(file, { bucket: 'products' });
+      uploadedImagePaths.push(path);
+      newImageUrls.push(getPublicImageUrl('products', path));
     }
 
     const productInput = {
@@ -196,38 +196,37 @@ const handleSubmit = async () => {
       stock: form.stock,
       is_active: form.is_active,
       description: form.description.trim(),
-    }
+    };
 
     if (props.mode === 'edit') {
-      await updateProduct({ ...productInput, id: route.params.id as string })
-      toast.success('Product updated successfully')
+      await updateProduct({ ...productInput, id: route.params.id as string });
+      toast.success('Product updated successfully');
     } else {
-      await createProduct(productInput)
-      toast.success('Product added successfully')
+      await createProduct(productInput);
+      toast.success('Product added successfully');
     }
-    productSaved = true
-    await removeStoredImages(removedImageUrls.value)
-    await router.push({ name: 'admin-products' })
+    productSaved = true;
+    await removeStoredImages(removedImageUrls.value);
+    await router.push({ name: 'admin-products' });
   } catch (error) {
     if (uploadedImagePaths.length && !productSaved) {
       for (const path of uploadedImagePaths) {
         try {
-          await removeImage('products', path)
+          await removeImage('products', path);
         } catch (cleanupError) {
-          console.error('Could not remove uploaded product image:', cleanupError)
+          console.error('Could not remove uploaded product image:', cleanupError);
         }
       }
     }
     submitError.value =
       error instanceof Error
         ? error.message
-        : `Failed to ${props.mode === 'edit' ? 'update' : 'create'} product`
-    console.log('submitError:', submitError.value)
-    toast.error(submitError.value)
+        : `Failed to ${props.mode === 'edit' ? 'update' : 'create'} product`;
+    toast.error(submitError.value);
   } finally {
-    isSubmitting.value = false
+    isSubmitting.value = false;
   }
-}
+};
 </script>
 
 <template>
@@ -358,7 +357,7 @@ const handleSubmit = async () => {
             class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
           />
           <FormErrorMessage>
-            {{ v$.name.$error ? v$.name.$errors[0]?.$message : '' }}
+            {{ getFieldErrorMessage(v$.name) }}
           </FormErrorMessage>
         </label>
 
@@ -373,7 +372,7 @@ const handleSubmit = async () => {
             class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
           />
           <FormErrorMessage>
-            {{ v$.brand.$error ? v$.brand.$errors[0]?.$message : '' }}
+            {{ getFieldErrorMessage(v$.brand) }}
           </FormErrorMessage>
         </label>
 
@@ -390,7 +389,7 @@ const handleSubmit = async () => {
               @input="markSlugAsManuallyEdited"
             />
             <FormErrorMessage>
-              {{ v$.slug.$error ? v$.slug.$errors[0]?.$message : '' }}
+              {{ getFieldErrorMessage(v$.slug) }}
             </FormErrorMessage>
           </label>
           <label class="block">
@@ -404,7 +403,7 @@ const handleSubmit = async () => {
               class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
             />
             <FormErrorMessage>
-              {{ v$.subtitle.$error ? v$.subtitle.$errors[0]?.$message : '' }}
+              {{ getFieldErrorMessage(v$.subtitle) }}
             </FormErrorMessage>
           </label>
         </div>
@@ -429,7 +428,7 @@ const handleSubmit = async () => {
               />
             </div>
             <FormErrorMessage>
-              {{ v$.price.$error ? v$.price.$errors[0]?.$message : '' }}
+              {{ getFieldErrorMessage(v$.price) }}
             </FormErrorMessage>
           </label>
           <label class="block">
@@ -446,7 +445,7 @@ const handleSubmit = async () => {
               class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
             />
             <FormErrorMessage>
-              {{ v$.stock.$error ? v$.stock.$errors[0]?.$message : '' }}
+              {{ getFieldErrorMessage(v$.stock) }}
             </FormErrorMessage>
           </label>
         </div>
@@ -492,7 +491,7 @@ const handleSubmit = async () => {
               </SelectContent>
             </Select>
             <FormErrorMessage>
-              {{ v$.categories.$error ? v$.categories.$errors[0]?.$message : '' }}
+              {{ getFieldErrorMessage(v$.categories) }}
             </FormErrorMessage>
           </fieldset>
 
@@ -525,7 +524,7 @@ const handleSubmit = async () => {
           </span>
           <RichTextEditor v-model="v$.description.$model" :invalid="v$.description.$error" />
           <FormErrorMessage>
-            {{ v$.description.$error ? v$.description.$errors[0]?.$message : '' }}
+            {{ getFieldErrorMessage(v$.description) }}
           </FormErrorMessage>
         </label>
       </div>
