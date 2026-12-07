@@ -1,91 +1,91 @@
 <script setup lang="ts">
-import { Plus, Trash2 } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
-import { toast } from 'vue-sonner'
-import { useCategories } from '@/composables'
-import { createCategory, deleteCategory } from '@/services'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Spinner,
-  Button,
-} from '../ui'
+import { Plus, Trash2 } from '@lucide/vue';
+import { computed, onMounted, ref } from 'vue';
+import { toast } from 'vue-sonner';
+import { useCategories } from '@/composables';
+import { createCategory, deleteCategory } from '@/services';
+import { useUiStore } from '@/stores';
+import ConfirmationDialog from '../ConfirmationDialog.vue';
+import { Button, Skeleton } from '../ui';
 
+const uiStore = useUiStore();
 const {
   categories,
   isLoading: categoriesLoading,
   error: categoriesError,
   fetchCategories,
-} = useCategories()
-const categoryName = ref('')
-const isAddingCategory = ref(false)
-const removingCategoryId = ref<string | null>(null)
-const isRemoveDialogOpen = ref(false)
-const categoryToRemove = ref<{ id: string; name: string } | null>(null)
-const managedCategories = computed(() => categories.value.filter((category) => category.slug))
+} = useCategories();
+const categoryName = ref('');
+const isAddingCategory = ref(false);
+const removingCategoryId = ref<string | null>(null);
+const isRemoveDialogOpen = ref(false);
+const categoryToRemove = ref<{ id: string; name: string } | null>(null);
+const managedCategories = computed(() => categories.value.filter((category) => category.slug));
+const removeDialogConfig = computed(() => ({
+  title: 'Remove category?',
+  description: `Are you sure you want to remove "${categoryToRemove.value?.name ?? ''}"? This action cannot be undone.`,
+  confirmLabel: 'Remove category',
+}));
 
 const slugify = (value: string) =>
   value
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^-+|-+$/g, '');
 
 const addCategory = async () => {
-  const name = categoryName.value.trim()
+  const name = categoryName.value.trim();
   if (!name) {
-    toast.error('Enter a category name')
-    return
+    toast.error('Enter a category name');
+    return;
   }
 
-  const slug = slugify(name)
+  const slug = slugify(name);
   if (!slug) {
-    toast.error('Enter a valid category name')
-    return
+    toast.error('Enter a valid category name');
+    return;
   }
 
-  isAddingCategory.value = true
+  isAddingCategory.value = true;
   try {
-    await createCategory(name, slug)
-    categoryName.value = ''
-    await fetchCategories()
-    toast.success('Category added')
+    await createCategory(name, slug);
+    categoryName.value = '';
+    await fetchCategories();
+    toast.success('Category added');
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : 'Failed to add category')
+    toast.error(error instanceof Error ? error.message : 'Failed to add category');
   } finally {
-    isAddingCategory.value = false
+    isAddingCategory.value = false;
   }
-}
+};
 
 const requestRemoveCategory = (id: string, name: string) => {
-  categoryToRemove.value = { id, name }
-  isRemoveDialogOpen.value = true
-}
+  categoryToRemove.value = { id, name };
+  isRemoveDialogOpen.value = true;
+};
 
 const confirmRemoveCategory = async () => {
-  const category = categoryToRemove.value
-  if (!category || removingCategoryId.value) return
+  isRemoveDialogOpen.value = false;
+  const category = categoryToRemove.value;
+  if (!category || removingCategoryId.value) return;
 
-  removingCategoryId.value = category.id
+  removingCategoryId.value = category.id;
+  uiStore.startSpinner();
   try {
-    await deleteCategory(category.id)
-    await fetchCategories()
-    toast.success('Category removed')
-    isRemoveDialogOpen.value = false
-    categoryToRemove.value = null
+    await deleteCategory(category.id);
+    await fetchCategories();
+    toast.success('Category removed');
+    categoryToRemove.value = null;
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : 'Failed to remove category')
+    toast.error(error instanceof Error ? error.message : 'Failed to remove category');
   } finally {
-    removingCategoryId.value = null
+    removingCategoryId.value = null;
+    uiStore.stopSpinner();
   }
-}
+};
 
-onMounted(() => fetchCategories())
+onMounted(() => fetchCategories());
 </script>
 
 <template>
@@ -115,13 +115,24 @@ onMounted(() => fetchCategories())
       </form>
     </div>
 
-    <div
-      v-if="categoriesLoading"
-      class="flex justify-center items-center py-10 gap-2 text-sm text-stone-500"
-      role="status"
-    >
-      <Spinner class="size-8 text-brand-700" aria-hidden="true" />
-      <p class="text-brand-700 font-medium">Loading categories...</p>
+    <div v-if="categoriesLoading" role="status">
+      <span class="sr-only">Loading categories...</span>
+      <ul
+        aria-hidden="true"
+        class="mt-5 divide-y divide-stone-100 rounded-xl border border-stone-100"
+      >
+        <li
+          v-for="index in 4"
+          :key="index"
+          class="flex items-center justify-between gap-3 px-4 py-3"
+        >
+          <div class="space-y-2">
+            <Skeleton class="h-3 w-32" />
+            <Skeleton class="h-2 w-20" />
+          </div>
+          <Skeleton class="size-6 rounded-sm" />
+        </li>
+      </ul>
     </div>
 
     <p v-else-if="categoriesError" role="alert" class="mt-5 text-sm text-rose-700">
@@ -130,6 +141,7 @@ onMounted(() => fetchCategories())
     <p v-else-if="managedCategories.length === 0" class="mt-5 text-sm text-stone-500">
       No categories yet.
     </p>
+
     <ul v-else class="mt-5 divide-y divide-stone-100 rounded-xl border border-stone-100">
       <li
         v-for="category in managedCategories"
@@ -156,37 +168,10 @@ onMounted(() => fetchCategories())
     </ul>
   </section>
 
-  <Dialog v-model:open="isRemoveDialogOpen">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle class="text-brand-900">Remove category?</DialogTitle>
-        <DialogDescription>
-          Are you sure you want to remove
-          <span class="font-bold">"{{ categoryToRemove?.name }}"</span>? This action cannot be
-          undone.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
-        <DialogClose as-child>
-          <Button
-            type="button"
-            variant="outline"
-            class="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50"
-            :disabled="removingCategoryId !== null"
-          >
-            Cancel
-          </Button>
-        </DialogClose>
-        <Button
-          type="button"
-          variant="destructive"
-          class="rounded-xl bg-rose-700 hover:bg-rose-800"
-          :disabled="removingCategoryId !== null || !categoryToRemove"
-          @click="confirmRemoveCategory"
-        >
-          {{ removingCategoryId ? 'Removing...' : 'Remove category' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <ConfirmationDialog
+    v-model:open="isRemoveDialogOpen"
+    :loading="removingCategoryId !== null"
+    :config="removeDialogConfig"
+    @confirm="confirmRemoveCategory"
+  />
 </template>

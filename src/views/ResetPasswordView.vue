@@ -18,7 +18,7 @@ import { passwordRules, confirmPasswordRules } from '@/validations/common'
 import { getFieldErrorMessage } from '@/helpers'
 
 const authStore = useAuthStore()
-const { error, isChangingPassword, isPasswordRecovery } = storeToRefs(authStore)
+const { error, isLoading, isPasswordRecovery } = storeToRefs(authStore)
 const password = ref('')
 const confirmPassword = ref('')
 const resetSubmitted = ref(false)
@@ -131,11 +131,11 @@ const onSubmit = async () => {
 
       <Button
         type="submit"
-        :disabled="isChangingPassword"
+        :disabled="isLoading"
         class="w-full bg-brand-900 py-5 transition-transform active:scale-[0.85]"
       >
-        <Spinner v-if="isChangingPassword" class="size-4" />
-        {{ isChangingPassword ? 'Updating…' : 'Reset password' }}
+        <Spinner v-if="isLoading" class="size-4" />
+        {{ isLoading ? 'Updating…' : 'Reset password' }}
       </Button>
       <FormErrorMessage v-if="error" class="mt-3 text-center text-sm font-medium" role="alert">
         {{ error }}
