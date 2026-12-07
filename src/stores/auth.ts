@@ -21,7 +21,6 @@ export const useAuthStore = defineStore('auth', () => {
   const avatarUrl = ref<string | null>(null)
   const error = ref<string | null>(null)
   const isAuth = ref(false)
-  const isChangingPassword = ref(false)
   const isLoading = ref(false)
   const isPasswordRecovery = ref(false)
   const isRequestingPasswordReset = ref(false)
@@ -56,9 +55,23 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
 
-      if (error) throw error
+      if (signInError) throw signInError
+
+      try {
+        const { error: reactivationError } = await supabase.rpc('reactivate_my_account')
+        if (reactivationError) throw new Error(reactivationError.message)
+      } catch (reactivationError: unknown) {
+        const message =
+          reactivationError instanceof Error ? reactivationError.message : 'Account reactivation failed'
+        const signedOut = await signOut()
+        const signOutMessage = error.value
+        error.value = signedOut
+          ? `Account reactivation failed: ${message}`
+          : `Account reactivation failed: ${message}. Sign out also failed: ${signOutMessage}`
+        return false
+      }
 
       authUser.value = data.user
       user.value = null
@@ -105,7 +118,7 @@ export const useAuthStore = defineStore('auth', () => {
       return false
     }
 
-    isChangingPassword.value = true
+    isLoading.value = true
     error.value = null
 
     try {
@@ -122,7 +135,7 @@ export const useAuthStore = defineStore('auth', () => {
           : 'Password update failed'
       return false
     } finally {
-      isChangingPassword.value = false
+      isLoading.value = false
     }
   }
 
@@ -274,6 +287,35 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  const deactivateAccount = async () => {
+    if (!authUser.value) {
+      error.value = 'You must be signed in to deactivate your account'
+      return false
+    }
+
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const { error: deactivationError } = await supabase.rpc('deactivate_my_account')
+      if (deactivationError) throw new Error(deactivationError.message)
+
+      const signedOut = await signOut()
+      if (!signedOut) {
+        error.value = `Your account was deactivated, but sign out failed: ${error.value ?? 'Logout failed'}`
+        return false
+      }
+
+      return true
+    } catch (deactivationError: unknown) {
+      error.value =
+        deactivationError instanceof Error ? deactivationError.message : 'Account deactivation failed'
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   const initialize = async () => {
     if (isInitialized) return
 
@@ -320,7 +362,6 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     isLoading,
     isUploadingAvatar,
-    isChangingPassword,
     isRequestingPasswordReset,
     isPasswordRecovery,
     error,
@@ -333,5 +374,6 @@ export const useAuthStore = defineStore('auth', () => {
     fetchProfile,
     uploadProfileAvatar,
     signOut,
+    deactivateAccount,
   }
 })

@@ -1,16 +1,4 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import useVuelidate from '@vuelidate/core'
-import {
-  nameRules,
-  emailRules,
-  passwordRules as sharedPasswordRules,
-  confirmPasswordRules,
-} from '@/validations/common'
-import { toast } from 'vue-sonner'
-import { ChevronDown, Eye, EyeOff } from '@lucide/vue'
-import { getFieldErrorMessage, getInitials } from '@/helpers'
 import {
   Accordion,
   AccordionContent,
@@ -19,150 +7,191 @@ import {
   Badge,
   Button,
   Card,
+  CardContent,
   CardDescription,
+  CardHeader,
+  ConfirmationDialog,
+  ImageUploadInput,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  ImageUploadInput,
   Label,
   PasswordStrengthIndicator,
   Spinner,
-  CardContent,
-  CardHeader,
-} from '@/components'
-import { useAuthStore, useUiStore } from '@/stores'
+} from '@/components';
+import { getFieldErrorMessage, getInitials } from '@/helpers';
+import { useAuthStore, useCartStore, useUiStore } from '@/stores';
+import {
+  confirmPasswordRules,
+  emailRules,
+  nameRules,
+  passwordRules as sharedPasswordRules,
+} from '@/validations/common';
+import { ChevronDown, Eye, EyeOff } from '@lucide/vue';
+import useVuelidate from '@vuelidate/core';
+import { storeToRefs } from 'pinia';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
-const authStore = useAuthStore()
-const uiStore = useUiStore()
-const { user, authUser, avatarUrl, isLoading, isChangingPassword, error } = storeToRefs(authStore)
+const router = useRouter();
+const authStore = useAuthStore();
+const cartStore = useCartStore();
+const uiStore = useUiStore();
+const { user, authUser, avatarUrl, isLoading, error } = storeToRefs(authStore);
 
-const newPassword = ref('')
-const confirmPassword = ref('')
-const showNewPassword = ref(false)
-const showConfirmPassword = ref(false)
-const profileDraft = ref({ name: '', email: '', phone: '' })
+const showDeactivateDialog = ref(false);
+const showSaveProfileDialog = ref(false);
+const showChangePasswordDialog = ref(false);
+const newPassword = ref('');
+const confirmPassword = ref('');
+const showNewPassword = ref(false);
+const showConfirmPassword = ref(false);
+const profileDraft = ref({ name: '', email: '', phone: '' });
 watch(
   [() => user.value?.full_name, () => user.value?.email, () => user.value?.phone_number],
   ([name, email, phone]) => {
     if (!user.value) {
-      profileDraft.value = { name: '', email: '', phone: '' }
-      return
+      profileDraft.value = { name: '', email: '', phone: '' };
+      return;
     }
 
     profileDraft.value = {
       name: name ?? '',
       email: email ?? '',
       phone: phone ?? '',
-    }
+    };
   },
   { immediate: true },
-)
+);
 
 watch(
   isLoading,
   (loading) => {
     if (loading) {
-      uiStore.startSpinner()
+      uiStore.startSpinner();
     } else {
-      uiStore.stopSpinner()
+      uiStore.stopSpinner();
     }
   },
   { immediate: true },
-)
-onUnmounted(() => uiStore.stopSpinner())
+);
+onUnmounted(() => uiStore.stopSpinner());
 
 const uploadAvatar = async (file: File) => {
-  uiStore.startSpinner()
+  uiStore.startSpinner();
   try {
-    const uploaded = await authStore.uploadProfileAvatar(file)
-    if (!uploaded) throw new Error(error.value ?? 'Profile picture upload failed')
+    const uploaded = await authStore.uploadProfileAvatar(file);
+    if (!uploaded) throw new Error(error.value ?? 'Profile picture upload failed');
   } finally {
-    uiStore.stopSpinner()
+    uiStore.stopSpinner();
   }
-}
+};
 
-const onAvatarUploadSuccess = () => toast.success('Profile picture updated.')
-const onAvatarUploadError = (message: string) => toast.error(message)
+const onAvatarUploadSuccess = () => toast.success('Profile picture updated.');
+const onAvatarUploadError = (message: string) => toast.error(message);
 
 const loadProfile = async () => {
-  const loaded = await authStore.fetchProfile()
+  const loaded = await authStore.fetchProfile();
 
   if (!loaded) {
-    toast.error(error.value ?? 'Profile load failed')
-    return
+    toast.error(error.value ?? 'Profile load failed');
+    return;
   }
-}
+};
 
 onMounted(() => {
-  loadProfile()
-})
+  loadProfile();
+});
 
 const profileRules = computed(() => ({
   name: nameRules,
   email: emailRules,
   phone: {},
-}))
-const profileV$ = useVuelidate(profileRules, profileDraft, { $scope: 'PROFILE_VALIDATION' })
+}));
+const profileV$ = useVuelidate(profileRules, profileDraft, { $scope: 'PROFILE_VALIDATION' });
+
+const requestSaveProfile = async () => {
+  if (!(await profileV$.value.$validate())) return;
+  showSaveProfileDialog.value = true;
+};
 
 const onSaveProfile = async () => {
-  if (!(await profileV$.value.$validate())) return
-
-  const name = profileDraft.value.name.trim()
-  const email = profileDraft.value.email.trim()
-  const phone = profileDraft.value.phone.trim()
-  const updated = await authStore.updateProfile(name, email, phone)
+  showSaveProfileDialog.value = false;
+  const name = profileDraft.value.name.trim();
+  const email = profileDraft.value.email.trim();
+  const phone = profileDraft.value.phone.trim();
+  const updated = await authStore.updateProfile(name, email, phone);
 
   if (!updated) {
-    toast.error(error.value ?? 'Profile update failed')
-    return
+    toast.error(error.value ?? 'Profile update failed');
+    return;
   }
 
-  profileDraft.value = { name, email, phone }
-  profileV$.value.$reset()
-  toast.success('Profile updated successfully.')
-}
+  profileDraft.value = { name, email, phone };
+  profileV$.value.$reset();
+  toast.success('Profile updated successfully.');
+};
 
 const passwordRules = computed(() => ({
   newPassword: sharedPasswordRules,
   confirmPassword: confirmPasswordRules(newPassword),
-}))
+}));
 const passwordV$ = useVuelidate(
   passwordRules,
   { newPassword, confirmPassword },
   { $scope: 'PASSWORD_VALIDATION' },
-)
+);
+
+const requestChangePassword = async () => {
+  const isValid = await passwordV$.value.$validate();
+  if (!isValid) return;
+
+  showChangePasswordDialog.value = true;
+};
 
 const onChangePassword = async () => {
-  const isValid = await passwordV$.value.$validate()
-  if (!isValid) return
-
-  const changed = await authStore.changePassword(newPassword.value)
+  showChangePasswordDialog.value = false;
+  const changed = await authStore.changePassword(newPassword.value);
 
   if (!changed) {
-    toast.error(error.value ?? 'Password update failed')
-    return
+    toast.error(error.value ?? 'Password update failed');
+    return;
   }
 
-  newPassword.value = ''
-  confirmPassword.value = ''
-  showNewPassword.value = false
-  showConfirmPassword.value = false
-  passwordV$.value.$reset()
-  toast.success('Password changed successfully.')
-}
+  newPassword.value = '';
+  confirmPassword.value = '';
+  showNewPassword.value = false;
+  showConfirmPassword.value = false;
+  passwordV$.value.$reset();
+  toast.success('Password changed successfully.');
+};
 
-const displayName = computed(() => user.value?.full_name?.trim() || 'ShopVue customer')
-const initials = computed(() => getInitials(displayName.value))
+const onDeactivateAccount = async () => {
+  showDeactivateDialog.value = false;
+  const deactivated = await authStore.deactivateAccount();
+  if (!deactivated) {
+    toast.error(error.value ?? 'Account deactivation failed');
+    return;
+  }
+
+  cartStore.clearCart();
+  toast.success('Account deactivated. Sign in again to reactivate it.');
+  await router.replace('/');
+};
+
+const displayName = computed(() => user.value?.full_name?.trim() || 'ShopVue customer');
+const initials = computed(() => getInitials(displayName.value));
 
 const memberSince = computed(() => {
-  const createdAt = authUser.value?.created_at
-  if (!createdAt) return 'Not available'
+  const createdAt = authUser.value?.created_at;
+  if (!createdAt) return 'Not available';
 
-  const date = new Date(createdAt)
-  if (Number.isNaN(date.getTime())) return 'Not available'
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return 'Not available';
 
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(date)
-})
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(date);
+});
 </script>
 
 <template>
@@ -171,7 +200,9 @@ const memberSince = computed(() => {
       <CardHeader class="items-center">
         <header class="border-b border-stone-200 pb-2">
           <h1 class="mt-2 text-3xl text-brand sm:text-4xl">Profile</h1>
-          <CardDescription class="mt-2 text-base text-stone-600">View and update your account details.</CardDescription>
+          <CardDescription class="mt-2 text-base text-stone-600"
+            >View and update your account details.</CardDescription
+          >
         </header>
       </CardHeader>
 
@@ -199,10 +230,11 @@ const memberSince = computed(() => {
               </p>
             </div>
           </div>
+
           <Accordion type="single" collapsible default-value="item-1">
             <AccordionItem value="item-1">
               <AccordionTrigger
-                class="px-4 hover:cursor-pointer hover:bg-brand-100 hover:no-underline"
+                class="px-4 mb-2 hover:cursor-pointer hover:bg-brand-100 hover:no-underline border"
               >
                 <span>
                   <h2 class="text-xl font-bold text-stone-900">Profile details</h2>
@@ -215,7 +247,7 @@ const memberSince = computed(() => {
                 <form
                   class="border-b border-stone-200 pb-4"
                   novalidate
-                  @submit.prevent="onSaveProfile"
+                  @submit.prevent="requestSaveProfile"
                 >
                   <div class="grid gap-x-6 sm:grid-cols-2">
                     <div>
@@ -296,16 +328,17 @@ const memberSince = computed(() => {
                     class="bg-brand-900 py-5 transition-transform disabled:pointer-events-auto disabled:hover:cursor-not-allowed active:scale-[0.98] sm:px-8"
                   >
                     <Spinner v-if="isLoading" class="size-4" />
-                    {{ isLoading ? 'Saving…' : 'Save changes' }}
+                    Save changes
                   </Button>
                 </form>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+
           <Accordion type="single" collapsible>
             <AccordionItem value="item-2">
               <AccordionTrigger
-                class="px-4 hover:cursor-pointer hover:bg-brand-100 hover:no-underline"
+                class="px-4 mb-4 hover:cursor-pointer hover:bg-brand-100 hover:no-underline border"
               >
                 <span>
                   <h2 class="text-xl font-bold text-stone-900">Account security</h2>
@@ -315,11 +348,11 @@ const memberSince = computed(() => {
                 </template>
               </AccordionTrigger>
               <AccordionContent class="px-4">
-                <p class="mb-4 text-sm text-stone-600">Choose a new password for your account.</p>
+                <p class="text-sm text-stone-600">Choose a new password for your account.</p>
                 <form
-                  class="border-b border-stone-200 py-6"
+                  class="border-stone-200 py-4"
                   novalidate
-                  @submit.prevent="onChangePassword"
+                  @submit.prevent="requestChangePassword"
                 >
                   <div class="grid gap-x-6 sm:grid-cols-2">
                     <div class="mb-4">
@@ -338,7 +371,7 @@ const memberSince = computed(() => {
                           autocomplete="new-password"
                           placeholder="Enter a new password"
                           data-slot="input-group-control"
-                          :disabled="isChangingPassword"
+                          :disabled="isLoading"
                           :aria-invalid="passwordV$.newPassword.$error"
                         />
                         <InputGroupAddon align="inline-end">
@@ -350,7 +383,7 @@ const memberSince = computed(() => {
                               showNewPassword ? 'Hide new password' : 'Show new password'
                             "
                             :aria-pressed="showNewPassword"
-                            :disabled="isChangingPassword"
+                            :disabled="isLoading"
                             class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed"
                             @click="showNewPassword = !showNewPassword"
                           >
@@ -361,9 +394,7 @@ const memberSince = computed(() => {
                       </InputGroup>
                       <PasswordStrengthIndicator :password="newPassword" />
                       <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
-                        {{
-                          getFieldErrorMessage(passwordV$.newPassword)
-                        }}
+                        {{ getFieldErrorMessage(passwordV$.newPassword) }}
                       </p>
                     </div>
                     <div class="mb-4">
@@ -382,7 +413,7 @@ const memberSince = computed(() => {
                           autocomplete="new-password"
                           placeholder="Re-enter your new password"
                           data-slot="input-group-control"
-                          :disabled="isChangingPassword"
+                          :disabled="isLoading"
                           :aria-invalid="passwordV$.confirmPassword.$error"
                         />
                         <InputGroupAddon align="inline-end">
@@ -396,7 +427,7 @@ const memberSince = computed(() => {
                                 : 'Show confirm password'
                             "
                             :aria-pressed="showConfirmPassword"
-                            :disabled="isChangingPassword"
+                            :disabled="isLoading"
                             class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed"
                             @click="showConfirmPassword = !showConfirmPassword"
                           >
@@ -406,24 +437,40 @@ const memberSince = computed(() => {
                         </InputGroupAddon>
                       </InputGroup>
                       <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
-                        {{
-                          getFieldErrorMessage(passwordV$.confirmPassword)
-                        }}
+                        {{ getFieldErrorMessage(passwordV$.confirmPassword) }}
                       </p>
                     </div>
                   </div>
                   <Button
                     type="submit"
-                    :disabled="isChangingPassword"
+                    :disabled="isLoading || !passwordV$.$anyDirty"
                     class="bg-brand-900 py-5 transition-transform active:scale-[0.98] sm:px-8"
                   >
-                    <Spinner v-if="isChangingPassword" class="size-4" />
-                    {{ isChangingPassword ? 'Changing password…' : 'Change password' }}
+                    <Spinner v-if="isLoading" class="size-4" />
+                    Change password
                   </Button>
                 </form>
+
+                <section class="py-2" aria-labelledby="deactivate-heading">
+                  <h2 id="deactivate-heading" class="text-xl font-bold text-stone-900">
+                    Deactivate account
+                  </h2>
+                  <p class="mt-2 text-sm text-stone-600">
+                    You will be signed out. Sign in again to reactivate your account.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    class="mt-4"
+                    @click="showDeactivateDialog = true"
+                  >
+                    Deactivate account
+                  </Button>
+                </section>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+
           <dl class="grid px-4 gap-x-8 sm:grid-cols-2">
             <div class="border-b border-stone-200 py-4">
               <dt class="text-sm font-medium text-stone-500">Member since</dt>
@@ -436,6 +483,40 @@ const memberSince = computed(() => {
               </dd>
             </div>
           </dl>
+
+          <ConfirmationDialog
+            v-model:open="showSaveProfileDialog"
+            :loading="isLoading"
+            :config="{
+              title: 'Save profile changes?',
+              description: 'Are you sure you want to save your profile changes?',
+              confirmLabel: 'Save changes',
+            }"
+            @confirm="onSaveProfile"
+          />
+
+          <ConfirmationDialog
+            v-model:open="showChangePasswordDialog"
+            :loading="isLoading"
+            :config="{
+              title: 'Change your password?',
+              description: 'Are you sure you want to change your password?',
+              confirmLabel: 'Change password',
+            }"
+            @confirm="onChangePassword"
+          />
+
+          <ConfirmationDialog
+            v-model:open="showDeactivateDialog"
+            :loading="isLoading"
+            :config="{
+              title: 'Deactivate your account?',
+              description:
+                'You will be signed out. You can reactivate your account by signing in again.',
+              confirmLabel: 'Deactivate accountss',
+            }"
+            @confirm="onDeactivateAccount"
+          />
         </section>
       </CardContent>
     </Card>

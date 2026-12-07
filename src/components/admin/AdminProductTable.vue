@@ -15,13 +15,7 @@ import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import {
   Button,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  ConfirmationDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -60,10 +54,17 @@ const emit = defineEmits<{
 const productToDelete = ref<AdminProductRow | null>(null);
 const isDeleteDialogOpen = ref(false);
 const isDeleting = ref(false);
-const isBulkDeleteDialogOpen = ref(false);
+const deleteMode = ref<'single' | 'bulk'>('single');
 
 function requestDeleteProduct(product: AdminProductRow) {
+  deleteMode.value = 'single';
   productToDelete.value = product;
+  isDeleteDialogOpen.value = true;
+}
+
+function requestBulkDeleteProducts() {
+  deleteMode.value = 'bulk';
+  productToDelete.value = null;
   isDeleteDialogOpen.value = true;
 }
 
@@ -86,7 +87,7 @@ async function confirmBulkDeleteProducts() {
     } else {
       toast.success(`${deletedIds.length} products deleted`);
     }
-    isBulkDeleteDialogOpen.value = false;
+    isDeleteDialogOpen.value = false;
     table.resetRowSelection();
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Failed to delete products');
@@ -113,6 +114,10 @@ async function confirmDeleteProduct() {
   }
 }
 
+function confirmDelete() {
+  return deleteMode.value === 'bulk' ? confirmBulkDeleteProducts() : confirmDeleteProduct();
+}
+
 const features = tableFeatures({
   rowSelectionFeature,
   rowSortingFeature,
@@ -134,6 +139,18 @@ const table = useTable({
   initialState: {
     sorting: [{ id: 'name', desc: false }],
   },
+});
+
+const deleteDialogConfig = computed(() => {
+  const isBulk = deleteMode.value === 'bulk';
+  const target = isBulk
+    ? `${table.getSelectedRowModel().rows.length} products`
+    : `"${productToDelete.value?.name ?? ''}"`;
+  return {
+    title: isBulk ? 'Delete selected products?' : 'Delete product?',
+    description: `Are you sure you want to delete ${target}? This action cannot be undone.`,
+    confirmLabel: isDeleting.value ? 'Deleting...' : isBulk ? 'Delete products' : 'Delete product',
+  };
 });
 
 // Selected IDs may refer to products that were deleted or refetched, so clear them.
@@ -169,7 +186,7 @@ function togglePriceSort() {
       variant="destructive"
       size="sm"
       class="rounded-xl bg-rose-700 hover:bg-rose-800 p-5"
-      @click="isBulkDeleteDialogOpen = true"
+      @click="requestBulkDeleteProducts"
     >
       <Trash2 class="size-5" />
 
@@ -325,71 +342,10 @@ function togglePriceSort() {
     </TableBody>
   </Table>
 
-  <Dialog v-model:open="isBulkDeleteDialogOpen">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle class="text-brand-900">Delete selected products?</DialogTitle>
-        <DialogDescription>
-          Are you sure you want to delete
-          <span class="font-bold">{{ table.getSelectedRowModel().rows.length }} products</span>?
-          This action cannot be undone.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
-        <DialogClose as-child>
-          <Button
-            type="button"
-            variant="outline"
-            class="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50"
-            :disabled="isDeleting"
-          >
-            Cancel
-          </Button>
-        </DialogClose>
-        <Button
-          type="button"
-          variant="destructive"
-          class="rounded-xl bg-rose-700 hover:bg-rose-800"
-          :disabled="isDeleting"
-          @click="confirmBulkDeleteProducts"
-        >
-          {{ isDeleting ? 'Deleting...' : 'Delete products' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
-
-  <Dialog v-model:open="isDeleteDialogOpen">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle class="text-brand-900">Delete product?</DialogTitle>
-        <DialogDescription>
-          Are you sure you want to delete
-          <span class="font-bold">"{{ productToDelete?.name }}"</span>? This action cannot be
-          undone.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
-        <DialogClose as-child>
-          <Button
-            type="button"
-            variant="outline"
-            class="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50"
-            :disabled="isDeleting"
-          >
-            Cancel
-          </Button>
-        </DialogClose>
-        <Button
-          type="button"
-          variant="destructive"
-          class="rounded-xl bg-rose-700 hover:bg-rose-800"
-          :disabled="isDeleting || !productToDelete"
-          @click="confirmDeleteProduct"
-        >
-          {{ isDeleting ? 'Deleting...' : 'Delete product' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <ConfirmationDialog
+    v-model:open="isDeleteDialogOpen"
+    :config="deleteDialogConfig"
+    :loading="isDeleting"
+    @confirm="confirmDelete"
+  />
 </template>
