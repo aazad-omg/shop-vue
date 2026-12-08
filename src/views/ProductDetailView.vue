@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { Button, ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components';
+import {
+  Button,
+  ProductCard,
+  ProductCardSkeleton,
+  ProductImageCarousel,
+  ReviewCard,
+  ReviewForm,
+} from '@/components';
 import { Card } from '@/components/';
 import { useProducts } from '@/composables';
+import { SAMPLE_REVIEWS } from '@/constants';
 import { sanitizeHtml } from '@/helpers';
-import { useCartStore } from '@/stores';
+import { useAuthStore, useCartStore } from '@/stores';
 import type { Product } from '@/types';
+import type { ProductSampleReview } from '@/types/product';
 import { NepaliRupee } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
 const route = useRoute();
+const productId = computed(() => String(route.query.id ?? ''));
 // use reactively even while destructuring
 const currentProduct = ref<Product | null>(null);
 const { fetchProductById, isLoading, error } = useProducts();
@@ -21,22 +31,45 @@ const {
   cancelFetch: cancelRecommendedFetch,
 } = useProducts(() => ({
   limit: 4,
-  excludeId: String(route.query.id ?? '') || undefined,
+  excludeId: productId.value || undefined,
 }));
 
 const cart = useCartStore();
+const auth = useAuthStore();
 
 const quantity = ref<number>(1);
 let productRequestId = 0;
+
+const reviewBatchSize = 3;
+const visibleReviewCount = ref(reviewBatchSize);
+const localReviews = ref<Record<string, ProductSampleReview[]>>({});
+let nextReviewId = 0;
+const reviews = computed(() => [...(localReviews.value[productId.value] ?? []), ...SAMPLE_REVIEWS]);
+const visibleReviews = computed(() => reviews.value.slice(0, visibleReviewCount.value));
+
+const addReview = (review: { rating: number; title: string; body: string }) => {
+  if (!currentProduct.value) return;
+  localReviews.value[productId.value] = [
+    {
+      ...review,
+      id: `local-${++nextReviewId}`,
+      date: new Date().toISOString(),
+      author: auth.user?.full_name?.trim() || 'You',
+      verified: false,
+    },
+    ...(localReviews.value[productId.value] ?? []),
+  ];
+};
 
 watch(
   () => route.query.id,
   async () => {
     const requestId = ++productRequestId;
+    visibleReviewCount.value = reviewBatchSize;
     currentProduct.value = null;
     recommendedProducts.value = [];
     cancelRecommendedFetch();
-    const id = String(route.query.id ?? '');
+    const id = productId.value;
     const product = id ? await fetchProductById(id) : null;
     if (requestId === productRequestId && product) {
       currentProduct.value = product;
@@ -71,6 +104,7 @@ const addCurrentProductToCart = () => {
             <h1 class="mt-2 text-4xl leading-tight font-extrabold text-brand sm:text-5xl">
               {{ currentProduct.name }}
             </h1>
+
             <ProductImageCarousel
               :images="currentProduct.images"
               :alt="currentProduct.name"
@@ -137,6 +171,26 @@ const addCurrentProductToCart = () => {
               />
             </section>
           </Card>
+        </section>
+
+        <section
+          id="customer-reviews"
+          class="grid gap-12 border-t border-stone-200 pt-10 sm:mt-20 md:grid-cols-2"
+        >
+          <div class="gap-2">
+            <h2 class="py-2 text-2xl font-semibold text-stone-900 sm:text-3xl">Customer reviews</h2>
+
+            <ReviewCard v-for="review in visibleReviews" :key="review.id" :review="review" />
+            <Button
+              v-if="visibleReviewCount < reviews.length"
+              type="button"
+              variant="outline"
+              @click="visibleReviewCount += reviewBatchSize"
+            >
+              Show more reviews
+            </Button>
+          </div>
+          <ReviewForm @submit="addReview" />
         </section>
 
         <section
