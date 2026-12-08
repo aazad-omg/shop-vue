@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { handleImageFallback, sanitizeHtml } from '@/helpers';
 import type { ProductCardProps } from '@/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { NepaliRupee } from '@lucide/vue';
-import { handleImageFallback } from '@/helpers';
 import { useMediaQuery } from '@vueuse/core';
 import { Button } from './ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const props = withDefaults(defineProps<ProductCardProps>(), {
   product: () => ({
@@ -64,7 +64,12 @@ const isAboveMd = useMediaQuery('(min-width: 48rem)');
     </CardHeader>
 
     <CardContent class="px-4 pt-3 pb-4">
-      <p class="min-h-10 text-sm text-gray-600 line-clamp-2">{{ props.product.description }}</p>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <section
+        class="rich-text min-h-10 text-sm text-gray-600 line-clamp-2"
+        :aria-label="`${props.product.name} description`"
+        v-html="sanitizeHtml(props.product.description)"
+      />
       <div class="mt-3 flex items-center justify-between">
         <p class="text-sm text-amber-500" role="img" aria-label="Rating">⭐</p>
         <p class="flex items-center text-lg font-bold text-brand">

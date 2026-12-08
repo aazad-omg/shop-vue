@@ -1,96 +1,95 @@
-import type { User } from '@supabase/supabase-js'
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import { supabase } from '@/supabase'
-import { getSignedImageUrl, removeImage, uploadImage } from '@/services'
-
-type Profile = {
-  id: string
-  full_name: string | null
-  email: string | null
-  phone_number: string | null
-  avatar_path: string | null
-  is_admin: boolean
-}
+import { getSignedImageUrl, removeImage, uploadImage } from '@/services';
+import { supabase } from '@/supabase';
+import type { Profile } from '@/types';
+import type { User } from '@supabase/supabase-js';
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
 
 // keep session storage so that the app doesn't forgot that
 // the user is resetting their password if the page is refreshed
-const Password_Recovery_Storage_Key = 'shopvue-password-recovery'
+const Password_Recovery_Storage_Key = 'shopvue-password-recovery';
 
 export const useAuthStore = defineStore('auth', () => {
-  const avatarUrl = ref<string | null>(null)
-  const error = ref<string | null>(null)
-  const isAuth = ref(false)
-  const isLoading = ref(false)
-  const isPasswordRecovery = ref(false)
-  const isRequestingPasswordReset = ref(false)
-  const isUploadingAvatar = ref(false)
-  const isAdmin = ref(false)
-  const user = ref<Profile | null>(null)
-  const authUser = ref<User | null>(null)
-  let isInitialized = false
+  const avatarUrl = ref<string | null>(null);
+  const error = ref<string | null>(null);
+  const isAuth = ref(false);
+  const isLoading = ref(false);
+  const isPasswordRecovery = ref(false);
+  const isRequestingPasswordReset = ref(false);
+  const isUploadingAvatar = ref(false);
+  const isAdmin = ref(false);
+  const user = ref<Profile | null>(null);
+  const authUser = ref<User | null>(null);
+  let isInitialized = false;
 
-  const canManageProducts = () => isAdmin.value
+  const canManageProducts = () => isAdmin.value;
 
   const requestPasswordReset = async (email: string, redirectTo: string) => {
-    isRequestingPasswordReset.value = true
-    error.value = null
+    isRequestingPasswordReset.value = true;
+    error.value = null;
 
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo,
+      });
 
-      if (resetError) throw resetError
-      return true
+      if (resetError) throw resetError;
+      return true;
     } catch (resetError: unknown) {
       error.value =
-        resetError instanceof Error ? resetError.message : 'Password recovery request failed'
-      return false
+        resetError instanceof Error ? resetError.message : 'Password recovery request failed';
+      return false;
     } finally {
-      isRequestingPasswordReset.value = false
+      isRequestingPasswordReset.value = false;
     }
-  }
+  };
 
   const signIn = async (email: string, password: string) => {
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-      if (signInError) throw signInError
+      if (signInError) throw signInError;
 
       try {
-        const { error: reactivationError } = await supabase.rpc('reactivate_my_account')
-        if (reactivationError) throw new Error(reactivationError.message)
+        const { error: reactivationError } = await supabase.rpc('reactivate_my_account');
+        if (reactivationError) throw new Error(reactivationError.message);
       } catch (reactivationError: unknown) {
         const message =
-          reactivationError instanceof Error ? reactivationError.message : 'Account reactivation failed'
-        const signedOut = await signOut()
-        const signOutMessage = error.value
+          reactivationError instanceof Error
+            ? reactivationError.message
+            : 'Account reactivation failed';
+        const signedOut = await signOut();
+        const signOutMessage = error.value;
         error.value = signedOut
           ? `Account reactivation failed: ${message}`
-          : `Account reactivation failed: ${message}. Sign out also failed: ${signOutMessage}`
-        return false
+          : `Account reactivation failed: ${message}. Sign out also failed: ${signOutMessage}`;
+        return false;
       }
 
-      authUser.value = data.user
-      user.value = null
-      avatarUrl.value = null
-      isAdmin.value = false
-      isAuth.value = true
-      await fetchProfile()
-      return true
+      authUser.value = data.user;
+      user.value = null;
+      avatarUrl.value = null;
+      isAdmin.value = false;
+      isAuth.value = true;
+      await fetchProfile();
+      return true;
     } catch (signInError: unknown) {
-      error.value = signInError instanceof Error ? signInError.message : 'Login failed'
-      return false
+      error.value = signInError instanceof Error ? signInError.message : 'Login failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const signUp = async (email: string, password: string, name: string) => {
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
       const { error } = await supabase.auth.signUp({
@@ -101,52 +100,52 @@ export const useAuthStore = defineStore('auth', () => {
             full_name: name,
           },
         },
-      })
-      if (error) throw error
-      return true
+      });
+      if (error) throw error;
+      return true;
     } catch (signUpError: unknown) {
-      error.value = signUpError instanceof Error ? signUpError.message : 'Registration failed'
-      return false
+      error.value = signUpError instanceof Error ? signUpError.message : 'Registration failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const changePassword = async (password: string) => {
     if (!authUser.value) {
-      error.value = 'You must be signed in to change your password'
-      return false
+      error.value = 'You must be signed in to change your password';
+      return false;
     }
 
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
-      const { error } = await supabase.auth.updateUser({ password })
+      const { error } = await supabase.auth.updateUser({ password });
 
-      if (error) throw error
-      isPasswordRecovery.value = false
-      sessionStorage.removeItem(Password_Recovery_Storage_Key)
-      return true
+      if (error) throw error;
+      isPasswordRecovery.value = false;
+      sessionStorage.removeItem(Password_Recovery_Storage_Key);
+      return true;
     } catch (changePasswordError: unknown) {
       error.value =
         changePasswordError instanceof Error
           ? changePasswordError.message
-          : 'Password update failed'
-      return false
+          : 'Password update failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const updateProfile = async (name: string, email: string, phone: string) => {
     if (!authUser.value) {
-      error.value = 'You must be signed in to update your profile'
-      return false
+      error.value = 'You must be signed in to update your profile';
+      return false;
     }
 
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
       const { data, error } = await supabase
@@ -162,84 +161,84 @@ export const useAuthStore = defineStore('auth', () => {
           { onConflict: 'id' },
         )
         .select('id, full_name, email, phone_number, avatar_path, is_admin')
-        .single()
-      if (error) throw error
-      user.value = data
-      isAdmin.value = data.is_admin === true
+        .single();
+      if (error) throw error;
+      user.value = data;
+      isAdmin.value = data.is_admin === true;
       avatarUrl.value = data.avatar_path
         ? await getSignedImageUrl('avatars', data.avatar_path)
-        : null
+        : null;
 
-      return true
+      return true;
     } catch (updateError: unknown) {
-      error.value = updateError instanceof Error ? updateError.message : 'Profile update failed'
-      return false
+      error.value = updateError instanceof Error ? updateError.message : 'Profile update failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const fetchProfile = async () => {
     if (!authUser.value) {
-      error.value = 'You must be signed in to view your profile'
-      return false
+      error.value = 'You must be signed in to view your profile';
+      return false;
     }
 
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
       const { data, error: fetchError } = await supabase
         .from('profiles')
         .select('id, full_name, email, phone_number, avatar_path, is_admin')
         .eq('id', authUser.value.id)
-        .maybeSingle()
+        .maybeSingle();
 
-      if (fetchError) throw fetchError
+      if (fetchError) throw fetchError;
 
-      user.value = data
-      isAdmin.value = data?.is_admin === true
+      user.value = data;
+      isAdmin.value = data?.is_admin === true;
       avatarUrl.value = data?.avatar_path
         ? await getSignedImageUrl('avatars', data.avatar_path)
-        : null
-      return true
+        : null;
+      return true;
     } catch (fetchError: unknown) {
-      error.value = fetchError instanceof Error ? fetchError.message : 'Profile load failed'
-      return false
+      error.value = fetchError instanceof Error ? fetchError.message : 'Profile load failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const uploadProfileAvatar = async (file: File) => {
     if (!authUser.value) {
-      error.value = 'You must be signed in to upload a profile picture'
-      return false
+      error.value = 'You must be signed in to upload a profile picture';
+      return false;
     }
 
-    isUploadingAvatar.value = true
-    error.value = null
+    isUploadingAvatar.value = true;
+    error.value = null;
 
     try {
       const avatarPath = await uploadImage(file, {
         bucket: 'avatars',
         folder: authUser.value.id,
-      })
+      });
 
       const { error: profileError } = await supabase
         .from('profiles')
-        .upsert({ id: authUser.value.id, avatar_path: avatarPath }, { onConflict: 'id' })
+        .upsert({ id: authUser.value.id, avatar_path: avatarPath }, { onConflict: 'id' });
 
       if (profileError) {
-        await removeImage('avatars', avatarPath)
-        throw profileError
+        await removeImage('avatars', avatarPath);
+        throw profileError;
       }
 
       if (user.value?.avatar_path) {
         try {
-          await removeImage('avatars', user.value.avatar_path)
+          await removeImage('avatars', user.value.avatar_path);
         } catch (deleteError) {
-          console.error('Could not delete previous avatar:', deleteError)
+          console.error('Could not delete previous avatar:', deleteError);
         }
       }
 
@@ -250,108 +249,110 @@ export const useAuthStore = defineStore('auth', () => {
         phone_number: user.value?.phone_number ?? null,
         avatar_path: avatarPath,
         is_admin: user.value?.is_admin ?? false,
-      }
-      avatarUrl.value = await getSignedImageUrl('avatars', avatarPath)
-      return true
+      };
+      avatarUrl.value = await getSignedImageUrl('avatars', avatarPath);
+      return true;
     } catch (uploadError: unknown) {
       error.value =
-        uploadError instanceof Error ? uploadError.message : 'Profile picture upload failed'
-      return false
+        uploadError instanceof Error ? uploadError.message : 'Profile picture upload failed';
+      return false;
     } finally {
-      isUploadingAvatar.value = false
+      isUploadingAvatar.value = false;
     }
-  }
+  };
 
   const resetAuth = () => {
-    user.value = null
-    authUser.value = null
-    avatarUrl.value = null
-    isAdmin.value = false
-    isAuth.value = false
-    error.value = null
-  }
+    user.value = null;
+    authUser.value = null;
+    avatarUrl.value = null;
+    isAdmin.value = false;
+    isAuth.value = false;
+    error.value = null;
+  };
 
   const signOut = async () => {
-    error.value = null
+    error.value = null;
 
     try {
-      const { error: signOutError } = await supabase.auth.signOut()
+      const { error: signOutError } = await supabase.auth.signOut();
 
-      if (signOutError) throw signOutError
+      if (signOutError) throw signOutError;
 
-      resetAuth()
-      return true
+      resetAuth();
+      return true;
     } catch (signOutError: unknown) {
-      error.value = signOutError instanceof Error ? signOutError.message : 'Logout failed'
-      return false
+      error.value = signOutError instanceof Error ? signOutError.message : 'Logout failed';
+      return false;
     }
-  }
+  };
 
   const deactivateAccount = async () => {
     if (!authUser.value) {
-      error.value = 'You must be signed in to deactivate your account'
-      return false
+      error.value = 'You must be signed in to deactivate your account';
+      return false;
     }
 
-    isLoading.value = true
-    error.value = null
+    isLoading.value = true;
+    error.value = null;
 
     try {
-      const { error: deactivationError } = await supabase.rpc('deactivate_my_account')
-      if (deactivationError) throw new Error(deactivationError.message)
+      const { error: deactivationError } = await supabase.rpc('deactivate_my_account');
+      if (deactivationError) throw new Error(deactivationError.message);
 
-      const signedOut = await signOut()
+      const signedOut = await signOut();
       if (!signedOut) {
-        error.value = `Your account was deactivated, but sign out failed: ${error.value ?? 'Logout failed'}`
-        return false
+        error.value = `Your account was deactivated, but sign out failed: ${error.value ?? 'Logout failed'}`;
+        return false;
       }
 
-      return true
+      return true;
     } catch (deactivationError: unknown) {
       error.value =
-        deactivationError instanceof Error ? deactivationError.message : 'Account deactivation failed'
-      return false
+        deactivationError instanceof Error
+          ? deactivationError.message
+          : 'Account deactivation failed';
+      return false;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const initialize = async () => {
-    if (isInitialized) return
+    if (isInitialized) return;
 
     supabase.auth.onAuthStateChange((_event, session) => {
-      const nextAuthUser = session?.user ?? null
+      const nextAuthUser = session?.user ?? null;
       if (!nextAuthUser || nextAuthUser.id !== authUser.value?.id) {
-        user.value = null
-        avatarUrl.value = null
-        isAdmin.value = false
+        user.value = null;
+        avatarUrl.value = null;
+        isAdmin.value = false;
       }
-      authUser.value = nextAuthUser
-      isAuth.value = session !== null
+      authUser.value = nextAuthUser;
+      isAuth.value = session !== null;
 
       if (_event === 'PASSWORD_RECOVERY') {
-        isPasswordRecovery.value = true
-        sessionStorage.setItem(Password_Recovery_Storage_Key, 'true')
+        isPasswordRecovery.value = true;
+        sessionStorage.setItem(Password_Recovery_Storage_Key, 'true');
       } else if (_event === 'SIGNED_OUT') {
-        isPasswordRecovery.value = false
-        sessionStorage.removeItem(Password_Recovery_Storage_Key)
+        isPasswordRecovery.value = false;
+        sessionStorage.removeItem(Password_Recovery_Storage_Key);
       }
-    })
+    });
 
-    const { data, error: sessionError } = await supabase.auth.getSession()
+    const { data, error: sessionError } = await supabase.auth.getSession();
 
-    if (sessionError) throw sessionError
+    if (sessionError) throw sessionError;
 
-    authUser.value = data.session?.user ?? null
-    user.value = null
-    isAdmin.value = false
-    isAuth.value = data.session !== null
+    authUser.value = data.session?.user ?? null;
+    user.value = null;
+    isAdmin.value = false;
+    isAuth.value = data.session !== null;
     isPasswordRecovery.value =
-      data.session !== null && sessionStorage.getItem(Password_Recovery_Storage_Key) === 'true'
-    if (!data.session) sessionStorage.removeItem(Password_Recovery_Storage_Key)
-    isInitialized = true
-    if (authUser.value) await fetchProfile()
-  }
+      data.session !== null && sessionStorage.getItem(Password_Recovery_Storage_Key) === 'true';
+    if (!data.session) sessionStorage.removeItem(Password_Recovery_Storage_Key);
+    isInitialized = true;
+    if (authUser.value) await fetchProfile();
+  };
 
   return {
     user,
@@ -375,5 +376,5 @@ export const useAuthStore = defineStore('auth', () => {
     uploadProfileAvatar,
     signOut,
     deactivateAccount,
-  }
-})
+  };
+});

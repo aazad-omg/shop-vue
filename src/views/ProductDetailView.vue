@@ -6,9 +6,10 @@ import {
   ProductImageCarousel,
   ReviewCard,
   ReviewForm,
+  Skeleton,
 } from '@/components';
 import { Card } from '@/components/';
-import { useProducts } from '@/composables';
+import { useCartDrawer, useProducts } from '@/composables';
 import { SAMPLE_REVIEWS } from '@/constants';
 import { sanitizeHtml } from '@/helpers';
 import { useAuthStore, useCartStore } from '@/stores';
@@ -32,9 +33,11 @@ const {
 } = useProducts(() => ({
   limit: 4,
   excludeId: productId.value || undefined,
+  categoryIds: currentProduct.value?.categories.map(({ id }) => id) ?? [],
 }));
 
 const cart = useCartStore();
+const isCartOpen = useCartDrawer();
 const auth = useAuthStore();
 
 const quantity = ref<number>(1);
@@ -81,7 +84,7 @@ watch(
 
 const addProductToCart = (product: Product, amount = 1) => {
   cart.addToCart(product, amount);
-  cart.openDrawer();
+  isCartOpen.value = true;
 };
 
 const addCurrentProductToCart = () => {
@@ -180,15 +183,14 @@ const addCurrentProductToCart = () => {
           <div class="gap-2">
             <h2 class="py-2 text-2xl font-semibold text-stone-900 sm:text-3xl">Customer reviews</h2>
 
-            <ReviewCard v-for="review in visibleReviews" :key="review.id" :review="review" />
-            <Button
-              v-if="visibleReviewCount < reviews.length"
-              type="button"
-              variant="outline"
-              @click="visibleReviewCount += reviewBatchSize"
+            <div
+              class="max-h-128 overflow-y-auto pr-5"
+              role="region"
+              aria-label="Customer reviews"
+              tabindex="0"
             >
-              Show more reviews
-            </Button>
+              <ReviewCard v-for="review in visibleReviews" :key="review.id" :review="review" />
+            </div>
           </div>
           <ReviewForm @submit="addReview" />
         </section>
@@ -223,40 +225,40 @@ const addCurrentProductToCart = () => {
         </section>
       </template>
 
-      <!-- Refactor skeleton cards later -->
       <template v-else-if="isLoading">
         <section class="grid gap-4 md:grid-cols-2 md:gap-14" aria-label="Loading product">
-          <div class="hidden aspect-square w-full animate-pulse rounded-md bg-gray-400 md:block" />
+          <Skeleton class="hidden aspect-square w-full md:block" />
           <Card
             aria-hidden="true"
-            class="h-fit animate-pulse gap-0 rounded-xl border-0 bg-transparent p-6 shadow-none sm:p-8"
+            class="h-fit gap-0 rounded-xl border-0 bg-transparent p-6 shadow-none sm:p-8"
           >
-            <div class="h-4 w-2/5 rounded bg-gray-400" />
+            <Skeleton class="h-4 w-2/5" />
             <div class="mt-2 space-y-2">
-              <div class="h-10 w-4/5 rounded bg-gray-400" />
-              <div class="h-10 w-3/5 rounded bg-gray-400" />
+              <Skeleton class="h-10 w-4/5" />
+              <Skeleton class="h-10 w-3/5" />
             </div>
-            <div class="mt-6 aspect-square w-full rounded-md bg-gray-400 md:hidden" />
-            <div class="mt-7 h-9 w-28 rounded bg-gray-400" />
+            <Skeleton class="mt-6 aspect-square w-full md:hidden" />
+            <Skeleton class="mt-7 h-9 w-28" />
             <Card class="mt-6 gap-4 rounded-lg border-stone-200 bg-white p-4 shadow-none sm:p-5">
               <div class="space-y-2">
-                <div class="h-4 w-3/5 rounded bg-gray-400" />
-                <div class="h-4 w-2/5 rounded bg-gray-400" />
+                <Skeleton class="h-4 w-3/5" />
+                <Skeleton class="h-4 w-2/5" />
               </div>
               <div class="flex flex-wrap items-center gap-3">
-                <div class="h-12 w-28 rounded bg-gray-400" />
-                <div class="h-12 w-36 rounded bg-gray-400" />
+                <Skeleton class="h-12 w-28" />
+                <Skeleton class="h-12 w-36" />
               </div>
-              <div class="h-14 w-full rounded bg-gray-400" />
+              <Skeleton class="h-14 w-full" />
             </Card>
             <div class="mt-8 space-y-3 border-t border-stone-200 pt-6">
-              <div class="h-5 w-2/5 rounded bg-gray-400" />
-              <div class="h-4 w-full rounded bg-gray-400" />
-              <div class="h-4 w-4/5 rounded bg-gray-400" />
-              <div class="h-4 w-3/5 rounded bg-gray-400" />
+              <Skeleton class="h-5 w-2/5" />
+              <Skeleton class="h-4 w-full" />
+              <Skeleton class="h-4 w-4/5" />
+              <Skeleton class="h-4 w-3/5" />
             </div>
           </Card>
         </section>
+
         <section class="mt-20" aria-label="Loading recommended products">
           <h2 class="text-2xl font-bold text-stone-900">You might also like</h2>
           <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

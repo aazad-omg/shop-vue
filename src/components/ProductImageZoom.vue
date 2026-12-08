@@ -1,143 +1,143 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useMediaQuery } from '@vueuse/core';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps<{
-  src: string
-  alt: string
-  zoomDisabled?: boolean
-}>()
+  src: string;
+  alt: string;
+  zoomDisabled?: boolean;
+}>();
 
 const emit = defineEmits<{
-  'zooming-change': [zooming: boolean]
-}>()
+  'zooming-change': [zooming: boolean];
+}>();
 
-const fallbackImage = '/product-placeholder.svg'
-const imageSrc = ref(props.src || fallbackImage)
-const isFallbackImage = ref(!props.src || props.src === fallbackImage)
+const fallbackImage = '/product-placeholder.svg';
+const imageSrc = ref(props.src || fallbackImage);
+const isFallbackImage = ref(!props.src || props.src === fallbackImage);
 
 // Disable image zoom for smaller screen sizes
-const isLargeScreen = useMediaQuery('(min-width: 48rem)')
-const isZoomable = computed(() => isLargeScreen.value && !props.zoomDisabled)
+const isLargeScreen = useMediaQuery('(min-width: 48rem)');
+const isZoomable = computed(() => isLargeScreen.value && !props.zoomDisabled);
 
 watch(
   () => props.src,
   (src) => {
-    imageSrc.value = src || fallbackImage
-    isFallbackImage.value = !src || src === fallbackImage
-    isZooming.value = false
+    imageSrc.value = src || fallbackImage;
+    isFallbackImage.value = !src || src === fallbackImage;
+    isZooming.value = false;
   },
-)
+);
 
 watch(isZoomable, (enabled) => {
-  if (!enabled) isZooming.value = false
-})
+  if (!enabled) isZooming.value = false;
+});
 
 // Provided type null to refs incase the element is not available yet
-const imageRef = ref<HTMLImageElement | null>(null)
-const lensRef = ref<HTMLDivElement | null>(null)
-const resultRef = ref<HTMLDivElement | null>(null)
+const imageRef = ref<HTMLImageElement | null>(null);
+const lensRef = ref<HTMLDivElement | null>(null);
+const resultRef = ref<HTMLDivElement | null>(null);
 
-const isZooming = ref(false)
+const isZooming = ref(false);
 
-watch(isZooming, (zooming) => emit('zooming-change', zooming))
+watch(isZooming, (zooming) => emit('zooming-change', zooming));
 
-let zoomX = 1
-let zoomY = 1
+let zoomX = 1;
+let zoomY = 1;
 
 const moveLens = (event: MouseEvent) => {
-  if (!isZoomable.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return;
 
-  const image = imageRef.value
-  const lens = lensRef.value
-  const result = resultRef.value
+  const image = imageRef.value;
+  const lens = lensRef.value;
+  const result = resultRef.value;
 
-  if (!image || !lens || !result) return
+  if (!image || !lens || !result) return;
 
   // Ask the browser, the image's positions on the screen and its size
-  const rect = image.getBoundingClientRect()
+  const rect = image.getBoundingClientRect();
 
   // Cursor coordinates relative to the displayed image
   // Find the elements and the cursor's position
-  let x = event.clientX - rect.left
-  let y = event.clientY - rect.top
+  let x = event.clientX - rect.left;
+  let y = event.clientY - rect.top;
 
   // Center the lens around the cursor
-  x -= lens.offsetWidth / 2
-  y -= lens.offsetHeight / 2
+  x -= lens.offsetWidth / 2;
+  y -= lens.offsetHeight / 2;
 
   // Keep the lens inside the image -- Box in the lens
-  x = Math.max(0, Math.min(x, rect.width - lens.offsetWidth))
-  y = Math.max(0, Math.min(y, rect.height - lens.offsetHeight))
+  x = Math.max(0, Math.min(x, rect.width - lens.offsetWidth));
+  y = Math.max(0, Math.min(y, rect.height - lens.offsetHeight));
 
   // Move the lens
-  lens.style.left = `${x}px`
-  lens.style.top = `${y}px`
+  lens.style.left = `${x}px`;
+  lens.style.top = `${y}px`;
 
   // Align the magnified background with the lens
   //  Update the magnified view
-  result.style.backgroundPosition = `-${x * zoomX}px -${y * zoomY}px`
-}
+  result.style.backgroundPosition = `-${x * zoomX}px -${y * zoomY}px`;
+};
 
 const setupZoom = () => {
-  if (!isZoomable.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return;
 
   // To use template refs
-  const image = imageRef.value
-  const lens = lensRef.value
-  const result = resultRef.value
+  const image = imageRef.value;
+  const lens = lensRef.value;
+  const result = resultRef.value;
 
   // Check for null element
-  if (!image || !lens || !result) return
+  if (!image || !lens || !result) return;
 
-  const lensWidth = lens.offsetWidth
-  const lensHeight = lens.offsetHeight
-  const resultWidth = result.offsetWidth
-  const resultHeight = result.offsetHeight
+  const lensWidth = lens.offsetWidth;
+  const lensHeight = lens.offsetHeight;
+  const resultWidth = result.offsetWidth;
+  const resultHeight = result.offsetHeight;
 
   // Ensure that lens and zoom panel have valid dimensions before continuing
-  if (!lensWidth || !lensHeight || !resultWidth || !resultHeight) return
+  if (!lensWidth || !lensHeight || !resultWidth || !resultHeight) return;
 
   // Calculate X & Y zoom based on image vs zoom view sizes
-  zoomX = resultWidth / lensWidth
-  zoomY = resultHeight / lensHeight
+  zoomX = resultWidth / lensWidth;
+  zoomY = resultHeight / lensHeight;
 
-  result.style.backgroundImage = `url("${image.currentSrc}")`
-  result.style.backgroundSize = `${image.clientWidth * zoomX}px ${image.clientHeight * zoomY}px`
-}
+  result.style.backgroundImage = `url("${image.currentSrc}")`;
+  result.style.backgroundSize = `${image.clientWidth * zoomX}px ${image.clientHeight * zoomY}px`;
+};
 
 const showZoom = async () => {
-  if (!isZoomable.value || isFallbackImage.value) return
+  if (!isZoomable.value || isFallbackImage.value) return;
 
-  isZooming.value = true
+  isZooming.value = true;
   // Continue only after vue has finished updating the DOM
-  await nextTick()
-  setupZoom()
-}
+  await nextTick();
+  setupZoom();
+};
 
 const handleImageError = () => {
-  if (imageSrc.value === fallbackImage) return
+  if (imageSrc.value === fallbackImage) return;
 
-  isFallbackImage.value = true
-  isZooming.value = false
-  imageSrc.value = fallbackImage
-}
+  isFallbackImage.value = true;
+  isZooming.value = false;
+  imageSrc.value = fallbackImage;
+};
 
 onMounted(() => {
-  const image = imageRef.value
-  if (!image) return
+  const image = imageRef.value;
+  if (!image) return;
 
   if (image.complete && image.naturalWidth > 0 && !isFallbackImage.value) {
-    setupZoom()
+    setupZoom();
   } else {
-    image.addEventListener('load', setupZoom)
+    image.addEventListener('load', setupZoom);
   }
-})
+});
 
 // Cleanup function
 onUnmounted(() => {
-  imageRef.value?.removeEventListener('load', setupZoom)
-})
+  imageRef.value?.removeEventListener('load', setupZoom);
+});
 </script>
 
 <template>
@@ -155,7 +155,7 @@ onUnmounted(() => {
         ref="imageRef"
         :src="imageSrc"
         :alt="props.alt"
-        class="absolute inset-0 block h-full w-full object-cover"
+        class="absolute inset-0 block h-full w-full object-cover rounded-lg"
         @error="handleImageError"
       />
 
@@ -170,7 +170,7 @@ onUnmounted(() => {
       <div
         v-show="isZooming"
         ref="resultRef"
-        class="absolute top-0 left-full z-50 ml-15 aspect-square w-96 shrink-0 bg-no-repeat lg:w-[32rem] xl:w-[36rem]"
+        class="absolute top-0 left-full z-50 ml-15 rounded-lg aspect-square w-96 shrink-0 bg-no-repeat lg:w-lg xl:w-xl"
       />
     </div>
   </div>

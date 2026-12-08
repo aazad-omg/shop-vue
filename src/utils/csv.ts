@@ -31,7 +31,7 @@ export function buildProductsCsv(products: Product[]): string {
     product.name,
     product.slug,
     product.brand,
-    product.categories.join('; '),
+    product.categories.map((category) => category.name).join('; '),
     product.price,
     product.stock,
     product.is_active,

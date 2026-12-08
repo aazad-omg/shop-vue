@@ -9,12 +9,14 @@ import {
   DialogTitle,
 } from '@/components/ui';
 import type { ConfirmationDialogConfig } from '@/types';
+import type { HTMLAttributes } from 'vue';
 
 const props = withDefaults(
   defineProps<{
     open: boolean;
     config: ConfirmationDialogConfig;
     loading?: boolean;
+    overlayClass?: HTMLAttributes['class'];
   }>(),
   {
     loading: false,
@@ -41,7 +43,7 @@ const handleConfirm = () => {
 
 <template>
   <Dialog :open="props.open" @update:open="handleOpenChange">
-    <DialogContent>
+    <DialogContent :overlay-class="props.overlayClass">
       <DialogHeader>
         <DialogTitle>{{ props.config.title }}</DialogTitle>
         <DialogDescription>{{ props.config.description }}</DialogDescription>

@@ -134,11 +134,7 @@ onMounted(async () => {
   form.stock = product.stock ?? null;
   form.is_active = product.is_active ?? true;
   form.description = product.description;
-  form.categories = product.categories.flatMap((name) =>
-    categoryOptions.value
-      .filter((category) => category.name === name)
-      .map((category) => category.id ?? ''),
-  );
+  form.categories = product.categories.map((category) => category.id);
 });
 
 const publishingStatus = computed({
