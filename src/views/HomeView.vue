@@ -182,11 +182,10 @@ const selectCategory = (categorySlug: string) => {
   });
 };
 
-const clearFilters = () => {
+const clearFilters = async () => {
   minPriceInput.value = '';
   maxPriceInput.value = '';
-  selectedBrands.value = [];
-  router.replace({
+  await router.replace({
     query: {
       ...route.query,
       brand: undefined,
@@ -194,6 +193,7 @@ const clearFilters = () => {
       maxPrice: undefined,
     },
   });
+  if (selectedBrands.value.length) selectedBrands.value = [];
 };
 
 const applyPriceFilter = async (submittedMinPrice: number | '', submittedMaxPrice: number | '') => {

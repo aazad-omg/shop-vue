@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { handleImageFallback, sanitizeHtml } from '@/helpers';
+import { unsplashUrl } from '@/helpers/imageResizer';
 import type { ProductCardProps } from '@/types';
 import { NepaliRupee } from '@lucide/vue';
 import { useMediaQuery } from '@vueuse/core';
+import { computed } from 'vue';
 import { Button } from './ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -22,13 +24,18 @@ const props = withDefaults(defineProps<ProductCardProps>(), {
 
 const { fallbackImage, handleImageError } = handleImageFallback();
 const isAboveMd = useMediaQuery('(min-width: 48rem)');
+
+const cardImage = computed(() => {
+  const url = props.product.images[0];
+  return url ? unsplashUrl(url, { w: 600, h: 450, q: 70 }) : fallbackImage;
+});
 </script>
 
 <template>
   <Card class="group w-full overflow-hidden gap-0 p-0 transition-shadow hover:shadow-md">
     <div class="relative">
       <img
-        :src="props.product.images[0] || fallbackImage"
+        :src="cardImage"
         :alt="props.product.name"
         loading="lazy"
         class="h-72 w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"

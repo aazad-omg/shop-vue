@@ -38,6 +38,7 @@ import {
 import type { AdminProduct } from '@/types/admin';
 import type { Product } from '@/types';
 import { deleteProduct, deleteProducts } from '@/services';
+import { unsplashUrl } from '@/helpers/imageResizer';
 import TableHeadSorter from './TableHeadSorter.vue';
 
 type AdminProductRow = Product & Partial<Pick<AdminProduct, 'sku' | 'stock' | 'status'>>;
@@ -171,6 +172,9 @@ function togglePriceSort() {
   if (!priceColumn) return;
   priceColumn.toggleSorting(priceColumn.getIsSorted() !== 'desc');
 }
+
+const thumbnailUrl = (url?: string) =>
+  url ? unsplashUrl(url, { w: 112, h: 112, q: 60, dpr: 2 }) : '';
 </script>
 
 <template>
@@ -229,6 +233,7 @@ function togglePriceSort() {
         </TableHeadSorter>
       </TableRow>
     </TableHeader>
+
     <TableBody class="divide-y divide-stone-100">
       <TableEmpty v-if="loading" :colspan="6">
         <div class="flex items-center gap-2 text-base text-stone-500" role="status">
@@ -254,7 +259,7 @@ function togglePriceSort() {
           <TableCell class="px-5 py-4">
             <div class="flex items-center gap-4">
               <img
-                :src="row.original.images[0]"
+                :src="thumbnailUrl(row.original.images[0])"
                 :alt="row.original.name"
                 class="size-14 rounded-xl bg-stone-100 object-cover"
               />

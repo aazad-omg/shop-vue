@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Badge,
   Button,
   ProductCard,
   ProductCardSkeleton,
@@ -39,6 +40,13 @@ const {
 const cart = useCartStore();
 const isCartOpen = useCartDrawer();
 const auth = useAuthStore();
+
+const categoryBadgeColors = [
+  'border-blue-200 bg-blue-100 text-blue-900',
+  'border-amber-200 bg-amber-100 text-amber-900',
+  'border-emerald-200 bg-emerald-100 text-emerald-900',
+  'border-violet-200 bg-violet-100 text-violet-900',
+];
 
 const quantity = ref<number>(1);
 let productRequestId = 0;
@@ -107,6 +115,21 @@ const addCurrentProductToCart = () => {
             <h1 class="mt-2 text-4xl leading-tight font-extrabold text-brand sm:text-5xl">
               {{ currentProduct.name }}
             </h1>
+            <ul
+              v-if="currentProduct.categories.length"
+              aria-label="Product categories"
+              class="mt-4 flex flex-wrap gap-2"
+            >
+              <Badge
+                v-for="(category, index) in currentProduct.categories"
+                :key="category.id"
+                as="li"
+                variant="outline"
+                :class="categoryBadgeColors[index % categoryBadgeColors.length]"
+              >
+                {{ category.name }}
+              </Badge>
+            </ul>
 
             <ProductImageCarousel
               :images="currentProduct.images"
@@ -236,6 +259,10 @@ const addCurrentProductToCart = () => {
             <div class="mt-2 space-y-2">
               <Skeleton class="h-10 w-4/5" />
               <Skeleton class="h-10 w-3/5" />
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <Skeleton class="h-6 w-20 rounded-full" />
+              <Skeleton class="h-6 w-24 rounded-full" />
             </div>
             <Skeleton class="mt-6 aspect-square w-full md:hidden" />
             <Skeleton class="mt-7 h-9 w-28" />
