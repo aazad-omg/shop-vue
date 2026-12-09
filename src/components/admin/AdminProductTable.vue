@@ -267,7 +267,7 @@ function togglePriceSort() {
             </div>
           </TableCell>
           <TableCell class="px-5 py-4 text-base text-stone-600">
-            {{ row.original.categories[0] }}
+            {{ row.original.categories[0]?.name }}
           </TableCell>
           <TableCell class="px-5 py-4 text-base font-medium text-stone-700">
             NPR {{ row.original.price }}

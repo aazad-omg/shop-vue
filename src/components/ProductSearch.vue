@@ -22,6 +22,7 @@ const router = useRouter();
 const searchElement = ref<HTMLElement | null>(null);
 const searchTerm = ref('');
 const isAboveMd = useMediaQuery('(min-width: 48rem)');
+const isDebounceActive = ref(false);
 
 const { fallbackImage, handleImageError } = handleImageFallback();
 
@@ -37,18 +38,21 @@ const {
 }));
 
 const debouncedProductSearch = useDebounceFn(() => {
+  isDebounceActive.value = false;
   fetchProductSearch();
 }, 300);
 
 watch(searchTerm, (term) => {
   cancelProductSearch();
 
-  if (!term.trim()) {
+  if (term.trim().length <= 2) {
     debouncedProductSearch.cancel();
+    isDebounceActive.value = false;
     searchResults.value = [];
     return;
   }
-  // only perform the search for more than 2 characters
+
+  isDebounceActive.value = true;
   debouncedProductSearch();
 });
 
@@ -116,13 +120,18 @@ onUnmounted(() => {
         </Button>
       </ComboboxAnchor>
 
-      <ComboboxList class="max-h-64 w-(--reka-combobox-trigger-width) z-60">
+      <ComboboxList
+        v-if="searchTerm.trim().length > 2"
+        class="max-h-64 w-(--reka-combobox-trigger-width) z-60"
+      >
         <ComboboxViewport>
           <ComboboxEmpty v-if="searchError">
             Could not search products: {{ searchError }}
           </ComboboxEmpty>
-          <ComboboxEmpty v-else-if="isSearching">Searching products...</ComboboxEmpty>
-          <ComboboxEmpty v-else-if="searchTerm.trim()">No products found.</ComboboxEmpty>
+          <ComboboxEmpty v-else-if="isSearching || isDebounceActive"
+            >Searching products...</ComboboxEmpty
+          >
+          <ComboboxEmpty v-else>No products found.</ComboboxEmpty>
           <ComboboxGroup>
             <ComboboxItem
               v-for="product in searchResults"

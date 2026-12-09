@@ -18,4 +18,5 @@ export {
   fetchProductBrands,
   fetchProducts,
   fetchProductsByCategories,
+  fetchProductsByCategoryIds,
 } from './products'

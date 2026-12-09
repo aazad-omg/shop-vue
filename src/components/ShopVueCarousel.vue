@@ -9,15 +9,7 @@ import {
 import { useCarouselAutoScroll } from '@/composables';
 import { ref } from 'vue';
 
-type CarouselOptions = {
-  loop?: boolean;
-  showArrows?: boolean;
-  showDots?: boolean;
-  arrowsOnHover?: boolean;
-  autoScroll?: boolean;
-  autoScrollInterval?: number;
-  indicatorColor?: 'white' | 'brand' | 'stone';
-};
+import type { CarouselOptions } from '@/types';
 
 const props = withDefaults(
   defineProps<{

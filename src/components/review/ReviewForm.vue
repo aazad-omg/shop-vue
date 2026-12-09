@@ -2,7 +2,7 @@
 import { getFieldErrorMessage, htmlToText } from '@/helpers';
 import { Star } from '@lucide/vue';
 import useVuelidate from '@vuelidate/core';
-import { helpers, required } from '@vuelidate/validators';
+import { helpers, maxLength, minLength, required } from '@vuelidate/validators';
 import { reactive, ref, useId } from 'vue';
 import FormErrorMessage from '../FormErrorMessage.vue';
 import RichTextEditor from '../RichTextEditor.vue';
@@ -14,16 +14,30 @@ const form = reactive({
   title: '',
   body: '',
 });
+
 const rules = {
   rating: { required: helpers.withMessage('Please provide a rating.', required) },
-  title: { required: helpers.withMessage('Please enter a title.', required) },
+  title: {
+    required: helpers.withMessage('Please enter a title.', required),
+    minLength: helpers.withMessage('Review title must be at least 4 characters.', minLength(4)),
+    maxLength: helpers.withMessage('Review title must not exceed 50 characters.', maxLength(50)),
+  },
   body: {
     required: helpers.withMessage(
       'Please enter a review.',
       (value: string) => htmlToText(value).trim().length > 0,
     ),
+    minLength: helpers.withMessage(
+      'Product review must be at least 4 characters.',
+      (value: string) => htmlToText(value).trim().length >= 4,
+    ),
+    maxLength: helpers.withMessage(
+      'Product review must not exceed 2000 characters.',
+      (value: string) => htmlToText(value).trim().length <= 2000,
+    ),
   },
 };
+
 const v$ = useVuelidate(rules, form);
 const hoveredRating = ref<number | null>(null);
 const isSubmitting = ref(false);
@@ -35,6 +49,7 @@ const emit = defineEmits<{
 }>();
 
 const handleSubmit = async () => {
+  console.log('form:', form.body);
   if (isSubmitting.value) return;
   isSubmitting.value = true;
   try {

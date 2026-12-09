@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Button, CartDrawer } from '@/components';
+import { useCartDrawer } from '@/composables';
 import { ROUTES } from '@/constants';
 import { useAuthStore, useCartStore } from '@/stores';
 import { ShoppingCart } from '@lucide/vue';
@@ -9,6 +10,7 @@ import ProductSearch from './ProductSearch.vue';
 import ShopLogo from './ShopLogo.vue';
 
 const cart = useCartStore();
+const isCartOpen = useCartDrawer();
 const authStore = useAuthStore();
 </script>
 
@@ -42,7 +44,7 @@ const authStore = useAuthStore();
           size="icon"
           class="relative"
           aria-label="Open cart"
-          @click="cart.openDrawer"
+          @click="isCartOpen = true"
         >
           <ShoppingCart class="size-7" color="#2a3a5e" :stroke-width="2.5" />
           <span

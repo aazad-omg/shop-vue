@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { sanitizeHtml } from '@/helpers';
+import { htmlToText, sanitizeHtml } from '@/helpers';
 import { Check, UserRound } from '@lucide/vue';
 import { useTimeAgoIntl } from '@vueuse/core';
 import { computed } from 'vue';
+import ExpandableText from '../ExpandableText.vue';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import RatingStars from './RatingStars.vue';
 
@@ -39,12 +40,17 @@ const fullPostedOn = computed(() =>
         </Tooltip>
       </TooltipProvider>
     </div>
-    <h3 class="mt-2 font-serif font-semibold text-lg leading-snug">{{ review.title }}</h3>
-    <!-- eslint-disable-next-line vue/no-v-html -->
-    <div
-      class="rich-text mt-2 text-sm leading-relaxed text-pretty"
-      v-html="sanitizeHtml(review.body)"
-    />
+    <h3 class="mt-2 font-serif font-semibold text-lg leading-snug line-clamp-1 truncate">
+      {{ review.title }}
+    </h3>
+    <ExpandableText
+      :text="htmlToText(review.body)"
+      :lines="6"
+      class="mt-2 text-sm text-justify leading-relaxed text-pretty"
+    >
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div class="rich-text" v-html="sanitizeHtml(review.body)" />
+    </ExpandableText>
     <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       <span class="inline-flex items-center gap-2 font-medium text-ink">
         <span class="flex size-6 items-center justify-center rounded-full bg-sand">
@@ -59,7 +65,3 @@ const fullPostedOn = computed(() =>
     </p>
   </article>
 </template>
-
-<!-- implement first the UI only for product review and form -->
-<!-- then create the new table in supabase -->
-<!-- finally implement full functionality  -->

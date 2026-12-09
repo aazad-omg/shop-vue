@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { NepaliRupee, Minus, Plus, Trash2, XIcon } from '@lucide/vue'
-import { useCartStore } from '@/stores'
-import { RouterLink } from 'vue-router'
 import {
   Button,
+  ConfirmationDialog,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -11,29 +9,48 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-} from '@/components'
-import { handleImageFallback } from '@/helpers'
-import { ROUTES } from '@/constants'
+} from '@/components';
+import { useCartDrawer } from '@/composables';
+import { ROUTES } from '@/constants';
+import { handleImageFallback } from '@/helpers';
+import { useCartStore } from '@/stores';
+import type { Product } from '@/types';
+import { Minus, NepaliRupee, Plus, Trash2, XIcon } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import { RouterLink } from 'vue-router';
 
-const cart = useCartStore()
-const { fallbackImage, handleImageError } = handleImageFallback()
+const cart = useCartStore();
+const isOpen = useCartDrawer();
+const { fallbackImage, handleImageError } = handleImageFallback();
+const productToRemove = ref<Product | null>(null);
+const removeDialogConfig = computed(() => ({
+  title: 'Remove item from cart?',
+  description: `Remove "${productToRemove.value?.name ?? ''}" from your cart?`,
+  confirmLabel: 'Remove item',
+}));
 
-const handleOpenChange = (open: boolean) => {
-  if (open) cart.openDrawer()
-  else cart.closeDrawer()
-}
+watch(isOpen, (open) => {
+  if (!open) productToRemove.value = null;
+});
+
+const confirmRemove = () => {
+  if (productToRemove.value) {
+    cart.removeFromCart(productToRemove.value.id);
+    productToRemove.value = null;
+  }
+};
 
 const handleInteractOutside = (event: Event) => {
-  const target = event.target
+  const target = event.target;
   if (target instanceof HTMLElement && target.closest('[data-sonner-toaster]')) {
-    event.preventDefault()
+    event.preventDefault();
   }
-}
+};
 </script>
 
 <template>
   <!-- direction="right" -->
-  <Drawer swipe-direction="right" :open="cart.isDrawerOpen" @update:open="handleOpenChange">
+  <Drawer swipe-direction="right" v-model:open="isOpen">
     <DrawerContent
       :show-close-button="false"
       class="max-w-md! gap-0! rounded-none! border-0! p-0! flex flex-col bg-white shadow-2xl"
@@ -84,7 +101,6 @@ const handleInteractOutside = (event: Event) => {
         <RouterLink
           :to="{ name: ROUTES.HOME }"
           class="mt-5 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
-          @click="cart.closeDrawer"
         >
           Continue shopping
         </RouterLink>
@@ -119,7 +135,7 @@ const handleInteractOutside = (event: Event) => {
                 size="icon-sm"
                 :aria-label="`Remove ${item.product.name} from cart`"
                 class="size-8 shrink-0 rounded-md text-stone-500 hover:bg-red-50 hover:text-red-700"
-                @click="cart.removeFromCart(item.product.id)"
+                @click="productToRemove = item.product"
               >
                 <Trash2 class="size-4" />
               </Button>
@@ -174,7 +190,7 @@ const handleInteractOutside = (event: Event) => {
           :class="{ 'pointer-events-none opacity-50': !cart.hasSelection }"
           :aria-disabled="!cart.hasSelection"
           class="mt-4 flex min-h-11 gap-1 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
-          @click="cart.hasSelection ? cart.closeDrawer() : $event.preventDefault()"
+          @click="!cart.hasSelection && $event.preventDefault()"
           >Proceed to checkout
           <span v-if="cart.selectedItems.length > 0">({{ cart.selectedItems.length }})</span>
         </RouterLink>
@@ -182,11 +198,18 @@ const handleInteractOutside = (event: Event) => {
           type="button"
           variant="ghost"
           class="mt-3 w-full py-1 text-stone-600 hover:text-stone-900"
-          @click="cart.closeDrawer"
+          @click="isOpen = false"
         >
           Continue shopping
         </Button>
       </DrawerFooter>
+      <ConfirmationDialog
+        :open="productToRemove !== null"
+        :config="removeDialogConfig"
+        overlay-class="bg-black/5"
+        @update:open="!$event && (productToRemove = null)"
+        @confirm="confirmRemove"
+      />
     </DrawerContent>
   </Drawer>
 </template>

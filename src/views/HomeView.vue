@@ -7,7 +7,7 @@ import {
   ProductFilters,
   Spinner,
 } from '@/components';
-import { useCategories, useProducts } from '@/composables';
+import { useCartDrawer, useCategories, useProducts } from '@/composables';
 import { fetchProductBrands } from '@/services';
 import { useCartStore } from '@/stores';
 import type { Product } from '@/types';
@@ -15,6 +15,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 const cart = useCartStore();
+const isCartOpen = useCartDrawer();
 const route = useRoute();
 const router = useRouter();
 
@@ -225,7 +226,7 @@ const applyPriceFilter = async (submittedMinPrice: number | '', submittedMaxPric
 
 const addCurrentProductToCart = (product: Product) => {
   cart.addToCart(product, 1);
-  cart.openDrawer();
+  isCartOpen.value = true;
 };
 </script>
 
@@ -242,7 +243,7 @@ const addCurrentProductToCart = (product: Product) => {
     <main class="w-full max-w-screen-2xl px-4 pb-10">
       <div class="mt-6 grid items-start gap-6 md:grid-cols-4 lg:gap-8">
         <ProductFilters
-          class="grid md:sticky md:top-24 md:col-span-1"
+          class="grid md:sticky md:top-40 md:col-span-1"
           v-model:min-price-input="minPriceInput"
           v-model:max-price-input="maxPriceInput"
           v-model:selected-brands="selectedBrands"

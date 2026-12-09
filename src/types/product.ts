@@ -19,7 +19,7 @@ export type Product = {
   slug: string;
   subtitle: string;
   brand?: string | null;
-  categories: string[];
+  categories: Pick<Category, 'id' | 'name'>[];
   price: number;
   description: string;
   stock?: number;
@@ -32,6 +32,7 @@ export type ProductOptions = {
   maxPrice?: number;
   brands?: string[];
   categoryId?: string;
+  categoryIds?: string[];
   limit?: number;
   excludeId?: string;
 };
@@ -54,6 +55,10 @@ export type ProductSampleReview = {
   body: string;
   author: string;
   verified: boolean;
+};
+
+export type ProductWithCategories = Omit<Product, 'categories'> & {
+  product_categories: Array<Pick<Category, 'id' | 'name'> | { id: null; name: null }> | null;
 };
 
 export type CreateProductInput = {

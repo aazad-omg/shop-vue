@@ -1,22 +1,16 @@
 // For the cart store structure we discussed, the main pieces would be:
 
-import type { Product } from '@/types';
+import type { CartItem, Product } from '@/types';
 import { useStorage } from '@vueuse/core';
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { toast } from 'vue-sonner';
-
-type CartItem = {
-  product: Product;
-  quantity: number;
-};
 
 // The store would make these available to any component that calls useCartStore().
 export const useCartStore = defineStore('cart', () => {
   // items: the cart’s state, containing each product and its quantity.
   // add items in cart to localStorage to persist across browser refresh
   const items = useStorage<CartItem[]>('cart-items', []);
-  const isDrawerOpen = ref(false);
   // selectedIds: product ids the user has ticked in the cart drawer.
   const selectedIds = useStorage<string[]>('cart-selected-ids', []);
 
@@ -118,15 +112,6 @@ export const useCartStore = defineStore('cart', () => {
   const clearCart = () => {
     items.value = [];
     selectedIds.value = [];
-    isDrawerOpen.value = false;
-  };
-
-  const openDrawer = () => {
-    isDrawerOpen.value = true;
-  };
-
-  const closeDrawer = () => {
-    isDrawerOpen.value = false;
   };
 
   return {
@@ -141,12 +126,9 @@ export const useCartStore = defineStore('cart', () => {
     isSelected,
     toggleSelected,
     toggleSelectAll,
-    isDrawerOpen,
     addToCart,
     updateQuantity,
     removeFromCart,
     clearCart,
-    openDrawer,
-    closeDrawer,
   };
 });

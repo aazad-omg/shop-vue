@@ -1,9 +1,18 @@
 export type { DailyOrderStats, OrderStatusCount, OrderStatusKey, SalesPoint } from './analytics';
+export type { CartItem } from './cart';
 export type { ConfirmationDialogConfig } from './confirmation-dialog';
+export type { CarouselOptions } from './image';
 export type {
+  Category,
+  CreateProductInput,
+  FetchProductsByCategoriesOptions,
+  FetchProductsOptions,
   Product,
   ProductBannerSlide,
   ProductCardProps,
   ProductOptions,
   ProductSampleReview,
+  ProductWithCategories,
+  UpdateProductInput,
 } from './product';
+export type { Profile } from './profile';

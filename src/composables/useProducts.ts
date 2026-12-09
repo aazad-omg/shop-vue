@@ -2,6 +2,7 @@ import {
   fetchProductById as fetchProductByIdFromService,
   fetchProducts as fetchProductsFromService,
   fetchProductsByCategories as fetchProductsByCategoriesFromService,
+  fetchProductsByCategoryIds as fetchProductsByCategoryIdsFromService,
 } from '@/services';
 import type { Product, ProductOptions } from '@/types';
 import { onScopeDispose, ref, type MaybeRefOrGetter, toValue } from 'vue';
@@ -49,12 +50,14 @@ export const useProducts = (options: MaybeRefOrGetter<ProductOptions> = {}) => {
         signal: controller.signal,
       };
       const response =
-        refOptions.categoryId !== undefined
-          ? await fetchProductsByCategoriesFromService({
-              ...request,
-              categoryId: refOptions.categoryId,
-            })
-          : await fetchProductsFromService(request);
+        refOptions.categoryIds !== undefined
+          ? await fetchProductsByCategoryIdsFromService(refOptions.categoryIds, request)
+          : refOptions.categoryId !== undefined
+            ? await fetchProductsByCategoriesFromService({
+                ...request,
+                categoryId: refOptions.categoryId,
+              })
+            : await fetchProductsFromService(request);
 
       if (activeController === controller) {
         const page = response.products;
