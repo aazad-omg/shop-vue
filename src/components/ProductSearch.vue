@@ -17,6 +17,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProducts } from '@/composables';
 import { handleImageFallback } from '@/helpers';
+import { unsplashUrl } from '@/helpers/imageResizer';
 
 const router = useRouter();
 const searchElement = ref<HTMLElement | null>(null);
@@ -25,6 +26,11 @@ const isAboveMd = useMediaQuery('(min-width: 48rem)');
 const isDebounceActive = ref(false);
 
 const { fallbackImage, handleImageError } = handleImageFallback();
+
+const thumbnailUrl = (product: Product) => {
+  const url = product.images[0];
+  return url ? unsplashUrl(url, { w: 80, h: 80, q: 60, dpr: 2 }) : fallbackImage;
+};
 
 const {
   products: searchResults,
@@ -141,7 +147,7 @@ onUnmounted(() => {
               @select="handleProductSelect(product)"
             >
               <img
-                :src="product.images[0] || fallbackImage"
+                :src="thumbnailUrl(product)"
                 alt=""
                 loading="lazy"
                 class="size-10 shrink-0 rounded object-cover"
