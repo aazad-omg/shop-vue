@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { getFieldErrorMessage } from '@/helpers';
 import { Eye, EyeOff } from '@lucide/vue';
+import { ref, watch } from 'vue';
 import PasswordStrengthIndicator from '../PasswordStrengthIndicator.vue';
 import { Button } from '../ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group';
 import { Label } from '../ui/label';
 import { Spinner } from '../ui/spinner';
 
-defineProps<{
+const props = defineProps<{
   isLoading: boolean;
   passwordValidation: {
     newPassword: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
@@ -16,8 +17,18 @@ defineProps<{
   };
 }>();
 
-const showNewPassword = defineModel<boolean>('showNewPassword', { required: true });
-const showConfirmPassword = defineModel<boolean>('showConfirmPassword', { required: true });
+const showNewPassword = ref(false);
+const showConfirmPassword = ref(false);
+
+watch(
+  () => props.passwordValidation.$anyDirty,
+  (dirty) => {
+    if (!dirty) {
+      showNewPassword.value = false;
+      showConfirmPassword.value = false;
+    }
+  },
+);
 
 defineEmits<{ submit: [] }>();
 </script>

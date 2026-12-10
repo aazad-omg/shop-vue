@@ -3,14 +3,22 @@ import { getFieldErrorMessage } from '@/helpers';
 import { Button } from '../ui/button';
 import { InputGroup, InputGroupInput } from '../ui/input-group';
 import { Label } from '../ui/label';
-import { Spinner } from '../ui/spinner';
+import PhoneInput from './PhoneInput.vue';
+import type { CountryCode } from 'libphonenumber-js';
+
+const phoneCountry = defineModel<CountryCode>('phoneCountry', { required: true });
 
 defineProps<{
   isLoading: boolean;
   profileValidation: {
     name: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
     email: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
-    phone: { $model: string };
+    phone: {
+      $model: string;
+      $error: boolean;
+      $errors: { $message: unknown }[];
+      $touch: () => void;
+    };
     $anyDirty: boolean;
   };
 }>();
@@ -76,22 +84,25 @@ defineEmits<{ submit: [] }>();
           {{ getFieldErrorMessage(profileValidation.email) }}
         </p>
       </div>
+
       <div class="mb-4">
-        <Label for="phone" class="py-2 text-lg text-brand-900">Phone number</Label>
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
+        <Label for="phone" class="py-2 text-lg text-brand-900">Phone numbers</Label>
+        <PhoneInput
+          id="phone"
+          v-model="profileValidation.phone.$model"
+          v-model:country="phoneCountry"
+          :invalid="profileValidation.phone.$error"
+          :described-by="profileValidation.phone.$error ? 'phone-error' : undefined"
+          @update:country="profileValidation.phone.$model && profileValidation.phone.$touch()"
+        />
+        <p
+          v-if="profileValidation.phone.$error"
+          id="phone-error"
+          class="mt-1.5 text-sm font-medium text-destructive"
+          role="alert"
         >
-          <InputGroupInput
-            id="phone"
-            v-model.trim="profileValidation.phone.$model"
-            name="phone"
-            type="tel"
-            autocomplete="tel"
-            placeholder="Enter your phone number"
-            data-slot="input-group-control"
-            class="text-stone-900"
-          />
-        </InputGroup>
+          {{ getFieldErrorMessage(profileValidation.phone) }}
+        </p>
       </div>
     </div>
     <Button
