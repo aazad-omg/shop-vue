@@ -2,6 +2,12 @@
 import {
   Badge,
   Button,
+  Label,
+  NumberField,
+  NumberFieldContent,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
   ProductCard,
   ProductCardSkeleton,
   ProductImageCarousel,
@@ -48,7 +54,7 @@ const categoryBadgeColors = [
   'border-violet-200 bg-violet-100 text-violet-900',
 ];
 
-const quantity = ref<number>(1);
+const quantity = ref<number | undefined>(1);
 let productRequestId = 0;
 
 const reviewBatchSize = 3;
@@ -96,7 +102,10 @@ const addProductToCart = (product: Product, amount = 1) => {
 };
 
 const addCurrentProductToCart = () => {
-  if (currentProduct.value) addProductToCart(currentProduct.value, quantity.value);
+  if (currentProduct.value && quantity.value !== undefined) {
+    addProductToCart(currentProduct.value, quantity.value);
+    quantity.value = 1;
+  }
 };
 </script>
 
@@ -146,36 +155,18 @@ const addCurrentProductToCart = () => {
                 <p>In stock, ready to ship</p>
               </div>
               <div class="flex flex-wrap items-center gap-3">
-                <div
-                  class="flex h-12 items-center rounded-md border border-stone-300 bg-white"
-                  aria-label="Quantity"
-                >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label="Decrease quantity"
-                    class="h-full w-11 rounded-l-md rounded-r-none text-lg text-stone-700 hover:bg-stone-100 focus-visible:ring-inset disabled:text-stone-300"
-                    :disabled="quantity <= 1"
-                    @click="quantity--"
-                  >
-                    -
-                  </Button>
-                  <output class="min-w-10 text-center text-sm font-semibold text-stone-900">
-                    {{ quantity }}
-                  </output>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label="Increase quantity"
-                    class="h-full w-11 rounded-r-md rounded-l-none text-lg text-stone-700 hover:bg-stone-100 focus-visible:ring-inset"
-                    @click="quantity++"
-                  >
-                    +
-                  </Button>
-                </div>
+                <NumberField id="quantity" v-model="quantity" :min="1" class="w-36 z-0">
+                  <Label for="quantity" class="sr-only">Quantity</Label>
+                  <NumberFieldContent>
+                    <NumberFieldDecrement aria-label="Decrease quantity" />
+                    <NumberFieldInput class="h-12 border-stone-300 bg-white font-semibold" />
+                    <NumberFieldIncrement aria-label="Increase quantity" />
+                  </NumberFieldContent>
+                </NumberField>
                 <Button
                   type="button"
                   class="h-12 bg-brand px-6 hover:bg-amber-800"
+                  :disabled="quantity === undefined"
                   @click="addCurrentProductToCart"
                 >
                   Add to cart

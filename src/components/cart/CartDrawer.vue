@@ -9,13 +9,19 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
+  Label,
+  NumberField,
+  NumberFieldContent,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
 } from '@/components';
 import { useCartDrawer } from '@/composables';
 import { ROUTES } from '@/constants';
 import { handleImageFallback } from '@/helpers';
 import { useCartStore } from '@/stores';
 import type { Product } from '@/types';
-import { Minus, NepaliRupee, Plus, Trash2, XIcon } from '@lucide/vue';
+import { NepaliRupee, Trash2, XIcon } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
@@ -141,32 +147,36 @@ const handleInteractOutside = (event: Event) => {
               </Button>
             </div>
             <div class="mt-3 flex items-center justify-between">
-              <div class="inline-flex h-8 items-center rounded-md border border-stone-300">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Decrease ${item.product.name} quantity`"
-                  :disabled="item.quantity <= 1"
-                  class="inline-flex size-8 items-center justify-center text-stone-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:text-stone-300"
-                  @click="cart.updateQuantity(item.product.id, item.quantity - 1)"
-                >
-                  <Minus class="size-3.5" />
-                </Button>
-                <span class="min-w-8 text-center text-sm font-medium" aria-live="polite">
-                  {{ item.quantity }}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Increase ${item.product.name} quantity`"
-                  class="inline-flex size-8 items-center justify-center text-stone-700 hover:bg-stone-100"
-                  @click="cart.updateQuantity(item.product.id, item.quantity + 1)"
-                >
-                  <Plus class="size-3.5" />
-                </Button>
-              </div>
+              <NumberField
+                :id="`cart-quantity-${item.product.id}`"
+                :model-value="item.quantity"
+                :min="1"
+                class="w-28"
+                @update:model-value="
+                  (value) =>
+                    value !== undefined &&
+                    value !== item.quantity &&
+                    cart.updateQuantity(item.product.id, value)
+                "
+              >
+                <Label :for="`cart-quantity-${item.product.id}`" class="sr-only">
+                  {{ item.product.name }} quantity
+                </Label>
+                <NumberFieldContent>
+                  <NumberFieldDecrement
+                    :aria-label="`Decrease ${item.product.name} quantity`"
+                    class="p-2"
+                  />
+                  <NumberFieldInput
+                    readonly
+                    class="h-8 border-stone-300 bg-white px-9 font-medium"
+                  />
+                  <NumberFieldIncrement
+                    :aria-label="`Increase ${item.product.name} quantity`"
+                    class="p-2"
+                  />
+                </NumberFieldContent>
+              </NumberField>
               <p class="flex items-center font-semibold text-stone-900">
                 <NepaliRupee :size="15" :stroke-width="2.5" />
                 {{ (item.product.price * item.quantity).toFixed(2) }}

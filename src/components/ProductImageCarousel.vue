@@ -14,7 +14,7 @@ const isZooming = ref(false);
 </script>
 
 <template>
-  <div class="relative w-full">
+  <div class="relative w-full" :class="{ 'z-10': isZooming }">
     <ShopVueCarousel
       :opts="{
         loop: slides.length > 1,

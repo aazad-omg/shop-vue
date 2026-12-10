@@ -99,9 +99,9 @@ export const useCartStore = defineStore('cart', () => {
           ? `Quantity decreased to ${quantity}`
           : 'Quantity updated';
 
-    toast.success(toastMessage, {
-      description: item.product.name,
-    });
+    // toast.success(toastMessage, {
+    //   description: item.product.name,
+    // });
   };
 
   const removeFromCart = (productId: string) => {

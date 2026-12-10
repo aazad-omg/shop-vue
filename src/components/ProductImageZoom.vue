@@ -170,7 +170,7 @@ onUnmounted(() => {
       <div
         v-show="isZooming"
         ref="resultRef"
-        class="absolute top-0 left-full z-50 ml-15 rounded-lg aspect-square w-96 shrink-0 bg-no-repeat lg:w-lg xl:w-xl"
+        class="absolute top-0 left-full z-50 ml-15 rounded-lg aspect-square w-96 shrink-0 bg-white bg-no-repeat lg:w-lg xl:w-xl"
       />
     </div>
   </div>

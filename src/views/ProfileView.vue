@@ -16,7 +16,7 @@ import {
   ProfileEditForm,
   ProfilePasswordChange,
 } from '@/components';
-import { getInitials } from '@/helpers';
+import { getInitials, getValidPhoneNumber } from '@/helpers';
 import { useAuthStore, useCartStore, useUiStore } from '@/stores';
 import {
   confirmPasswordRules,
@@ -26,6 +26,8 @@ import {
 } from '@/validations/common';
 import { ChevronDown } from '@lucide/vue';
 import useVuelidate from '@vuelidate/core';
+import { helpers } from '@vuelidate/validators';
+import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, onUnmounted, reactive, ref, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -42,18 +44,21 @@ const showSaveProfileDialog = ref(false);
 const showChangePasswordDialog = ref(false);
 const passwordDraft = reactive({ newPassword: '', confirmPassword: '' });
 const newPassword = toRef(passwordDraft, 'newPassword');
-const showNewPassword = ref(false);
-const showConfirmPassword = ref(false);
 const profileDraft = ref({ name: '', email: '', phone: '' });
+const phoneCountry = ref<CountryCode>('NP');
 
 watch(
   [() => user.value?.full_name, () => user.value?.email, () => user.value?.phone_number],
   ([name, email, phone]) => {
     if (!user.value) {
       profileDraft.value = { name: '', email: '', phone: '' };
+      phoneCountry.value = 'NP';
       return;
     }
 
+    phoneCountry.value = phone?.startsWith('+')
+      ? (parsePhoneNumberFromString(phone, { extract: false })?.country ?? 'NP')
+      : 'NP';
     profileDraft.value = {
       name: name ?? '',
       email: email ?? '',
@@ -105,7 +110,12 @@ onMounted(() => {
 const profileRules = computed(() => ({
   name: nameRules,
   email: emailRules,
-  phone: {},
+  phone: {
+    validPhone: helpers.withMessage(
+      'Please enter a valid phone number for the selected country, without an extension.',
+      (value: string) => !value.trim() || Boolean(getValidPhoneNumber(value, phoneCountry.value)),
+    ),
+  },
 }));
 const profileV$ = useVuelidate(profileRules, profileDraft, { $scope: 'PROFILE_VALIDATION' });
 
@@ -116,9 +126,16 @@ const requestSaveProfile = async () => {
 
 const onSaveProfile = async () => {
   showSaveProfileDialog.value = false;
+  if (!(await profileV$.value.$validate())) return;
   const name = profileDraft.value.name.trim();
   const email = profileDraft.value.email.trim();
-  const phone = profileDraft.value.phone.trim();
+  const phoneInput = profileDraft.value.phone.trim();
+  const parsedPhone = phoneInput ? getValidPhoneNumber(phoneInput, phoneCountry.value) : undefined;
+  if (phoneInput && !parsedPhone) {
+    toast.error('Please enter a valid phone number.');
+    return;
+  }
+  const phone = parsedPhone?.number ?? '';
   const updated = await authStore.updateProfile(name, email, phone);
 
   if (!updated) {
@@ -155,8 +172,6 @@ const onChangePassword = async () => {
 
   newPassword.value = '';
   passwordDraft.confirmPassword = '';
-  showNewPassword.value = false;
-  showConfirmPassword.value = false;
   passwordV$.value.$reset();
   toast.success('Password changed successfully.');
 };
@@ -176,16 +191,6 @@ const onDeactivateAccount = async () => {
 
 const displayName = computed(() => user.value?.full_name?.trim() || 'ShopVue customer');
 const initials = computed(() => getInitials(displayName.value));
-
-const memberSince = computed(() => {
-  const createdAt = authUser.value?.created_at;
-  if (!createdAt) return 'Not available';
-
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return 'Not available';
-
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(date);
-});
 </script>
 
 <template>
@@ -241,6 +246,7 @@ const memberSince = computed(() => {
                 <ProfileEditForm
                   :profile-validation="profileV$"
                   :is-loading="isLoading"
+                  v-model:phone-country="phoneCountry"
                   @submit="requestSaveProfile"
                 />
               </AccordionContent>
@@ -261,8 +267,6 @@ const memberSince = computed(() => {
               </AccordionTrigger>
               <AccordionContent class="px-4">
                 <ProfilePasswordChange
-                  v-model:show-new-password="showNewPassword"
-                  v-model:show-confirm-password="showConfirmPassword"
                   :password-validation="passwordV$"
                   :is-loading="isLoading"
                   @submit="requestChangePassword"
@@ -288,12 +292,7 @@ const memberSince = computed(() => {
             </AccordionItem>
           </Accordion>
 
-          <ProfileAccountDetails
-            :details="{
-              memberSince,
-              emailVerified: Boolean(authUser?.email_confirmed_at),
-            }"
-          />
+          <ProfileAccountDetails :user="authUser" />
 
           <ConfirmationDialog
             v-model:open="showSaveProfileDialog"
