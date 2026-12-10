@@ -261,6 +261,7 @@ const thumbnailUrl = (url?: string) =>
               <img
                 :src="thumbnailUrl(row.original.images[0])"
                 :alt="row.original.name"
+                loading="lazy"
                 class="size-14 rounded-xl bg-stone-100 object-cover"
               />
               <div class="min-w-0">

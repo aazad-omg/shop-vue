@@ -4,8 +4,8 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 defineProps<{
   label: string
   value: string
-  change: string
-  comparison: string
+  change?: string
+  comparison?: string
   tone?: 'green' | 'blue' | 'amber' | 'violet'
 }>()
 </script>
@@ -30,9 +30,14 @@ defineProps<{
       <p class="text-2xl font-semibold tracking-tight text-brand-900 sm:text-3xl">
         {{ value }}
       </p>
-      <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <span class="font-semibold text-emerald-700">{{ change }}</span>
-        <CardDescription class="text-xs text-stone-400">{{ comparison }}</CardDescription>
+      <div
+        v-if="change || comparison"
+        class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+      >
+        <span v-if="change" class="font-semibold text-emerald-700">{{ change }}</span>
+        <CardDescription v-if="comparison" class="text-xs text-stone-400">
+          {{ comparison }}
+        </CardDescription>
       </div>
     </CardContent>
   </Card>

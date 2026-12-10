@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import BrandChecklistSkeleton from './BrandChecklistSkeleton.vue';
-import { Button, Input } from './ui';
+import BrandChecklistSkeleton from '../BrandChecklistSkeleton.vue';
+import { Button, Input } from '../ui/index.ts';
 
 defineProps<{
   availableBrands: string[];

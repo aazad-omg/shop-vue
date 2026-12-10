@@ -62,7 +62,7 @@ defineEmits<{ submit: [] }>();
           Email <span class="text-destructive" aria-hidden="true">*</span>
         </Label>
         <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
+          class="cursor-not-allowed has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
         >
           <InputGroupInput
             id="email"
@@ -72,7 +72,8 @@ defineEmits<{ submit: [] }>();
             autocomplete="email"
             placeholder="Enter your email"
             data-slot="input-group-control"
-            class="text-stone-900"
+            class="disabled:text-brand-900"
+            disabled
             :aria-invalid="profileValidation.email.$error"
           />
         </InputGroup>

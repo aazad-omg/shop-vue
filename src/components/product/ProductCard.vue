@@ -5,9 +5,9 @@ import type { ProductCardProps } from '@/types';
 import { NepaliRupee } from '@lucide/vue';
 import { useMediaQuery } from '@vueuse/core';
 import { computed } from 'vue';
-import { Button } from './ui';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Button } from '../ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const props = withDefaults(defineProps<ProductCardProps>(), {
   product: () => ({

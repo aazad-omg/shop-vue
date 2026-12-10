@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { CarouselItem } from '@/components/ui/carousel';
-import ShopVueCarousel from './ShopVueCarousel.vue';
+import ShopVueCarousel from '../ShopVueCarousel.vue';
 import ProductImageZoom from './ProductImageZoom.vue';
 
 const props = defineProps<{
