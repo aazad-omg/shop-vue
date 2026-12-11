@@ -9,24 +9,35 @@ import {
 } from 'chart.js'
 import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
-import type { SalesPoint } from '@/types'
+import type { SaleRecord, SalesPoint } from '@/types'
 
-const props = withDefaults(defineProps<{ sales?: SalesPoint[] }>(), { sales: () => [] })
+const props = withDefaults(defineProps<{ records?: SaleRecord[] }>(), { records: () => [] })
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
-const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' })
+const monthFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 const formatMonth = (period: string) => monthFormatter.format(new Date(`${period}-01T00:00:00Z`))
 
 const chartData = computed(() => {
-  const peak = Math.max(0, ...props.sales.map((sale) => sale.amount))
+  const monthlySales = new Map<string, number>()
+  for (const record of props.records) {
+    const month = record.date.date.slice(0, 7)
+    monthlySales.set(month, (monthlySales.get(month) ?? 0) + record.total_sales)
+  }
+  const sales: SalesPoint[] = Array.from(monthlySales, ([period, amount]) => ({ period, amount }))
+    .sort((a, b) => a.period.localeCompare(b.period))
+  const peak = Math.max(0, ...sales.map((sale) => sale.amount))
   return {
-    labels: props.sales.map((sale) => formatMonth(sale.period)),
+    labels: sales.map((sale) => formatMonth(sale.period)),
     datasets: [
       {
-        label: 'Sales',
-        data: props.sales.map((sale) => sale.amount),
-        backgroundColor: props.sales.map((sale) => (sale.amount === peak ? '#2a3a5e' : '#7180a6')),
+        label: 'Net sales',
+        data: sales.map((sale) => sale.amount),
+        backgroundColor: sales.map((sale) => (sale.amount === peak ? '#2a3a5e' : '#7180a6')),
         borderRadius: 6,
         borderSkipped: false,
       },

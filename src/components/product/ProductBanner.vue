@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CarouselItem } from '@/components/ui/carousel';
 import { PRODUCT_BANNER_SLIDES } from '@/constants';
-import ShopVueCarousel from './ShopVueCarousel.vue';
+import ShopVueCarousel from '../ShopVueCarousel.vue';
 </script>
 
 <template>
@@ -22,6 +22,7 @@ import ShopVueCarousel from './ShopVueCarousel.vue';
           v-if="slide.image"
           :src="slide.image"
           :alt="slide.alt"
+          loading="lazy"
           class="size-full rounded-lg object-contain"
         />
       </CarouselItem>

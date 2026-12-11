@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppNavbar } from '@/components'
+import { AppNavbar } from '@/components';
 </script>
 
 <template>
