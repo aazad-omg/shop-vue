@@ -263,10 +263,7 @@ export function fetchProductsByCategories({
   return fetchProductPage(options, categoryId);
 }
 
-export function fetchProductsByCategoryIds(
-  categoryIds: string[],
-  options: FetchProductsOptions,
-) {
+export function fetchProductsByCategoryIds(categoryIds: string[], options: FetchProductsOptions) {
   return fetchProductPage(options, categoryIds);
 }
 

@@ -103,7 +103,9 @@ defineEmits<{ submit: [] }>();
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                :aria-label="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+                :aria-label="
+                  showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                "
                 :aria-pressed="showConfirmPassword"
                 :disabled="isLoading"
                 class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed"

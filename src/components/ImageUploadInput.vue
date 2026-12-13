@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
-import { Pencil } from '@lucide/vue'
-import { useImageUpload } from '@/composables'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui'
-import { Button } from '@/components'
-import ImageCropDialog from './ImageCropDialog.vue'
+import { computed, watch } from 'vue';
+import { Pencil } from '@lucide/vue';
+import { useImageUpload } from '@/composables';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import ImageCropDialog from './ImageCropDialog.vue';
 
 const props = defineProps<{
-  src: string | null
-  fallback: string
-  upload: (file: File) => Promise<void>
-}>()
+  src: string | null;
+  fallback: string;
+  upload: (file: File) => Promise<void>;
+}>();
 
 const emit = defineEmits<{
-  'upload-success': []
-  'upload-error': [message: string]
-}>()
+  'upload-success': [];
+  'upload-error': [message: string];
+}>();
 
 const {
   inputRef,
@@ -26,38 +26,40 @@ const {
   showCropDialog,
   onCropConfirm,
   onCropCancel,
-} = useImageUpload(props.upload)
+} = useImageUpload(props.upload);
 
-const visibleImageUrl = computed(() => (imageFailed.value ? null : previewUrl.value ?? props.src))
+const visibleImageUrl = computed(() =>
+  imageFailed.value ? null : (previewUrl.value ?? props.src),
+);
 
 watch(
   () => props.src,
   () => {
-    imageFailed.value = false
+    imageFailed.value = false;
   },
-)
+);
 
 const handleFileSelected = async (event: Event) => {
   try {
-    await onFileSelected(event)
+    await onFileSelected(event);
   } catch (error: unknown) {
-    emit('upload-error', error instanceof Error ? error.message : 'Profile picture upload failed')
+    emit('upload-error', error instanceof Error ? error.message : 'Profile picture upload failed');
   }
-}
+};
 
 const handleCropConfirm = async (croppedFile: File) => {
   try {
     if (await onCropConfirm(croppedFile)) {
-      emit('upload-success')
+      emit('upload-success');
     }
   } catch (error: unknown) {
-    emit('upload-error', error instanceof Error ? error.message : 'Profile picture upload failed')
+    emit('upload-error', error instanceof Error ? error.message : 'Profile picture upload failed');
   }
-}
+};
 
 const handleCropCancel = () => {
-  onCropCancel()
-}
+  onCropCancel();
+};
 </script>
 
 <template>

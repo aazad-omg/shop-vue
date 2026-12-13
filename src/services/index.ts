@@ -4,7 +4,7 @@ export {
   getSignedImageUrl,
   removeImage,
   uploadImage,
-} from './imageStorage'
+} from './imageStorage';
 export {
   createProduct,
   updateProduct,
@@ -19,4 +19,4 @@ export {
   fetchProducts,
   fetchProductsByCategories,
   fetchProductsByCategoryIds,
-} from './products'
+} from './products';

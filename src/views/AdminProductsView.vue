@@ -13,13 +13,15 @@ import {
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
+} from '@/components/ui/pagination';
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Button,
-} from '@/components';
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 import { useUiStore } from '@/stores';
 
 const uiStore = useUiStore();

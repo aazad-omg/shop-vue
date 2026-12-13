@@ -1,48 +1,45 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useRouter } from 'vue-router'
-import useVuelidate from '@vuelidate/core'
-import { emailRules } from '@/validations/common'
-import {
-  Button,
-  FormErrorMessage,
-  InputGroup,
-  InputGroupInput,
-  Label,
-  ShopLogo,
-  Spinner,
-} from '@/components'
-import { useAuthStore } from '@/stores'
-import { ROUTES } from '@/constants'
-import { getFieldErrorMessage } from '@/helpers'
+import { computed, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
+import useVuelidate from '@vuelidate/core';
+import { emailRules } from '@/validations/common';
+import { Button } from '@/components/ui/button';
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
+import { Label } from '@/components/ui/label';
+import ShopLogo from '@/components/ShopLogo.vue';
+import { Spinner } from '@/components/ui/spinner';
+import { useAuthStore } from '@/stores';
+import { ROUTES } from '@/constants';
+import { getFieldErrorMessage } from '@/helpers';
 
-const router = useRouter()
-const authStore = useAuthStore()
-const { error, isRequestingPasswordReset } = storeToRefs(authStore)
-const email = ref('')
-const requestSubmitted = ref(false)
+const router = useRouter();
+const authStore = useAuthStore();
+const { error, isRequestingPasswordReset } = storeToRefs(authStore);
+const email = ref('');
+const requestSubmitted = ref(false);
 
 const rules = computed(() => ({
   email: emailRules,
-}))
+}));
 
-const v$ = useVuelidate(rules, { email })
+const v$ = useVuelidate(rules, { email });
 
 const onSubmit = async () => {
-  if (!(await v$.value.$validate())) return
+  if (!(await v$.value.$validate())) return;
 
   // reroute to password reset page if the email link is clicked
   const redirectTo = new URL(
     router.resolve({ name: 'reset-password' }).href,
     window.location.origin,
-  ).toString()
-  const requestSent = await authStore.requestPasswordReset(email.value, redirectTo)
+  ).toString();
+  const requestSent = await authStore.requestPasswordReset(email.value, redirectTo);
 
-  if (!requestSent) return
+  if (!requestSent) return;
 
-  requestSubmitted.value = true
-}
+  requestSubmitted.value = true;
+};
 </script>
 
 <template>

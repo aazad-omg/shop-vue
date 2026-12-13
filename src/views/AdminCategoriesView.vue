@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AdminCategoryManager from '@/components/admin/AdminCategoryManager.vue'
+import AdminCategoryManager from '@/components/admin/AdminCategoryManager.vue';
 </script>
 
 <template>

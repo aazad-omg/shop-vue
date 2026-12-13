@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button'
-import { cn } from '@/helpers'
-import { EditorContent, useEditor } from '@tiptap/vue-3'
-import StarterKit from '@tiptap/starter-kit'
-import { Bold, Heading2, Italic, List, ListOrdered, Redo2, Strikethrough, Undo2 } from '@lucide/vue'
-import { watch } from 'vue'
+import { Button } from '@/components/ui/button';
+import { cn } from '@/helpers';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
+import StarterKit from '@tiptap/starter-kit';
+import {
+  Bold,
+  Heading2,
+  Italic,
+  List,
+  ListOrdered,
+  Redo2,
+  Strikethrough,
+  Undo2,
+} from '@lucide/vue';
+import { watch } from 'vue';
 
-const props = defineProps<{ invalid?: boolean }>()
-const model = defineModel<string>({ default: '' })
+const props = defineProps<{ invalid?: boolean }>();
+const model = defineModel<string>({ default: '' });
 
 const editor = useEditor({
   content: model.value,
@@ -22,16 +31,16 @@ const editor = useEditor({
   },
   onUpdate: ({ editor }) => {
     // an empty editor stores '' instead of '<p></p>' so "required" works
-    model.value = editor.isEmpty ? '' : editor.getHTML()
+    model.value = editor.isEmpty ? '' : editor.getHTML();
   },
-})
+});
 
 // the product loads async in edit mode, so sync outside changes into the editor
 watch(model, (value) => {
   if (editor.value && value !== editor.value.getHTML()) {
-    editor.value.commands.setContent(value, { emitUpdate: false })
+    editor.value.commands.setContent(value, { emitUpdate: false });
   }
-})
+});
 
 const tools = [
   {
@@ -70,7 +79,7 @@ const tools = [
     run: () => editor.value?.chain().focus().toggleOrderedList().run(),
     active: () => editor.value?.isActive('orderedList'),
   },
-]
+];
 </script>
 
 <template>

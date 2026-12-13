@@ -1,63 +1,62 @@
 <script setup lang="ts">
-import useVuelidate from '@vuelidate/core'
-import { computed, reactive, ref, toRef } from 'vue'
-import { useRouter } from 'vue-router'
-import { nameRules, emailRules, passwordRules, confirmPasswordRules } from '@/validations/common'
-import { Button, FormErrorMessage, PasswordStrengthIndicator, ShopLogo } from '@/components'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  Label,
-  Spinner,
-} from '@/components'
-import { Eye, EyeOff } from '@lucide/vue'
-import { toast } from 'vue-sonner'
-import { useAuthStore } from '@/stores'
-import { ROUTES } from '@/constants'
-import { getFieldErrorMessage } from '@/helpers'
-import { storeToRefs } from 'pinia'
+import useVuelidate from '@vuelidate/core';
+import { computed, reactive, ref, toRef } from 'vue';
+import { useRouter } from 'vue-router';
+import { nameRules, emailRules, passwordRules, confirmPasswordRules } from '@/validations/common';
+import { Button } from '@/components/ui/button';
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import PasswordStrengthIndicator from '@/components/PasswordStrengthIndicator.vue';
+import ShopLogo from '@/components/ShopLogo.vue';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { Eye, EyeOff } from '@lucide/vue';
+import { toast } from 'vue-sonner';
+import { useAuthStore } from '@/stores';
+import { ROUTES } from '@/constants';
+import { getFieldErrorMessage } from '@/helpers';
+import { storeToRefs } from 'pinia';
 
-const router = useRouter()
-const authStore = useAuthStore()
-const { isLoading, error } = storeToRefs(authStore)
+const router = useRouter();
+const authStore = useAuthStore();
+const { isLoading, error } = storeToRefs(authStore);
 
 const registrationForm = reactive({
   name: '',
   email: '',
   password: '',
   confirmPassword: '',
-})
+});
 
-const showPassword = ref<boolean>(false)
-const showConfirmPassword = ref<boolean>(false)
+const showPassword = ref<boolean>(false);
+const showConfirmPassword = ref<boolean>(false);
 
 const rules = computed(() => ({
   name: nameRules,
   email: emailRules,
   password: passwordRules,
   confirmPassword: confirmPasswordRules(toRef(registrationForm, 'password')),
-}))
-const v$ = useVuelidate(rules, registrationForm)
+}));
+const v$ = useVuelidate(rules, registrationForm);
 
 const onSubmit = async () => {
-  const isValid = await v$.value.$validate()
-  if (!isValid) return
+  const isValid = await v$.value.$validate();
+  if (!isValid) return;
 
   const signedUp = await authStore.signUp(
     registrationForm.email,
     registrationForm.password,
     registrationForm.name,
-  )
+  );
 
   if (!signedUp) {
-    toast.error(error.value ?? 'Registration failed')
-    return
+    toast.error(error.value ?? 'Registration failed');
+    return;
   }
 
-  toast.success('Successfully registered')
-  await router.push('/login')
-}
+  toast.success('Successfully registered');
+  await router.push('/login');
+};
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ToasterProps } from 'vue-sonner'
+import type { ToasterProps } from 'vue-sonner';
 import {
   CircleCheck,
   InfoIcon,
@@ -7,13 +7,13 @@ import {
   TriangleAlertIcon,
   XIcon,
   CircleXIcon,
-} from '@lucide/vue'
-import { cn } from 'cn'
-import { Toaster as Sonner } from 'vue-sonner'
+} from '@lucide/vue';
+import { cn } from 'cn';
+import { Toaster as Sonner } from 'vue-sonner';
 
-defineOptions({ name: 'SonnerToaster' })
+defineOptions({ name: 'SonnerToaster' });
 
-const props = defineProps<ToasterProps>()
+const props = defineProps<ToasterProps>();
 </script>
 
 <template>

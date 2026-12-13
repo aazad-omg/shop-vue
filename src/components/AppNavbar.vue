@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Button, CartDrawer } from '@/components';
+import { Button } from '@/components/ui/button';
+import { CartDrawer } from '@/components/cart';
 import { useCartDrawer } from '@/composables';
 import { ROUTES } from '@/constants';
 import { useAuthStore, useCartStore } from '@/stores';

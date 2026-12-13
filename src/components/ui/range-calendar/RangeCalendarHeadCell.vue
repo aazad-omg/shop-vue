@@ -1,15 +1,15 @@
 <script lang="ts" setup>
-import type { RangeCalendarHeadCellProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { RangeCalendarHeadCell, useForwardProps } from "reka-ui"
+import type { RangeCalendarHeadCellProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+import { RangeCalendarHeadCell, useForwardProps } from 'reka-ui';
 
-const props = defineProps<RangeCalendarHeadCellProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<RangeCalendarHeadCellProps & { class?: HTMLAttributes['class'] }>();
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, 'class');
 
-const forwardedProps = useForwardProps(delegatedProps)
+const forwardedProps = useForwardProps(delegatedProps);
 </script>
 
 <template>

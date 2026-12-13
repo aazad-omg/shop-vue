@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { LayoutDashboard, Package, Tags } from '@lucide/vue';
-import { AdminNavbar } from '@/components';
+import AdminNavbar from '@/components/AdminNavbar.vue';
 
 const navigation = [
   { label: 'Overview', name: 'admin-dashboard', icon: LayoutDashboard },

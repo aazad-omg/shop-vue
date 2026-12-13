@@ -1,16 +1,16 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
 
 export const useUiStore = defineStore('ui', () => {
-  const isLoading = ref(false)
+  const isLoading = ref(false);
 
   const startSpinner = () => {
-    isLoading.value = true
-  }
+    isLoading.value = true;
+  };
 
   const stopSpinner = () => {
-    isLoading.value = false
-  }
+    isLoading.value = false;
+  };
 
-  return { isLoading, startSpinner, stopSpinner }
-})
+  return { isLoading, startSpinner, stopSpinner };
+});

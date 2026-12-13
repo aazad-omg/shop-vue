@@ -15,4 +15,4 @@ export const ROUTES = {
   RESET_PASSWORD: 'reset-password',
   REGISTER: 'register',
   NOT_FOUND: 'not-found',
-}
+};

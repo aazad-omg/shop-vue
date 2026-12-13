@@ -1,17 +1,17 @@
-import { ref, computed } from 'vue'
-import { defineStore } from 'pinia'
+import { ref, computed } from 'vue';
+import { defineStore } from 'pinia';
 
 export const useCounterStore = defineStore('counter', () => {
   // State
-  const count = ref(0)
+  const count = ref(0);
 
   // getters
-  const doubleCount = computed(() => count.value * 2)
+  const doubleCount = computed(() => count.value * 2);
 
   // action
   const increment = () => {
-    count.value++
-  }
+    count.value++;
+  };
 
-  return { count, doubleCount, increment }
-})
+  return { count, doubleCount, increment };
+});

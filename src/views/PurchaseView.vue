@@ -1,69 +1,71 @@
 <script setup lang="ts">
-import useVuelidate from '@vuelidate/core'
-import { Button, Card, FormErrorMessage } from '@/components'
-import { getFieldErrorMessage, handleImageFallback } from '@/helpers'
-import { useCartStore, useUiStore } from '@/stores'
-import { Progress } from '@/components'
-import { ArrowLeft, NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { ROUTES } from '@/constants'
-import { toast } from 'vue-sonner'
-import { nameRules, emailRules, addressRules } from '@/validations/common'
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { ROUTES } from '@/constants';
+import { getFieldErrorMessage, handleImageFallback } from '@/helpers';
+import { useCartStore, useUiStore } from '@/stores';
+import { addressRules, emailRules, nameRules } from '@/validations/common';
+import { ArrowLeft, NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue';
+import useVuelidate from '@vuelidate/core';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { toast } from 'vue-sonner';
 
-const cart = useCartStore()
-const uiStore = useUiStore()
+const cart = useCartStore();
+const uiStore = useUiStore();
 
-const { fallbackImage, handleImageError } = handleImageFallback()
-const orderPlaced = ref(false)
-const trackingStep = ref(0)
-const checkoutNotice = ref('')
-const fullName = ref('')
-const email = ref('')
-const address = ref('')
-const trackingSteps = [{ title: 'Checkout' }, { title: 'Processing' }, { title: 'Delivered' }]
-let loadingTimeout: ReturnType<typeof setTimeout> | undefined
+const { fallbackImage, handleImageError } = handleImageFallback();
+const orderPlaced = ref(false);
+const trackingStep = ref(0);
+const checkoutNotice = ref('');
+const fullName = ref('');
+const email = ref('');
+const address = ref('');
+const trackingSteps = [{ title: 'Checkout' }, { title: 'Processing' }, { title: 'Delivered' }];
+let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
 
 onMounted(() => {
-  uiStore.startSpinner()
+  uiStore.startSpinner();
   loadingTimeout = setTimeout(() => {
-    uiStore.stopSpinner()
-  }, 2000)
-})
+    uiStore.stopSpinner();
+  }, 2000);
+});
 
 const cleanupTimers = () => {
-  if (loadingTimeout) clearTimeout(loadingTimeout)
-}
+  if (loadingTimeout) clearTimeout(loadingTimeout);
+};
 
 onUnmounted(() => {
-  cleanupTimers()
-  uiStore.stopSpinner()
-})
+  cleanupTimers();
+  uiStore.stopSpinner();
+});
 
 const rules = computed(() => ({
   fullName: nameRules,
   email: emailRules,
   address: addressRules,
-}))
+}));
 
-const v$ = useVuelidate(rules, { fullName, email, address })
+const v$ = useVuelidate(rules, { fullName, email, address });
 
 const submitOrder = async () => {
-  const isValid = await v$.value.$validate()
+  const isValid = await v$.value.$validate();
 
-  if (!isValid || !cart.hasSelection) return
+  if (!isValid || !cart.hasSelection) return;
 
-  const purchasedIds = cart.selectedItems.map((item) => item.product.id)
-  cleanupTimers()
-  uiStore.startSpinner()
+  const purchasedIds = cart.selectedItems.map((item) => item.product.id);
+  cleanupTimers();
+  uiStore.startSpinner();
   loadingTimeout = setTimeout(() => {
-    uiStore.stopSpinner()
-    purchasedIds.forEach((id) => cart.removeFromCart(id))
-    orderPlaced.value = true
-    trackingStep.value = 1
-    toast.success('Your order has been placed', {})
-  }, 2000)
-}
+    uiStore.stopSpinner();
+    purchasedIds.forEach((id) => cart.removeFromCart(id));
+    orderPlaced.value = true;
+    trackingStep.value = 1;
+    toast.success('Your order has been placed', {});
+  }, 2000);
+};
 </script>
 
 <template>
@@ -89,7 +91,10 @@ const submitOrder = async () => {
         </div>
       </header>
 
-      <div v-if="orderPlaced || cart.selectedItems.length > 0" class="mx-auto mt-7 max-w-3xl px-3 pt-3">
+      <div
+        v-if="orderPlaced || cart.selectedItems.length > 0"
+        class="mx-auto mt-7 max-w-3xl px-3 pt-3"
+      >
         <div class="relative">
           <Progress
             :model-value="(trackingStep / (trackingSteps.length - 1)) * 100"
