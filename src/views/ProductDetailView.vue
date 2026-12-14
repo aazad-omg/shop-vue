@@ -14,16 +14,18 @@ import { ReviewCard, ReviewForm } from '@/components/review';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
 import { useCartDrawer, useProducts } from '@/composables';
-import { SAMPLE_REVIEWS } from '@/constants';
+import { ROUTES, SAMPLE_REVIEWS } from '@/constants';
 import { sanitizeHtml } from '@/helpers';
 import { useAuthStore, useCartStore } from '@/stores';
 import type { Product } from '@/types';
 import type { ProductSampleReview } from '@/types/product';
-import { NepaliRupee } from '@lucide/vue';
+import { Copy, NepaliRupee } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
 const route = useRoute();
+const router = useRouter();
 const productId = computed(() => String(route.query.id ?? ''));
 // use reactively even while destructuring
 const currentProduct = ref<Product | null>(null);
@@ -104,6 +106,23 @@ const addCurrentProductToCart = () => {
     quantity.value = 1;
   }
 };
+
+const copyProductLink = async () => {
+  if (!currentProduct.value) return;
+
+  const href = router.resolve({
+    name: ROUTES.PRODUCT_DETAIL,
+    params: { slug: currentProduct.value.slug },
+    query: { id: currentProduct.value.id },
+  }).href;
+
+  try {
+    await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
+    toast.success('Product link copied');
+  } catch {
+    toast.error('Could not copy the link. Copy it from your address bar instead.');
+  }
+};
 </script>
 
 <template>
@@ -116,11 +135,17 @@ const addCurrentProductToCart = () => {
             :alt="currentProduct.name"
             class="hidden md:block"
           />
-          <Card class="h-fit gap-0 rounded-xl border-0 bg-transparent p-6 shadow-none sm:p-8">
-            <p class="text-sm font-semibold text-amber-800">{{ currentProduct.subtitle }}</p>
-            <h1 class="mt-2 text-4xl leading-tight font-extrabold text-brand sm:text-5xl">
+          <Card class="h-fit gap-0 rounded-xl border-0 bg-transparent p-0 shadow-none sm:px-8">
+            <h1 class="mt-0 text-4xl leading-tight font-extrabold text-brand sm:text-5xl">
               {{ currentProduct.name }}
             </h1>
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-semibold text-amber-800">{{ currentProduct.subtitle }}</p>
+              <Button type="button" variant="outline" class=" " @click="copyProductLink">
+                <!-- <Share2 aria-hidden="true" /> -->
+                <Copy :size="20" color="#2a3a5e" :stroke-width="2.25" />
+              </Button>
+            </div>
             <ul
               v-if="currentProduct.categories.length"
               aria-label="Product categories"
