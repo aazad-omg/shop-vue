@@ -243,7 +243,7 @@ const addCurrentProductToCart = (product: Product) => {
     <main class="w-full max-w-screen-2xl px-4 pb-10">
       <div class="mt-6 grid items-start gap-6 md:grid-cols-4 lg:gap-8">
         <ProductFilters
-          class="grid md:sticky md:top-40 md:col-span-1"
+          class="hidden md:grid md:sticky md:top-40 md:col-span-1"
           v-model:min-price-input="minPriceInput"
           v-model:max-price-input="maxPriceInput"
           v-model:selected-brands="selectedBrands"
