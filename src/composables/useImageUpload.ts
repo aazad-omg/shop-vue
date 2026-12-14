@@ -1,58 +1,58 @@
-import { onUnmounted, ref } from 'vue'
+import { onUnmounted, ref } from 'vue';
 
 export function useImageUpload(upload: (file: File) => Promise<void>) {
-  const inputRef = ref<HTMLInputElement | null>(null)
-  const previewUrl = ref<string | null>(null)
-  const imageFailed = ref(false)
-  const isUploading = ref(false)
-  const showCropDialog = ref(false)
-  const selectedFile = ref<File | null>(null)
+  const inputRef = ref<HTMLInputElement | null>(null);
+  const previewUrl = ref<string | null>(null);
+  const imageFailed = ref(false);
+  const isUploading = ref(false);
+  const showCropDialog = ref(false);
+  const selectedFile = ref<File | null>(null);
 
   const revokePreview = () => {
-    if (!previewUrl.value) return
+    if (!previewUrl.value) return;
 
-    URL.revokeObjectURL(previewUrl.value)
-    previewUrl.value = null
-  }
+    URL.revokeObjectURL(previewUrl.value);
+    previewUrl.value = null;
+  };
 
   const onFileSelected = async (event: Event) => {
-    const input = event.currentTarget
-    if (!(input instanceof HTMLInputElement)) return false
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement)) return false;
 
-    const file = input.files?.[0]
-    if (!file) return false
+    const file = input.files?.[0];
+    if (!file) return false;
 
-    revokePreview()
-    previewUrl.value = URL.createObjectURL(file)
-    selectedFile.value = file
-    imageFailed.value = false
-    showCropDialog.value = true
-    input.value = ''
+    revokePreview();
+    previewUrl.value = URL.createObjectURL(file);
+    selectedFile.value = file;
+    imageFailed.value = false;
+    showCropDialog.value = true;
+    input.value = '';
 
-    return true
-  }
+    return true;
+  };
 
   const onCropConfirm = async (croppedFile: File) => {
-    isUploading.value = true
+    isUploading.value = true;
 
     try {
-      await upload(croppedFile)
-      showCropDialog.value = false
-      return true
+      await upload(croppedFile);
+      showCropDialog.value = false;
+      return true;
     } finally {
-      isUploading.value = false
-      revokePreview()
-      selectedFile.value = null
+      isUploading.value = false;
+      revokePreview();
+      selectedFile.value = null;
     }
-  }
+  };
 
   const onCropCancel = () => {
-    showCropDialog.value = false
-    revokePreview()
-    selectedFile.value = null
-  }
+    showCropDialog.value = false;
+    revokePreview();
+    selectedFile.value = null;
+  };
 
-  onUnmounted(revokePreview)
+  onUnmounted(revokePreview);
 
   return {
     inputRef,
@@ -64,5 +64,5 @@ export function useImageUpload(upload: (file: File) => Promise<void>) {
     selectedFile,
     onCropConfirm,
     onCropCancel,
-  }
+  };
 }

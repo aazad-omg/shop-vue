@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useDebounceFn, useMediaQuery } from '@vueuse/core';
+import { Button } from '@/components/ui/button';
 import {
-  Button,
   Combobox,
   ComboboxAnchor,
   ComboboxEmpty,
@@ -10,7 +10,7 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxViewport,
-} from '@/components';
+} from '@/components/ui/combobox';
 import { XIcon } from '@lucide/vue';
 import type { Product } from '@/types';
 import { onMounted, onUnmounted, ref, watch } from 'vue';

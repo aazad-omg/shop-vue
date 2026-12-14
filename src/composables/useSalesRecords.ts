@@ -42,7 +42,11 @@ export function useSalesRecords() {
     const current = (rangeController = new AbortController());
     rangeLoading.value = true;
     try {
-      const sales = await fetchSalesRecordsInRange(start.toString(), end.toString(), current.signal);
+      const sales = await fetchSalesRecordsInRange(
+        start.toString(),
+        end.toString(),
+        current.signal,
+      );
       if (rangeController === current && !current.signal.aborted) rangeRecords.value = sales;
     } catch (error) {
       if (current.signal.aborted) return;

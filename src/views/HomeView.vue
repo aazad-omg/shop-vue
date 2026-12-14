@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import CategoryNavBar from '@/components/CategoryNavBar.vue';
 import {
-  CategoryNavBar,
   ProductBanner,
   ProductCard,
   ProductCardSkeleton,
   ProductFilters,
-  Spinner,
-} from '@/components';
+} from '@/components/product';
+import { Spinner } from '@/components/ui/spinner';
 import { useCartDrawer, useCategories, useProducts } from '@/composables';
 import { fetchProductBrands } from '@/services';
 import { useCartStore } from '@/stores';

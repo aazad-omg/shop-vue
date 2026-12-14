@@ -13,16 +13,18 @@ import { useUiStore } from '@/stores';
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
+import { Button } from '@/components/ui/button';
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  FormErrorMessage,
-  RichTextEditor,
+} from '@/components/ui/dialog';
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -30,8 +32,8 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-  Spinner,
-} from '@/components';
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
 import useVuelidate from '@vuelidate/core';
 import {
   productCategoryRules,

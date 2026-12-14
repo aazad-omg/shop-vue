@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { FullPageSpinner, Toaster } from '@/components'
-import { useUiStore } from '@/stores'
-import 'vue-sonner/style.css'
+import FullPageSpinner from '@/components/FullPageSpinner.vue';
+import { Toaster } from '@/components/ui/sonner';
+import { useUiStore } from '@/stores';
+import 'vue-sonner/style.css';
 
-const uiStore = useUiStore()
+const uiStore = useUiStore();
 </script>
 
 <template>

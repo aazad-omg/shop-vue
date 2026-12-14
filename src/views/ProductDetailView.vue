@@ -1,21 +1,18 @@
 <script setup lang="ts">
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
-  Badge,
-  Button,
-  Label,
   NumberField,
   NumberFieldContent,
   NumberFieldDecrement,
   NumberFieldIncrement,
   NumberFieldInput,
-  ProductCard,
-  ProductCardSkeleton,
-  ProductImageCarousel,
-  ReviewCard,
-  ReviewForm,
-  Skeleton,
-} from '@/components';
-import { Card } from '@/components/';
+} from '@/components/ui/number-field';
+import { ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components/product';
+import { ReviewCard, ReviewForm } from '@/components/review';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 import { useCartDrawer, useProducts } from '@/composables';
 import { SAMPLE_REVIEWS } from '@/constants';
 import { sanitizeHtml } from '@/helpers';

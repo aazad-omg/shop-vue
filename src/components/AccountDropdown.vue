@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LogOut } from '@lucide/vue'
-import { computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import { getInitials } from '@/helpers'
-import { ROUTES } from '@/constants'
-import { useAuthStore, useCartStore, useUiStore } from '@/stores'
-import { toast } from 'vue-sonner'
+import { LogOut } from '@lucide/vue';
+import { computed } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import { getInitials } from '@/helpers';
+import { ROUTES } from '@/constants';
+import { useAuthStore, useCartStore, useUiStore } from '@/stores';
+import { toast } from 'vue-sonner';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,35 +13,35 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import { Button } from './ui'
+} from './ui/dropdown-menu';
+import { Button } from './ui';
 
-const router = useRouter()
-const authStore = useAuthStore()
-const cart = useCartStore()
-const uiStore = useUiStore()
+const router = useRouter();
+const authStore = useAuthStore();
+const cart = useCartStore();
+const uiStore = useUiStore();
 
-const userName = computed(() => authStore.user?.full_name ?? authStore.user?.email ?? 'profile')
+const userName = computed(() => authStore.user?.full_name ?? authStore.user?.email ?? 'profile');
 
-const userInitial = computed(() => getInitials(String(userName.value)))
+const userInitial = computed(() => getInitials(String(userName.value)));
 
 const handleLogout = async () => {
-  uiStore.startSpinner()
+  uiStore.startSpinner();
 
   try {
-    const signedOut = await authStore.signOut()
+    const signedOut = await authStore.signOut();
 
     if (!signedOut) {
-      toast.error(authStore.error ?? 'Logout failed')
-      return
+      toast.error(authStore.error ?? 'Logout failed');
+      return;
     }
 
-    cart.clearCart()
-    await router.replace('/')
+    cart.clearCart();
+    await router.replace('/');
   } finally {
-    uiStore.stopSpinner()
+    uiStore.stopSpinner();
   }
-}
+};
 </script>
 
 <template>

@@ -1,9 +1,9 @@
 export function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const first = parts[0]?.charAt(0) ?? ''
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? '') : ''
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0]?.charAt(0) ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? '') : '';
 
-  return `${first}${last}`.toLocaleUpperCase() || '?'
+  return `${first}${last}`.toLocaleUpperCase() || '?';
 }
 
 export function generateSlug(name: string): string {
@@ -12,5 +12,5 @@ export function generateSlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
     .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-') // Remove consecutive hyphens
+    .replace(/-+/g, '-'); // Remove consecutive hyphens
 }

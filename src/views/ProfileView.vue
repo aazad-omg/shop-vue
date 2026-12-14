@@ -4,18 +4,17 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  ConfirmationDialog,
-  ImageUploadInput,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+import ImageUploadInput from '@/components/ImageUploadInput.vue';
+import {
   ProfileAccountDetails,
   ProfileEditForm,
   ProfilePasswordChange,
-} from '@/components';
+} from '@/components/profile';
 import { getInitials, getValidPhoneNumber } from '@/helpers';
 import { useAuthStore, useCartStore, useUiStore } from '@/stores';
 import {

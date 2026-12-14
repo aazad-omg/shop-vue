@@ -1,44 +1,40 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores'
-import { ROUTES } from '@/constants'
-import { getFieldErrorMessage } from '@/helpers'
-import useVuelidate from '@vuelidate/core'
-import {
-  Button,
-  FormErrorMessage,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  Label,
-  ShopLogo,
-  Spinner,
-} from '@/components'
-import { Eye, EyeOff } from '@lucide/vue'
-import { toast } from 'vue-sonner'
-import { emailRules } from '@/validations/common'
-import { helpers, minLength, required } from '@vuelidate/validators'
+import { computed, onMounted, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores';
+import { ROUTES } from '@/constants';
+import { getFieldErrorMessage } from '@/helpers';
+import useVuelidate from '@vuelidate/core';
+import { Button } from '@/components/ui/button';
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Label } from '@/components/ui/label';
+import ShopLogo from '@/components/ShopLogo.vue';
+import { Spinner } from '@/components/ui/spinner';
+import { Eye, EyeOff } from '@lucide/vue';
+import { toast } from 'vue-sonner';
+import { emailRules } from '@/validations/common';
+import { helpers, minLength, required } from '@vuelidate/validators';
 
-const router = useRouter()
-const authStore = useAuthStore()
-const { isLoading, error } = storeToRefs(authStore)
+const router = useRouter();
+const authStore = useAuthStore();
+const { isLoading, error } = storeToRefs(authStore);
 
-const email = ref<string>('')
-const password = ref<string>('')
-const showPassword = ref<boolean>(false)
-const rememberMe = ref<boolean>(false)
+const email = ref<string>('');
+const password = ref<string>('');
+const showPassword = ref<boolean>(false);
+const rememberMe = ref<boolean>(false);
 
-const rememberedEmailKey = 'shopvue-remembered-email'
+const rememberedEmailKey = 'shopvue-remembered-email';
 
 onMounted(() => {
-  const rememberedEmail = localStorage.getItem(rememberedEmailKey)
-  if (!rememberedEmail) return
+  const rememberedEmail = localStorage.getItem(rememberedEmailKey);
+  if (!rememberedEmail) return;
 
-  email.value = rememberedEmail
-  rememberMe.value = true
-})
+  email.value = rememberedEmail;
+  rememberMe.value = true;
+});
 
 const rules = computed(() => ({
   email: emailRules,
@@ -46,47 +42,47 @@ const rules = computed(() => ({
     required: helpers.withMessage('Please enter a password.', required),
     minLength: helpers.withMessage('Password must be at least 6 characters.', minLength(6)),
   },
-}))
+}));
 
-const v$ = useVuelidate(rules, { email, password })
+const v$ = useVuelidate(rules, { email, password });
 
 const onSubmit = async () => {
-  const isValid = await v$.value.$validate()
+  const isValid = await v$.value.$validate();
 
-  if (!isValid) return
+  if (!isValid) return;
 
-  const signedIn = await authStore.signIn(email.value, password.value)
+  const signedIn = await authStore.signIn(email.value, password.value);
 
   if (!signedIn) {
-    toast.error(error.value ?? 'Login failed')
-    return
+    toast.error(error.value ?? 'Login failed');
+    return;
   }
 
   const name =
     authStore.user?.full_name?.trim() ||
     authStore.user?.email ||
     authStore.authUser?.email ||
-    'there'
+    'there';
   const greeting = authStore.canManageProducts()
     ? `Welcome back, ${name}! Admin access is ready.`
-    : `Welcome back, ${name}!`
-  toast.success(greeting)
+    : `Welcome back, ${name}!`;
+  toast.success(greeting);
 
   if (rememberMe.value) {
-    localStorage.setItem(rememberedEmailKey, email.value)
+    localStorage.setItem(rememberedEmailKey, email.value);
   } else {
-    localStorage.removeItem(rememberedEmailKey)
+    localStorage.removeItem(rememberedEmailKey);
   }
 
   // redirect after successful login
-  const redirect = router.currentRoute.value.query.redirect
+  const redirect = router.currentRoute.value.query.redirect;
   const isSafeRedirect =
-    typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+    typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//');
 
-  const destination = isSafeRedirect ? redirect : authStore.canManageProducts() ? '/admin' : '/'
+  const destination = isSafeRedirect ? redirect : authStore.canManageProducts() ? '/admin' : '/';
 
-  await router.replace(destination)
-}
+  await router.replace(destination);
+};
 </script>
 
 <template>

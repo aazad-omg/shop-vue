@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp } from '@lucide/vue';
-import { Button, TableHead } from '@/components';
+import { Button } from '@/components/ui/button';
+import { TableHead } from '@/components/ui/table';
 
 const props = withDefaults(
   defineProps<{

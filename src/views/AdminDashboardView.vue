@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import {
-  AdminMetricCard,
-  AdminOrderDoughnut,
-  AdminSalesBarChart,
-  Button,
-  RangeCalendar,
-} from '@/components';
+import { AdminMetricCard, AdminOrderDoughnut, AdminSalesBarChart } from '@/components/admin';
+import { Button } from '@/components/ui/button';
+import { RangeCalendar } from '@/components/ui/range-calendar';
 import { useSalesRecords } from '@/composables';
 import { parseDate } from '@internationalized/date';
 import { ClipboardList, Package, TrendingUp, TriangleAlert } from '@lucide/vue';

@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import type { DrawerDescriptionProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "cn"
-import { DrawerDescription } from "reka-ui"
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from 'cn';
+import type { DrawerDescriptionProps } from 'reka-ui';
+import { DrawerDescription } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
-const props = defineProps<DrawerDescriptionProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<DrawerDescriptionProps & { class?: HTMLAttributes['class'] }>();
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>

@@ -1,45 +1,41 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { storeToRefs } from 'pinia'
-import useVuelidate from '@vuelidate/core'
-import { ROUTES } from '@/constants'
-import { Eye, EyeOff, NepaliRupee } from '@lucide/vue'
-import {
-  Button,
-  FormErrorMessage,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  Label,
-  Spinner,
-} from '@/components'
-import { useAuthStore } from '@/stores'
-import { passwordRules, confirmPasswordRules } from '@/validations/common'
-import { getFieldErrorMessage } from '@/helpers'
+import { computed, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import useVuelidate from '@vuelidate/core';
+import { ROUTES } from '@/constants';
+import { Eye, EyeOff, NepaliRupee } from '@lucide/vue';
+import { Button } from '@/components/ui/button';
+import FormErrorMessage from '@/components/FormErrorMessage.vue';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { useAuthStore } from '@/stores';
+import { passwordRules, confirmPasswordRules } from '@/validations/common';
+import { getFieldErrorMessage } from '@/helpers';
 
-const authStore = useAuthStore()
-const { error, isLoading, isPasswordRecovery } = storeToRefs(authStore)
-const password = ref('')
-const confirmPassword = ref('')
-const resetSubmitted = ref(false)
-const showPassword = ref(false)
-const showConfirmPassword = ref(false)
+const authStore = useAuthStore();
+const { error, isLoading, isPasswordRecovery } = storeToRefs(authStore);
+const password = ref('');
+const confirmPassword = ref('');
+const resetSubmitted = ref(false);
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
 
 const rules = computed(() => ({
   password: passwordRules,
   confirmPassword: confirmPasswordRules(password),
-}))
+}));
 
-const v$ = useVuelidate(rules, { password, confirmPassword })
+const v$ = useVuelidate(rules, { password, confirmPassword });
 
 const onSubmit = async () => {
-  if (!(await v$.value.$validate())) return
+  if (!(await v$.value.$validate())) return;
 
-  const updated = await authStore.changePassword(password.value)
-  if (!updated) return
+  const updated = await authStore.changePassword(password.value);
+  if (!updated) return;
 
-  resetSubmitted.value = true
-}
+  resetSubmitted.value = true;
+};
 </script>
 
 <template>

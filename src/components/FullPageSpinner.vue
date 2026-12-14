@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Spinner } from '@/components'
+import { Spinner } from '@/components/ui/spinner';
 
 defineProps<{
-  loading: boolean
-}>()
+  loading: boolean;
+}>();
 </script>
 
 <template>

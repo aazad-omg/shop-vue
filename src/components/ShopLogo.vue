@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NepaliRupee } from '@lucide/vue'
+import { NepaliRupee } from '@lucide/vue';
 </script>
 
 <template>

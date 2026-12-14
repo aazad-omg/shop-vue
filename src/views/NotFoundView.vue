@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { Button } from '@/components'
+import { useRouter } from 'vue-router';
+import { Button } from '@/components/ui/button';
 
-const router = useRouter()
+const router = useRouter();
 </script>
 
 <template>
@@ -11,10 +11,7 @@ const router = useRouter()
 
     <p class="text-gray-600">Sorry, the page you're looking for doesn't exist.</p>
 
-    <Button
-      class="rounded bg-blue-600 px-4 py-2 text-white"
-      @click="router.push('/')"
-    >
+    <Button class="rounded bg-blue-600 px-4 py-2 text-white" @click="router.push('/')">
       Back to Home
     </Button>
   </main>

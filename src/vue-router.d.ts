@@ -1,8 +1,8 @@
-import 'vue-router'
+import 'vue-router';
 
 declare module 'vue-router' {
   interface RouteMeta {
-    requiresAdmin?: boolean
-    requiresAuth?: boolean
+    requiresAdmin?: boolean;
+    requiresAuth?: boolean;
   }
 }

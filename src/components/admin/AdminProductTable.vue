@@ -13,15 +13,17 @@ import {
 import { Pencil as EditIcon, Ellipsis, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import { Button } from '@/components/ui/button';
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
 import {
-  Button,
-  ConfirmationDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Spinner,
+} from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
+import {
   Table,
   TableBody,
   TableCell,
@@ -29,11 +31,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components';
+} from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import type { AdminProduct } from '@/types/admin';
 import type { Product } from '@/types';

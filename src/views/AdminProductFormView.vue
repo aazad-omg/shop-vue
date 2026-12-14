@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ArrowLeft } from '@lucide/vue'
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { AdminProductForm } from '@/components'
+import { ArrowLeft } from '@lucide/vue';
+import { computed } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import { AdminProductForm } from '@/components/admin';
 
-const route = useRoute()
-const mode = computed(() => (route.name === 'admin-product-edit' ? 'edit' : 'create'))
+const route = useRoute();
+const mode = computed(() => (route.name === 'admin-product-edit' ? 'edit' : 'create'));
 </script>
 
 <template>

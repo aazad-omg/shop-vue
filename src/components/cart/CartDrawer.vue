@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button';
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
 import {
-  Button,
-  ConfirmationDialog,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -9,13 +9,15 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  Label,
+} from '@/components/ui/drawer';
+import { Label } from '@/components/ui/label';
+import {
   NumberField,
   NumberFieldContent,
   NumberFieldDecrement,
   NumberFieldIncrement,
   NumberFieldInput,
-} from '@/components';
+} from '@/components/ui/number-field';
 import { useCartDrawer } from '@/composables';
 import { ROUTES } from '@/constants';
 import { handleImageFallback } from '@/helpers';

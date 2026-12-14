@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { toRef } from 'vue'
-import { usePasswordStrength } from '@/composables'
-import { Progress } from '@/components/ui/progress'
+import { toRef } from 'vue';
+import { usePasswordStrength } from '@/composables';
+import { Progress } from '@/components/ui/progress';
 
-const props = defineProps<{ password: string }>()
-const passwordStrength = usePasswordStrength(toRef(props, 'password'))
+const props = defineProps<{ password: string }>();
+const passwordStrength = usePasswordStrength(toRef(props, 'password'));
 </script>
 
 <template>

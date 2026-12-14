@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 defineProps<{
-  label: string
-  value: string
-  change?: string
-  comparison?: string
-  tone?: 'green' | 'blue' | 'amber' | 'violet'
-}>()
+  label: string;
+  value: string;
+  change?: string;
+  comparison?: string;
+  tone?: 'green' | 'blue' | 'amber' | 'violet';
+}>();
 </script>
 
 <template>

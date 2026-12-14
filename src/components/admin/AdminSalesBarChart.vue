@@ -6,31 +6,33 @@ import {
   LinearScale,
   Tooltip,
   type ChartOptions,
-} from 'chart.js'
-import { computed } from 'vue'
-import { Bar } from 'vue-chartjs'
-import type { SaleRecord, SalesPoint } from '@/types'
+} from 'chart.js';
+import { computed } from 'vue';
+import { Bar } from 'vue-chartjs';
+import type { SaleRecord, SalesPoint } from '@/types';
 
-const props = withDefaults(defineProps<{ records?: SaleRecord[] }>(), { records: () => [] })
+const props = withDefaults(defineProps<{ records?: SaleRecord[] }>(), { records: () => [] });
 
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
 const monthFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
-})
-const formatMonth = (period: string) => monthFormatter.format(new Date(`${period}-01T00:00:00Z`))
+});
+const formatMonth = (period: string) => monthFormatter.format(new Date(`${period}-01T00:00:00Z`));
 
 const chartData = computed(() => {
-  const monthlySales = new Map<string, number>()
+  const monthlySales = new Map<string, number>();
   for (const record of props.records) {
-    const month = record.date.date.slice(0, 7)
-    monthlySales.set(month, (monthlySales.get(month) ?? 0) + record.total_sales)
+    const month = record.date.date.slice(0, 7);
+    monthlySales.set(month, (monthlySales.get(month) ?? 0) + record.total_sales);
   }
-  const sales: SalesPoint[] = Array.from(monthlySales, ([period, amount]) => ({ period, amount }))
-    .sort((a, b) => a.period.localeCompare(b.period))
-  const peak = Math.max(0, ...sales.map((sale) => sale.amount))
+  const sales: SalesPoint[] = Array.from(monthlySales, ([period, amount]) => ({
+    period,
+    amount,
+  })).sort((a, b) => a.period.localeCompare(b.period));
+  const peak = Math.max(0, ...sales.map((sale) => sale.amount));
   return {
     labels: sales.map((sale) => formatMonth(sale.period)),
     datasets: [
@@ -42,8 +44,8 @@ const chartData = computed(() => {
         borderSkipped: false,
       },
     ],
-  }
-})
+  };
+});
 
 const chartOptions: ChartOptions<'bar'> = {
   responsive: true,
@@ -64,7 +66,7 @@ const chartOptions: ChartOptions<'bar'> = {
       ticks: { color: '#a8a29e', font: { size: 11 } },
     },
   },
-}
+};
 </script>
 
 <template>
