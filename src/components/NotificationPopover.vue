@@ -55,9 +55,9 @@ const openShop = (id: string) => {
       align="end"
       :side-offset="8"
       :collision-padding="12"
-      class="flex max-h-96 w-96 flex-col overflow-hidden rounded-xl border-stone-200 bg-white text-stone-800 shadow-lg"
+      class="flex max-h-96 w-96 flex-col overflow-hidden rounded-xl border-stone-200 bg-white p-0 text-stone-800 shadow-lg"
     >
-      <header class="flex shrink-0 justify-between border-b border-stone-200 px-5 py-4">
+      <header class="flex shrink-0 justify-between border-b border-stone-200 p-4">
         <div>
           <h2 class="text-xl font-bold text-stone-900">Notifications</h2>
           <div class="mt-0.5 flex items-center gap-2">
@@ -90,7 +90,7 @@ const openShop = (id: string) => {
 
       <div
         v-if="notifications.notifications.length === 0"
-        class="flex min-h-40 flex-col items-center justify-center px-6 py-6 text-center"
+        class="flex min-h-40 flex-col items-center justify-center p-6 text-center"
       >
         <Bell class="size-8 text-stone-400" aria-hidden="true" />
         <p class="mt-4 text-lg font-semibold text-stone-900">No notifications</p>
@@ -101,8 +101,8 @@ const openShop = (id: string) => {
         <li
           v-for="notification in notifications.notifications"
           :key="notification.id"
-          class="flex gap-3 px-5 py-4"
-          :class="{ 'bg-amber-50/60': !notification.read }"
+          class="flex gap-0 p-4"
+          :class="{ 'bg-amber-200/20': !notification.read }"
         >
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
@@ -129,14 +129,16 @@ const openShop = (id: string) => {
               >
                 Explore products
               </RouterLink>
-              <button
+              <Button
                 v-if="!notification.read"
                 type="button"
-                class="font-medium text-stone-600 underline underline-offset-2 hover:text-brand"
+                variant="link"
+                size="xs"
+                class="h-auto px-0 py-0 text-sm font-medium text-stone-600 underline underline-offset-2 hover:text-brand"
                 @click="notifications.markRead(notification.id)"
               >
                 Mark as read
-              </button>
+              </Button>
             </div>
           </div>
           <Button

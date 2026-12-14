@@ -1,18 +1,9 @@
 import { useStorage } from '@vueuse/core';
+import type { Notification } from '@/types';
 import { defineStore } from 'pinia';
 import { computed, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import { useAuthStore } from './auth';
-
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  createdAt: string;
-  read: boolean;
-  sample: boolean;
-  linkToShop?: boolean;
-}
 
 export const useNotificationStore = defineStore('notifications', () => {
   const auth = useAuthStore();
