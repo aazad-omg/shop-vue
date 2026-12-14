@@ -2,6 +2,13 @@
 
 This template should help get you started developing with Vue 3 in Vite.
 
+## Demo notifications
+
+Signed-in shoppers can open the notification popover from the navbar. Notifications and read state
+are stored locally in the current browser and scoped to the signed-in account. The
+welcome and discovery notifications are labeled as samples; completing the simulated
+checkout adds a demo order notification. No real order or delivery is created.
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
