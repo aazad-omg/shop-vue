@@ -7,6 +7,7 @@ import { useAuthStore, useCartStore } from '@/stores';
 import { ShoppingCart } from '@lucide/vue';
 import { RouterLink } from 'vue-router';
 import AccountDropdown from './AccountDropdown.vue';
+import NotificationPopover from './NotificationPopover.vue';
 import ProductSearch from './ProductSearch.vue';
 import ShopLogo from './ShopLogo.vue';
 
@@ -56,6 +57,7 @@ const authStore = useAuthStore();
             {{ cart.itemCount }}
           </span>
         </Button>
+        <NotificationPopover v-if="authStore.isAuth" />
 
         <RouterLink
           v-if="!authStore.isAuth"

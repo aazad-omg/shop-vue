@@ -5,9 +5,9 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ROUTES } from '@/constants';
 import { getFieldErrorMessage, handleImageFallback } from '@/helpers';
-import { useCartStore, useUiStore } from '@/stores';
+import { useAuthStore, useCartStore, useNotificationStore, useUiStore } from '@/stores';
 import { addressRules, emailRules, nameRules } from '@/validations/common';
-import { ArrowLeft, NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue';
+import { NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue';
 import useVuelidate from '@vuelidate/core';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -15,6 +15,8 @@ import { toast } from 'vue-sonner';
 
 const cart = useCartStore();
 const uiStore = useUiStore();
+const authStore = useAuthStore();
+const notifications = useNotificationStore();
 
 const { fallbackImage, handleImageError } = handleImageFallback();
 const orderPlaced = ref(false);
@@ -56,6 +58,7 @@ const submitOrder = async () => {
   if (!isValid || !cart.hasSelection) return;
 
   const purchasedIds = cart.selectedItems.map((item) => item.product.id);
+  const userId = authStore.authUser?.id;
   cleanupTimers();
   uiStore.startSpinner();
   loadingTimeout = setTimeout(() => {
@@ -63,23 +66,18 @@ const submitOrder = async () => {
     purchasedIds.forEach((id) => cart.removeFromCart(id));
     orderPlaced.value = true;
     trackingStep.value = 1;
+    if (userId && authStore.isAuth && authStore.authUser?.id === userId) {
+      notifications.addDemoOrder();
+    }
     toast.success('Your order has been placed', {});
   }, 2000);
 };
 </script>
 
 <template>
-  <main class="min-h-screen bg-amber-50 px-4 py-8 sm:px-8 sm:py-12">
+  <main class="min-h-screen bg-amber-50 px-4 py-5 sm:px-8 sm:py-5">
     <div class="mx-auto max-w-6xl">
-      <RouterLink
-        :to="{ name: ROUTES.HOME }"
-        class="inline-flex justify-start items-center gap-3 p-2 rounded-full border border-amber-200 bg-white px-5 text-base font-bold text-stone-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-50 hover:text-brand hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:text-lg"
-      >
-        <ArrowLeft :size="20" aria-hidden="true" />
-        Continue shopping
-      </RouterLink>
-
-      <header class="mt-7 border-b border-stone-200 pb-7 sm:mt-9 sm:pb-9">
+      <header class="mt-2 border-b border-stone-200 pb-2 sm:mt-2 sm:pb-5">
         <p class="text-xs font-bold tracking-[0.18em] text-amber-800 uppercase">Order details</p>
         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -99,7 +97,7 @@ const submitOrder = async () => {
           <Progress
             :model-value="(trackingStep / (trackingSteps.length - 1)) * 100"
             :aria-label="`Order progress: ${trackingSteps[trackingStep]?.title}`"
-            class="bg-stone-200 [&_[data-slot=progress-indicator]]:bg-brand [&_[data-slot=progress-indicator]]:duration-700"
+            class="bg-stone-200 **:data-[slot=progress-indicator]:bg-brand **:data-[slot=progress-indicator]:duration-700"
           />
           <span
             v-for="(step, index) in trackingSteps"
@@ -186,7 +184,8 @@ const submitOrder = async () => {
                 <p class="mt-0.5 text-sm text-stone-500">Where should we send your order?</p>
               </div>
             </div>
-            <div class="mt-7 grid gap-5">
+
+            <div class="mt-4 grid">
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="full-name">
                 Full name
                 <input
@@ -203,6 +202,7 @@ const submitOrder = async () => {
                   {{ getFieldErrorMessage(v$.fullName) }}
                 </FormErrorMessage>
               </label>
+
               <label class="grid gap-2 text-sm font-semibold text-stone-700" for="email">
                 Email address
                 <input
