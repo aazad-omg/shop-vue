@@ -1,4 +1,17 @@
-import { getSignedImageUrl, removeImage, uploadImage } from '@/services';
+import {
+  deactivateMyAccount,
+  fetchProfileData,
+  getCurrentSession,
+  getSignedImageUrl,
+  reactivateMyAccount,
+  registerUser,
+  requestPasswordReset as requestPasswordResetUser,
+  signInWithPassword,
+  signOutUser,
+  updateProfileData,
+  updateUserPassword,
+  uploadProfileAvatar as uploadAvatar,
+} from '@/services';
 import { supabase } from '@/supabase';
 import type { Profile } from '@/types';
 import type { User } from '@supabase/supabase-js';
@@ -24,16 +37,20 @@ export const useAuthStore = defineStore('auth', () => {
 
   const canManageProducts = () => isAdmin.value;
 
+  const setProfile = async (profile: Profile | null) => {
+    user.value = profile;
+    isAdmin.value = profile?.is_admin === true;
+    avatarUrl.value = profile?.avatar_path
+      ? await getSignedImageUrl('avatars', profile.avatar_path)
+      : null;
+  };
+
   const requestPasswordReset = async (email: string, redirectTo: string) => {
     isRequestingPasswordReset.value = true;
     error.value = null;
 
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo,
-      });
-
-      if (resetError) throw resetError;
+      await requestPasswordResetUser(email, redirectTo);
       return true;
     } catch (resetError: unknown) {
       error.value =
@@ -49,16 +66,15 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (signInError) throw signInError;
+      const signedInUser = await signInWithPassword(email, password);
+      let profile: Profile | null = null;
 
       try {
-        const { error: reactivationError } = await supabase.rpc('reactivate_my_account');
-        if (reactivationError) throw new Error(reactivationError.message);
+        const profileData = await fetchProfileData(signedInUser.id);
+        profile = profileData?.profile ?? null;
+        if (profileData?.deactivatedAt) {
+          await reactivateMyAccount();
+        }
       } catch (reactivationError: unknown) {
         const message =
           reactivationError instanceof Error
@@ -72,12 +88,13 @@ export const useAuthStore = defineStore('auth', () => {
         return false;
       }
 
-      authUser.value = data.user;
-      user.value = null;
-      avatarUrl.value = null;
-      isAdmin.value = false;
+      authUser.value = signedInUser;
       isAuth.value = true;
-      await fetchProfile();
+      try {
+        await setProfile(profile);
+      } catch (profileError: unknown) {
+        error.value = profileError instanceof Error ? profileError.message : 'Profile load failed';
+      }
       return true;
     } catch (signInError: unknown) {
       error.value = signInError instanceof Error ? signInError.message : 'Login failed';
@@ -92,16 +109,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: name,
-          },
-        },
-      });
-      if (error) throw error;
+      await registerUser(email, password, name);
       return true;
     } catch (signUpError: unknown) {
       error.value = signUpError instanceof Error ? signUpError.message : 'Registration failed';
@@ -121,9 +129,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { error } = await supabase.auth.updateUser({ password });
-
-      if (error) throw error;
+      await updateUserPassword(password);
       isPasswordRecovery.value = false;
       sessionStorage.removeItem(Password_Recovery_Storage_Key);
       return true;
@@ -148,25 +154,16 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .upsert(
-          {
-            id: authUser.value.id,
-            full_name: name,
-            email,
-            phone_number: phone,
-            avatar_path: user.value?.avatar_path ?? null,
-          },
-          { onConflict: 'id' },
-        )
-        .select('id, full_name, email, phone_number, avatar_path, is_admin')
-        .single();
-      if (error) throw error;
-      user.value = data;
-      isAdmin.value = data.is_admin === true;
-      avatarUrl.value = data.avatar_path
-        ? await getSignedImageUrl('avatars', data.avatar_path)
+      const profile = await updateProfileData(authUser.value.id, {
+        full_name: name,
+        email,
+        phone_number: phone,
+        avatar_path: user.value?.avatar_path ?? null,
+      });
+      user.value = profile;
+      isAdmin.value = profile.is_admin === true;
+      avatarUrl.value = profile.avatar_path
+        ? await getSignedImageUrl('avatars', profile.avatar_path)
         : null;
 
       return true;
@@ -188,19 +185,8 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from('profiles')
-        .select('id, full_name, email, phone_number, avatar_path, is_admin')
-        .eq('id', authUser.value.id)
-        .maybeSingle();
-
-      if (fetchError) throw fetchError;
-
-      user.value = data;
-      isAdmin.value = data?.is_admin === true;
-      avatarUrl.value = data?.avatar_path
-        ? await getSignedImageUrl('avatars', data.avatar_path)
-        : null;
+      const profileData = await fetchProfileData(authUser.value.id);
+      await setProfile(profileData?.profile ?? null);
       return true;
     } catch (fetchError: unknown) {
       error.value = fetchError instanceof Error ? fetchError.message : 'Profile load failed';
@@ -220,27 +206,11 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const avatarPath = await uploadImage(file, {
-        bucket: 'avatars',
-        folder: authUser.value.id,
-      });
-
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .upsert({ id: authUser.value.id, avatar_path: avatarPath }, { onConflict: 'id' });
-
-      if (profileError) {
-        await removeImage('avatars', avatarPath);
-        throw profileError;
-      }
-
-      if (user.value?.avatar_path) {
-        try {
-          await removeImage('avatars', user.value.avatar_path);
-        } catch (deleteError) {
-          console.error('Could not delete previous avatar:', deleteError);
-        }
-      }
+      const avatarPath = await uploadAvatar(
+        authUser.value.id,
+        file,
+        user.value?.avatar_path ?? null,
+      );
 
       user.value = {
         id: authUser.value.id,
@@ -274,9 +244,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { error: signOutError } = await supabase.auth.signOut();
-
-      if (signOutError) throw signOutError;
+      await signOutUser();
 
       resetAuth();
       return true;
@@ -296,8 +264,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
 
     try {
-      const { error: deactivationError } = await supabase.rpc('deactivate_my_account');
-      if (deactivationError) throw new Error(deactivationError.message);
+      await deactivateMyAccount();
 
       const signedOut = await signOut();
       if (!signedOut) {
@@ -339,17 +306,15 @@ export const useAuthStore = defineStore('auth', () => {
       }
     });
 
-    const { data, error: sessionError } = await supabase.auth.getSession();
+    const session = await getCurrentSession();
 
-    if (sessionError) throw sessionError;
-
-    authUser.value = data.session?.user ?? null;
+    authUser.value = session?.user ?? null;
     user.value = null;
     isAdmin.value = false;
-    isAuth.value = data.session !== null;
+    isAuth.value = session !== null;
     isPasswordRecovery.value =
-      data.session !== null && sessionStorage.getItem(Password_Recovery_Storage_Key) === 'true';
-    if (!data.session) sessionStorage.removeItem(Password_Recovery_Storage_Key);
+      session !== null && sessionStorage.getItem(Password_Recovery_Storage_Key) === 'true';
+    if (!session) sessionStorage.removeItem(Password_Recovery_Storage_Key);
     isInitialized = true;
     if (authUser.value) await fetchProfile();
   };

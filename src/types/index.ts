@@ -16,4 +16,4 @@ export type {
   ProductWithCategories,
   UpdateProductInput,
 } from './product';
-export type { Profile } from './profile';
+export type { Profile, FetchedProfile } from './profile';

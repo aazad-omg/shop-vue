@@ -56,6 +56,7 @@ const handleConfirm = () => {
           type="button"
           :variant="props.config.confirmVariant ?? 'destructive'"
           :disabled="props.loading"
+          class="text-red-500/70 bg-red-500/35 hover:text-red-500 hover:bg-red-500/40"
           @click="handleConfirm"
         >
           {{ props.config.confirmLabel ?? 'Confirm' }}

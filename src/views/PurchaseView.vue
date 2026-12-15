@@ -82,9 +82,6 @@ const submitOrder = async () => {
         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 class="text-3xl font-extrabold tracking-tight text-brand sm:text-4xl">Checkout</h1>
-            <p class="mt-2 max-w-xl text-sm leading-6 text-stone-600 sm:text-base">
-              Just a few details before your order is ready.
-            </p>
           </div>
         </div>
       </header>
@@ -268,6 +265,14 @@ const submitOrder = async () => {
               {{ checkoutNotice }}
             </p>
           </form>
+          <aside
+            role="note"
+            aria-label="Demo notice"
+            class="mx-8 mb-4 rounded-xl border border-amber-200 bg-amber-100/70 px-4 py-3 text-sm leading-6 text-amber-950"
+          >
+            <strong>Demo checkout:</strong> purchases and delivery are simulated. No real order will
+            be placed or shipped.
+          </aside>
         </Card>
 
         <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
