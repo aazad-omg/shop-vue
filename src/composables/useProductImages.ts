@@ -1,5 +1,6 @@
 import { validateImageFile } from '@/helpers';
 import { getImagePathFromPublicUrl, removeImage } from '@/services';
+import type { ProductImageThumbnail } from '@/types';
 import { computed, onUnmounted, ref } from 'vue';
 
 const MAX_PRODUCT_IMAGES = 4;
@@ -58,7 +59,7 @@ export function useProductImages() {
     if (removed) removedImageUrls.value.push(removed);
   };
 
-  const imageThumbnails = computed(() => [
+  const imageThumbnails = computed<ProductImageThumbnail[]>(() => [
     ...existingImageUrls.value.map((url, index) => ({
       key: url,
       src: url,

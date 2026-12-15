@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button';
+import { useCategories, useProductImages, useProducts } from '@/composables';
+import { generateSlug } from '@/helpers';
 import {
   createProduct,
   getPublicImageUrl,
@@ -6,38 +9,10 @@ import {
   updateProduct,
   uploadImage,
 } from '@/services';
-import { generateSlug, getFieldErrorMessage } from '@/helpers';
-import { useCategories, useProductImages, useProducts } from '@/composables';
-import { X } from '@lucide/vue';
 import { useUiStore } from '@/stores';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import FormErrorMessage from '@/components/FormErrorMessage.vue';
-import RichTextEditor from '@/components/RichTextEditor.vue';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
-import useVuelidate from '@vuelidate/core';
-import {
-  productCategoryRules,
   productBrandRules,
+  productCategoryRules,
   productDescriptionRules,
   productNameRules,
   productPriceRules,
@@ -45,6 +20,12 @@ import {
   productStockRules,
   productSubtitleRules,
 } from '@/validations/common';
+import useVuelidate from '@vuelidate/core';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
+import AdminProductDetailsFields from './AdminProductDetailsFields.vue';
+import AdminProductImageField from './AdminProductImageField.vue';
 
 const props = defineProps<{
   mode: 'create' | 'edit';
@@ -56,7 +37,6 @@ const isSubmitting = ref(false);
 const submitError = ref('');
 const {
   MAX_PRODUCT_IMAGES,
-  imageInput,
   existingImageUrls,
   removedImageUrls,
   selectedImages,
@@ -141,7 +121,7 @@ onMounted(async () => {
 
 const publishingStatus = computed({
   get: () => (form.is_active ? 'active' : 'draft'),
-  set: (value: string) => {
+  set: (value) => {
     form.is_active = value === 'active';
   },
 });
@@ -242,289 +222,23 @@ const handleSubmit = async () => {
       </div>
 
       <div class="space-y-6">
-        <div class="">
-          <span class="mb-2 block text-sm font-medium text-stone-700">
-            Product image <span class="text-red-700" aria-hidden="true">*</span>
-          </span>
-          <input
-            ref="imageInput"
-            class="sr-only"
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            aria-label="Choose product images"
-            @change="handleImageSelection"
-          />
-          <div
-            class="flex min-h-80 flex-col items-center justify-center gap-6 rounded-xl border-2 border-dashed p-8 transition-colors"
-            :class="
-              isDraggingImage
-                ? 'border-stone-500 bg-stone-50'
-                : 'border-stone-200 hover:border-stone-400'
-            "
-            @dragover.prevent="isDraggingImage = true"
-            @dragleave.prevent="isDraggingImage = false"
-            @drop.prevent="handleImageDrop"
-          >
-            <div class="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-              <div>
-                <p class="text-base font-medium text-stone-900">Drag and drop an image here, or</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  class="mt-3 h-10 px-4 text-sm font-semibold text-stone-900"
-                  @click="imageInput?.click()"
-                >
-                  Choose file
-                </Button>
-                <p class="mt-3 text-sm text-stone-600">
-                  JPG, PNG, or WebP. Up to {{ MAX_PRODUCT_IMAGES }} images, 2 MB each.
-                </p>
-              </div>
-            </div>
-            <ul
-              v-if="imageThumbnails.length"
-              aria-label="Selected product images"
-              class="grid w-full grid-cols-3 gap-3 sm:grid-cols-6"
-            >
-              <li v-for="(image, index) in imageThumbnails" :key="image.key" class="group relative">
-                <Dialog>
-                  <DialogTrigger as-child>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      :aria-label="`Preview product image ${index + 1}`"
-                      class="block h-auto w-full rounded-lg p-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-600"
-                    >
-                      <img
-                        :src="image.src"
-                        :alt="`Product image ${index + 1}`"
-                        class="aspect-square w-full rounded-lg border border-stone-200 object-cover"
-                      />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent
-                    class="border-0 bg-transparent text-white shadow-none sm:max-w-3xl **:data-[slot=dialog-close]:bg-transparent! **:data-[slot=dialog-close]:text-white!"
-                  >
-                    <DialogHeader>
-                      <DialogTitle class="break-all pr-8">
-                        {{ image.name.trim() || `Product image ${index + 1}` }}
-                      </DialogTitle>
-                      <DialogDescription class="sr-only">
-                        Preview of product image {{ index + 1 }}.
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <img
-                      :src="image.src"
-                      :alt="`Product image ${index + 1}`"
-                      class="max-h-[70vh] w-full rounded-lg object-contain"
-                    />
-                  </DialogContent>
-                </Dialog>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon-xs"
-                  :aria-label="`Remove product image ${index + 1}`"
-                  class="absolute -top-2 -right-2 rounded-full opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:bg-destructive"
-                  @click.stop="image.onRemove()"
-                >
-                  <X aria-hidden="true" :stroke-width="3.5" />
-                </Button>
-                <span v-if="index === 0" class="mt-1 block text-center text-xs text-stone-500">
-                  Primary
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <FormErrorMessage>
-            {{ imageError ? imageError : '' }}
-          </FormErrorMessage>
-        </div>
-
-        <label class="block">
-          <span class="mb-2 block text-sm font-medium text-stone-700">
-            Product name <span class="text-red-700" aria-hidden="true">*</span>
-          </span>
-          <input
-            v-model.trim="v$.name.$model"
-            placeholder="e.g. Apple Watch SE"
-            :aria-invalid="v$.name.$error"
-            class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-          />
-          <FormErrorMessage>
-            {{ getFieldErrorMessage(v$.name) }}
-          </FormErrorMessage>
-        </label>
-
-        <label class="block">
-          <span class="mb-2 block text-sm font-medium text-stone-700">
-            Brand <span class="text-red-700" aria-hidden="true">*</span>
-          </span>
-          <input
-            v-model.trim="v$.brand.$model"
-            placeholder="e.g. Apple"
-            :aria-invalid="v$.brand.$error"
-            class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-          />
-          <FormErrorMessage>
-            {{ getFieldErrorMessage(v$.brand) }}
-          </FormErrorMessage>
-        </label>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-2 block text-sm font-medium text-stone-700">
-              Slug <span class="text-red-700" aria-hidden="true">*</span>
-            </span>
-            <input
-              v-model.trim="v$.slug.$model"
-              placeholder="apple-watch-se"
-              :aria-invalid="v$.slug.$error"
-              class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-              @input="markSlugAsManuallyEdited"
-            />
-            <FormErrorMessage>
-              {{ getFieldErrorMessage(v$.slug) }}
-            </FormErrorMessage>
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-sm font-medium text-stone-700">
-              Subtitle <span class="text-red-700" aria-hidden="true">*</span>
-            </span>
-            <input
-              v-model.trim="v$.subtitle.$model"
-              placeholder="Stay connected and active"
-              :aria-invalid="v$.subtitle.$error"
-              class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-            />
-            <FormErrorMessage>
-              {{ getFieldErrorMessage(v$.subtitle) }}
-            </FormErrorMessage>
-          </label>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-2 block text-sm font-medium text-stone-700">
-              Price <span class="text-red-700" aria-hidden="true">*</span>
-            </span>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-stone-400"
-                >NPR</span
-              >
-              <input
-                v-model.number="v$.price.$model"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                :aria-invalid="v$.price.$error"
-                class="h-11 w-full rounded-xl border border-stone-200 bg-white pl-12 pr-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-              />
-            </div>
-            <FormErrorMessage>
-              {{ getFieldErrorMessage(v$.price) }}
-            </FormErrorMessage>
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-sm font-medium text-stone-700">
-              Stock quantity <span class="text-red-700" aria-hidden="true">*</span>
-            </span>
-            <input
-              v-model.number="v$.stock.$model"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="0"
-              :aria-invalid="v$.stock.$error"
-              class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-            />
-            <FormErrorMessage>
-              {{ getFieldErrorMessage(v$.stock) }}
-            </FormErrorMessage>
-          </label>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-          <fieldset>
-            <legend class="mb-2 block text-sm font-medium text-stone-700">
-              Categories <span class="text-red-700" aria-hidden="true">*</span>
-            </legend>
-            <Select v-model="v$.categories.$model" multiple>
-              <SelectTrigger
-                :aria-invalid="v$.categories.$error"
-                class="h-11 w-full rounded-xl border-stone-200 bg-white px-3.5 hover:cursor-pointer"
-              >
-                <SelectValue placeholder="Select categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Categories</SelectLabel>
-                  <div
-                    v-if="categoriesLoading"
-                    class="flex justify-center items-center py-10 gap-2 text-sm text-stone-500"
-                    role="status"
-                  >
-                    <Spinner class="size-8 text-brand-700" aria-hidden="true" />
-                    <p class="text-brand-700 font-medium">Loading categories...</p>
-                  </div>
-                  <p v-else-if="categoriesError" role="alert" class="text-sm text-red-700">
-                    {{ categoriesError }}
-                  </p>
-                  <template v-else-if="categories.length">
-                    <SelectItem
-                      v-for="category in categories"
-                      :key="category.id"
-                      :value="category.id"
-                      class="hover:bg-stone-100 data-[state=checked]:bg-stone-100 hover:cursor-pointer"
-                    >
-                      {{ category.name }}
-                    </SelectItem>
-                  </template>
-                  <p v-else class="text-sm text-stone-500">No categories available.</p>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <FormErrorMessage>
-              {{ getFieldErrorMessage(v$.categories) }}
-            </FormErrorMessage>
-          </fieldset>
-
-          <label class="block">
-            <span class="mb-2 block text-sm font-medium text-stone-700">Publishing status</span>
-            <Select v-model="publishingStatus">
-              <SelectTrigger
-                class="h-11 w-full rounded-xl border-stone-200 bg-white px-3.5 text-stone-600 hover:cursor-pointer"
-              >
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Status</SelectLabel>
-                  <SelectItem value="active" class="hover:bg-stone-100 hover:cursor-pointer">
-                    Active
-                  </SelectItem>
-                  <SelectItem value="draft" class="hover:bg-stone-100 hover:cursor-pointer">
-                    Draft
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </label>
-        </div>
-
-        <label class="block">
-          <span class="mb-2 block text-sm font-medium text-stone-700">
-            Full description <span class="text-red-700" aria-hidden="true">*</span>
-          </span>
-          <RichTextEditor v-model="v$.description.$model" :invalid="v$.description.$error" />
-          <FormErrorMessage>
-            {{ getFieldErrorMessage(v$.description) }}
-          </FormErrorMessage>
-        </label>
+        <AdminProductImageField
+          :max-images="MAX_PRODUCT_IMAGES"
+          :thumbnails="imageThumbnails"
+          :image-error="imageError"
+          :is-dragging="isDraggingImage"
+          @select="handleImageSelection"
+          @drop="handleImageDrop"
+          @update:is-dragging="isDraggingImage = $event"
+        />
+        <AdminProductDetailsFields
+          :validation="v$"
+          :categories="categories"
+          :categories-loading="categoriesLoading"
+          :categories-error="categoriesError"
+          v-model:publishing-status="publishingStatus"
+          @slug-manual-edit="markSlugAsManuallyEdited"
+        />
       </div>
     </section>
 

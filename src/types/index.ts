@@ -1,7 +1,7 @@
 export type { DateDim, PaymentMethod, SaleRecord, SalesFact, SalesPoint } from './analytics';
 export type { CartItem } from './cart';
 export type { ConfirmationDialogConfig } from './confirmation-dialog';
-export type { CarouselOptions } from './image';
+export type { CarouselOptions, ProductImageThumbnail } from './image';
 export type { Notification } from './notification';
 export type {
   Category,

@@ -7,3 +7,10 @@ export type CarouselOptions = {
   autoScrollInterval?: number;
   indicatorColor?: 'white' | 'brand' | 'stone';
 };
+
+export type ProductImageThumbnail = {
+  key: string;
+  src: string;
+  name: string;
+  onRemove: () => void;
+};
