@@ -15,14 +15,16 @@ const createProduct = (id: string, price = 100): Product => ({
   price,
 });
 
+let cart: ReturnType<typeof useCartStore>;
+
 beforeEach(() => {
   localStorage.removeItem('cart-items');
   localStorage.removeItem('cart-selected-ids');
   setActivePinia(createPinia());
+  cart = useCartStore();
 });
 
 it('adds the same product to an existing cart line', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
 
   cart.addToCart(product, 3);
@@ -32,7 +34,6 @@ it('adds the same product to an existing cart line', () => {
 });
 
 it('keeps different products in separate cart lines', () => {
-  const cart = useCartStore();
   const firstProduct = createProduct('1');
   const secondProduct = createProduct('2');
 
@@ -46,7 +47,6 @@ it('keeps different products in separate cart lines', () => {
 });
 
 it('defaults the added quantity to one', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
 
   cart.addToCart(product);
@@ -55,7 +55,6 @@ it('defaults the added quantity to one', () => {
 });
 
 it('does not add a product when the quantity is zero or negative', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
 
   cart.addToCart(product, 0);
@@ -65,7 +64,6 @@ it('does not add a product when the quantity is zero or negative', () => {
 });
 
 it('removes an existing product and its selection', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
   cart.addToCart(product);
 
@@ -76,7 +74,6 @@ it('removes an existing product and its selection', () => {
 });
 
 it('leaves the cart unchanged when removing an unknown product', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
   cart.addToCart(product);
 
@@ -86,7 +83,6 @@ it('leaves the cart unchanged when removing an unknown product', () => {
 });
 
 it('updates quantities and recalculates the item count and subtotal', () => {
-  const cart = useCartStore();
   const product = createProduct('1', 100);
   cart.addToCart(product, 2);
 
@@ -101,7 +97,6 @@ it('updates quantities and recalculates the item count and subtotal', () => {
 });
 
 it('removes a product when its updated quantity is zero or negative', () => {
-  const cart = useCartStore();
   const firstProduct = createProduct('1');
   const secondProduct = createProduct('2');
   cart.addToCart(firstProduct);
@@ -116,7 +111,6 @@ it('removes a product when its updated quantity is zero or negative', () => {
 });
 
 it('calculates selected items and subtotal as selection changes', () => {
-  const cart = useCartStore();
   const firstProduct = createProduct('1', 100);
   const secondProduct = createProduct('2', 50);
   cart.addToCart(firstProduct, 2);
@@ -144,7 +138,6 @@ it('calculates selected items and subtotal as selection changes', () => {
 });
 
 it('clears cart items and selections', () => {
-  const cart = useCartStore();
   const product = createProduct('1');
   cart.addToCart(product);
 
@@ -155,7 +148,6 @@ it('clears cart items and selections', () => {
 });
 
 it('persists cart items to local storage', async () => {
-  const cart = useCartStore();
   const product = createProduct('1');
   cart.addToCart(product, 2);
 
@@ -164,4 +156,23 @@ it('persists cart items to local storage', async () => {
   expect(JSON.parse(localStorage.getItem('cart-items') ?? '[]')).toEqual([
     { product, quantity: 2 },
   ]);
+});
+
+it('add two products, then remove one and check the remaining', () => {
+  const firstProduct = createProduct('1');
+  const secondProduct = createProduct('2');
+  cart.addToCart(firstProduct);
+  cart.addToCart(secondProduct);
+
+  cart.removeFromCart(firstProduct.id);
+  expect(cart.items).toEqual([{ product: secondProduct, quantity: 1 }]);
+});
+
+it('add two products and check total price', () => {
+  const firstProduct = createProduct('1', 1000.277);
+  const secondProduct = createProduct('2');
+  cart.addToCart(firstProduct);
+  cart.addToCart(secondProduct, 3);
+
+  expect(cart.selectedSubTotal).toBeCloseTo(1300.28);
 });

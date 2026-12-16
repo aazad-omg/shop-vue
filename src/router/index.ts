@@ -96,7 +96,10 @@ const router = createRouter({
   ],
 });
 
-// redirect to login page for protected routes
+/*
+redirect to login page for protected routes
+runs before each navigation
+*/
 router.beforeEach((to) => {
   const authStore = useAuthStore();
 

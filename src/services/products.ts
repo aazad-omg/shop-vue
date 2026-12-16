@@ -211,7 +211,6 @@ async function fetchProductPage(
 }
 
 export function fetchProducts(options: FetchProductsOptions) {
-  console.log('options:', options);
   return fetchProductPage(options);
 }
 
