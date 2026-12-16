@@ -49,7 +49,6 @@ const emit = defineEmits<{
 }>();
 
 const handleSubmit = async () => {
-  console.log('form:', form.body);
   if (isSubmitting.value) return;
   isSubmitting.value = true;
   try {
@@ -135,7 +134,7 @@ const handleSubmit = async () => {
           </FormErrorMessage>
         </div>
 
-        <div class="grid gap-1.5">
+        <div class="grid grid-cols-1 gap-1.5">
           <label :for="`review-body-${formId}`" class="text-sm font-medium">Review</label>
           <RichTextEditor v-model="v$.body.$model" :invalid="v$.body.$error" />
 
