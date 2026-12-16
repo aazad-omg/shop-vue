@@ -326,10 +326,23 @@ const thumbnailUrl = (url?: string) =>
                 :side-offset="8"
                 class="w-44 rounded-xl border-stone-200 bg-white text-stone-700 shadow-lg"
               >
-                <DropdownMenuItem class="cursor-pointer px-3 py-2"> View details </DropdownMenuItem>
-                <DropdownMenuItem class="cursor-pointer px-3 py-2"> Duplicate </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled
+                  class="px-3 py-2 data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed"
+                >
+                  View details
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled
+                  class="px-3 py-2 data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed"
+                >
+                  Duplicate
+                </DropdownMenuItem>
                 <DropdownMenuSeparator class="bg-stone-100" />
-                <DropdownMenuItem class="cursor-pointer px-3 py-2 text-amber-700">
+                <DropdownMenuItem
+                  disabled
+                  class="px-3 py-2 text-amber-700 data-[disabled]:pointer-events-auto data-[disabled]:cursor-not-allowed"
+                >
                   Archive
                 </DropdownMenuItem>
                 <DropdownMenuItem

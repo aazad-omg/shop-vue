@@ -26,29 +26,17 @@ export async function fetchCategories(signal?: AbortSignal): Promise<Category[]>
   return (response.data as Category[] | null) ?? [];
 }
 
-export async function fetchProductBrands(
-  categoryId: string | undefined,
-  signal: AbortSignal,
-): Promise<string[]> {
+export async function fetchProductBrands(signal: AbortSignal): Promise<string[]> {
   const brands = new Set<string>();
   const pageSize = 1000;
   let from = 0;
 
   while (true) {
-    let query = supabase.from('products').select(
-      `*,
-        product_categories!inner (
-          category_id,
-          categories (name)
-        )`,
-    );
-
-    if (categoryId !== undefined) {
-      query = query.eq('product_categories.category_id', categoryId);
-    }
-
-    const response = await query
+    const response = await supabase
+      .from('products')
+      .select('brand')
       .not('brand', 'is', null)
+      .neq('brand', '')
       .order('brand', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + pageSize - 1)
@@ -56,7 +44,7 @@ export async function fetchProductBrands(
 
     if (response.error) throw response.error;
 
-    const rows = (response.data ?? []) as Array<{ brand?: string | null }>;
+    const rows = (response.data ?? []) as Array<{ brand: string | null }>;
     for (const { brand } of rows) {
       const normalizedBrand = brand?.trim();
       if (normalizedBrand) brands.add(normalizedBrand);
@@ -223,6 +211,7 @@ async function fetchProductPage(
 }
 
 export function fetchProducts(options: FetchProductsOptions) {
+  console.log('options:', options);
   return fetchProductPage(options);
 }
 

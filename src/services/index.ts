@@ -1,4 +1,14 @@
 export {
+  deactivateMyAccount,
+  getCurrentSession,
+  reactivateMyAccount,
+  registerUser,
+  requestPasswordReset,
+  signInWithPassword,
+  signOutUser,
+  updateUserPassword,
+} from './auth';
+export {
   getImagePathFromPublicUrl,
   getPublicImageUrl,
   getSignedImageUrl,
@@ -6,17 +16,22 @@ export {
   uploadImage,
 } from './imageStorage';
 export {
-  createProduct,
-  updateProduct,
-  fetchAllProducts,
-  fetchCategories,
   createCategory,
+  createProduct,
   deleteCategory,
   deleteProduct,
   deleteProducts,
-  fetchProductById,
+  fetchAllProducts,
+  fetchCategories,
   fetchProductBrands,
+  fetchProductById,
   fetchProducts,
   fetchProductsByCategories,
   fetchProductsByCategoryIds,
+  updateProduct,
 } from './products';
+export {
+  fetchProfileData,
+  updateProfileData,
+  uploadProfileAvatar,
+} from './profile';

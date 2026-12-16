@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, Plus, Search, SlidersHorizontal } from '@lucide/vue';
+import { Download, Plus } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AdminProductTable from '@/components/admin/AdminProductTable.vue';

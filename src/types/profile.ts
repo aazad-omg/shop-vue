@@ -6,3 +6,8 @@ export type Profile = {
   avatar_path: string | null;
   is_admin: boolean;
 };
+
+export type FetchedProfile = {
+  profile: Profile;
+  deactivatedAt: string | null;
+};

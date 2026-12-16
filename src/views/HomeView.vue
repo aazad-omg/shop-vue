@@ -61,6 +61,25 @@ const { products, isLoading, error, hasMore, fetchProducts, loadMoreProducts } =
 // enters or leaves the visible area of the browser
 let observer: IntersectionObserver | null = null;
 
+let brandController: AbortController | null = null;
+
+const loadAvailableBrands = async () => {
+  const controller = new AbortController();
+  brandController = controller;
+  isLoadingBrands.value = true;
+  brandError.value = null;
+
+  try {
+    availableBrands.value = await fetchProductBrands(controller.signal);
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    console.error('Error fetching product brands:', err);
+    brandError.value = err instanceof Error ? err.message : 'Failed to load product brands';
+  } finally {
+    if (!controller.signal.aborted) isLoadingBrands.value = false;
+  }
+};
+
 watch(
   () => route.query.category,
   async (value) => {
@@ -98,31 +117,6 @@ watch([() => route.query.minPrice, () => route.query.maxPrice], async () => {
   await fetchProducts();
 });
 
-watch(
-  selectedCategoryId,
-  async (categoryId, _, onCleanup) => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    isLoadingBrands.value = true;
-    brandError.value = null;
-
-    try {
-      availableBrands.value = await fetchProductBrands(categoryId, controller.signal);
-      selectedBrands.value = selectedBrands.value.filter((brand) =>
-        availableBrands.value.includes(brand),
-      );
-      await fetchProducts();
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      console.error('Error fetching product brands:', err);
-      brandError.value = err instanceof Error ? err.message : 'Failed to load product brands';
-    } finally {
-      if (!controller.signal.aborted) isLoadingBrands.value = false;
-    }
-  },
-  { immediate: true },
-);
-
 watch(categoriesLoaded, async (loaded) => {
   if (loaded && selectedCategorySlug.value) {
     await fetchProducts();
@@ -145,6 +139,7 @@ watch(
 
 onMounted(() => {
   fetchCategories();
+  void loadAvailableBrands();
 
   observer = new IntersectionObserver(
     (entries) => {
@@ -167,6 +162,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   observer?.disconnect();
+  brandController?.abort();
 });
 
 const loadMore = () => {
