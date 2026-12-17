@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import FormErrorMessage from '@/components/FormErrorMessage.vue';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { DeliveryInformationForm, OrderSummaryCard } from '@/components/purchase';
 import { Progress } from '@/components/ui/progress';
 import { ROUTES } from '@/constants';
-import { getFieldErrorMessage, handleImageFallback } from '@/helpers';
 import { useAuthStore, useCartStore, useNotificationStore, useUiStore } from '@/stores';
-import { addressRules, emailRules, nameRules } from '@/validations/common';
-import { NepaliRupee, ShoppingCart, Trash2 } from '@lucide/vue';
-import useVuelidate from '@vuelidate/core';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { ShoppingCart } from '@lucide/vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { toast } from 'vue-sonner';
 
@@ -18,14 +13,10 @@ const uiStore = useUiStore();
 const authStore = useAuthStore();
 const notifications = useNotificationStore();
 
-const { fallbackImage, handleImageError } = handleImageFallback();
 const orderPlaced = ref(false);
 const trackingStep = ref(0);
-const checkoutNotice = ref('');
-const fullName = ref('');
-const email = ref('');
-const address = ref('');
 const trackingSteps = [{ title: 'Checkout' }, { title: 'Processing' }, { title: 'Delivered' }];
+const fullName = ref('');
 let loadingTimeout: ReturnType<typeof setTimeout> | undefined;
 
 onMounted(() => {
@@ -44,19 +35,10 @@ onUnmounted(() => {
   uiStore.stopSpinner();
 });
 
-const rules = computed(() => ({
-  fullName: nameRules,
-  email: emailRules,
-  address: addressRules,
-}));
+const submitOrder = (delivery: { fullName: string }) => {
+  if (!cart.hasSelection) return;
 
-const v$ = useVuelidate(rules, { fullName, email, address });
-
-const submitOrder = async () => {
-  const isValid = await v$.value.$validate();
-
-  if (!isValid || !cart.hasSelection) return;
-
+  fullName.value = delivery.fullName;
   const purchasedIds = cart.selectedItems.map((item) => item.product.id);
   const userId = authStore.authUser?.id;
   cleanupTimers();
@@ -168,185 +150,13 @@ const submitOrder = async () => {
       </section>
 
       <div v-else class="mt-7 grid items-start gap-6 lg:mt-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
-        <Card class="gap-0 rounded-2xl border-stone-200/80 bg-white p-0 shadow-sm">
-          <form novalidate class="p-5 sm:p-8" @submit.prevent="submitOrder">
-            <div class="flex items-center gap-3">
-              <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-900"
-                aria-hidden="true"
-                >1</span
-              >
-              <div>
-                <h2 class="text-lg font-bold text-stone-900 sm:text-xl">Delivery information</h2>
-                <p class="mt-0.5 text-sm text-stone-500">Where should we send your order?</p>
-              </div>
-            </div>
+        <DeliveryInformationForm @submit="submitOrder" />
 
-            <div class="mt-4 grid">
-              <label class="grid gap-2 text-sm font-semibold text-stone-700" for="full-name">
-                Full name
-                <input
-                  id="full-name"
-                  name="full-name"
-                  autocomplete="name"
-                  v-model.trim="fullName"
-                  placeholder="e.g. Alex Morgan"
-                  :aria-invalid="v$.fullName.$error"
-                  @blur="v$.fullName.$touch()"
-                  class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
-                />
-                <FormErrorMessage>
-                  {{ getFieldErrorMessage(v$.fullName) }}
-                </FormErrorMessage>
-              </label>
-
-              <label class="grid gap-2 text-sm font-semibold text-stone-700" for="email">
-                Email address
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  v-model.trim="email"
-                  placeholder="you@example.com"
-                  :aria-invalid="v$.email.$error"
-                  @blur="v$.email.$touch()"
-                  class="h-12 rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
-                />
-                <FormErrorMessage>
-                  {{ getFieldErrorMessage(v$.email) }}
-                </FormErrorMessage>
-              </label>
-              <label class="grid gap-2 text-sm font-semibold text-stone-700" for="address">
-                Delivery address
-                <textarea
-                  id="address"
-                  name="address"
-                  autocomplete="street-address"
-                  v-model.trim="address"
-                  rows="3"
-                  placeholder="Street, city, and any helpful delivery details"
-                  :aria-invalid="v$.address.$error"
-                  @blur="v$.address.$touch()"
-                  class="resize-y rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 py-3 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
-                />
-                <FormErrorMessage>
-                  {{ getFieldErrorMessage(v$.address) }}
-                </FormErrorMessage>
-              </label>
-              <label
-                class="grid gap-2 text-sm font-semibold text-stone-700"
-                for="delivery-instructions"
-              >
-                <span class="flex items-center gap-1">
-                  Delivery instructions
-                  <span class="font-normal text-stone-500">(optional)</span>
-                </span>
-                <textarea
-                  id="delivery-instructions"
-                  name="delivery-instructions"
-                  rows="3"
-                  placeholder="e.g. Leave the package at the front desk"
-                  class="resize-y rounded-lg border border-stone-300 bg-stone-50/50 px-3.5 py-3 text-base font-normal text-stone-900 outline-none transition focus:border-amber-600 focus:bg-white focus:ring-4 focus:ring-amber-100"
-                />
-              </label>
-            </div>
-            <Button
-              type="submit"
-              class="mt-7 min-h-12 w-full rounded-lg bg-brand px-5 tracking-wide hover:bg-amber-800"
-            >
-              Continue with order
-            </Button>
-            <p
-              v-if="checkoutNotice"
-              role="status"
-              class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950"
-            >
-              {{ checkoutNotice }}
-            </p>
-          </form>
-          <aside
-            role="note"
-            aria-label="Demo notice"
-            class="mx-8 mb-4 rounded-xl border border-amber-200 bg-amber-100/70 px-4 py-3 text-sm leading-6 text-amber-950"
-          >
-            <strong>Demo checkout:</strong> purchases and delivery are simulated. No real order will
-            be placed or shipped.
-          </aside>
-        </Card>
-
-        <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-          <div class="border-b border-stone-200 bg-stone-50/80 px-5 py-5 sm:px-7">
-            <p class="text-xs font-bold tracking-[0.16em] text-amber-800 uppercase">
-              Order summary
-            </p>
-            <h2 class="mt-1 text-lg font-bold text-stone-900 sm:text-xl">Your items</h2>
-          </div>
-          <div class="p-5 sm:p-7">
-            <ul class="divide-y divide-stone-100">
-              <li
-                v-for="item in cart.selectedItems"
-                :key="item.product.id"
-                class="flex gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4"
-              >
-                <img
-                  :src="item.product.images[0] || fallbackImage"
-                  :alt="item.product.name"
-                  class="size-18 shrink-0 rounded-xl bg-stone-100 object-cover ring-1 ring-stone-900/5"
-                  @error="handleImageError"
-                />
-                <div class="flex min-w-0 flex-1 flex-col justify-center">
-                  <p class="font-semibold leading-5 text-stone-900">{{ item.product.name }}</p>
-                  <p class="mt-1 text-xs text-stone-500">
-                    {{ item.quantity }} ×
-                    <span class="inline-flex items-center"
-                      ><NepaliRupee :size="12" :stroke-width="2.5" />{{
-                        item.product.price.toFixed(2)
-                      }}</span
-                    >
-                  </p>
-                  <p class="mt-1.5 flex items-center text-sm font-bold text-stone-900">
-                    <NepaliRupee :size="14" :stroke-width="2.5" />
-                    {{ (item.product.price * item.quantity).toFixed(2) }}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  :aria-label="`Remove ${item.product.name} from order`"
-                  class="size-9 shrink-0 self-center text-stone-400 hover:bg-red-50 hover:text-red-700"
-                  @click="cart.removeFromCart(item.product.id)"
-                >
-                  <Trash2 class="size-4" aria-hidden="true" />
-                </Button>
-              </li>
-            </ul>
-
-            <div class="mt-6 space-y-3 border-t border-stone-200 pt-5 text-sm">
-              <div class="flex justify-between text-stone-600">
-                <span>Subtotal</span>
-                <span class="flex items-center font-medium text-stone-900">
-                  <NepaliRupee :size="14" :stroke-width="2.5" />
-                  {{ cart.selectedSubTotal.toFixed(2) }}
-                </span>
-              </div>
-              <div class="flex justify-between text-stone-600">
-                <span>Shipping</span>
-                <span class="font-medium text-emerald-700">Free</span>
-              </div>
-              <div
-                class="mt-4 flex justify-between rounded-xl bg-amber-50 px-4 py-4 text-base font-bold text-stone-900"
-              >
-                <span>Total</span>
-                <span class="flex items-center">
-                  <NepaliRupee :size="17" :stroke-width="2.5" />
-                  {{ cart.selectedSubTotal.toFixed(2) }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <OrderSummaryCard
+          :items="cart.selectedItems"
+          :subtotal="cart.selectedSubTotal"
+          @remove="cart.removeFromCart"
+        />
       </div>
     </div>
   </main>

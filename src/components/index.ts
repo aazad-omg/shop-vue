@@ -2,6 +2,7 @@ export * from './admin';
 export * from './cart';
 export * from './product';
 export * from './profile';
+export * from './purchase';
 export * from './review';
 export * from './ui';
 
