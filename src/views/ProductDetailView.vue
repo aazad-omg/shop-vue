@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import ExpandableText from '@/components/ExpandableText.vue';
+import { ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components/product';
+import { ReviewCard, ReviewForm } from '@/components/review';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
   NumberField,
@@ -9,13 +13,10 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from '@/components/ui/number-field';
-import { ProductCard, ProductCardSkeleton, ProductImageCarousel } from '@/components/product';
-import { ReviewCard, ReviewForm } from '@/components/review';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/ui/card';
 import { useCartDrawer, useProducts } from '@/composables';
 import { ROUTES, SAMPLE_REVIEWS } from '@/constants';
-import { sanitizeHtml } from '@/helpers';
+import { htmlToText, sanitizeHtml } from '@/helpers';
 import { useAuthStore, useCartStore } from '@/stores';
 import type { Product } from '@/types';
 import type { ProductSampleReview } from '@/types/product';
@@ -203,11 +204,13 @@ const copyProductLink = async () => {
             </Card>
             <section class="mt-8 max-w-prose border-t border-stone-200 pt-6">
               <h2 class="text-lg font-bold text-stone-900">About this item</h2>
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <div
-                class="rich-text mt-2 text-base leading-7 text-stone-600"
-                v-html="sanitizeHtml(currentProduct.description)"
-              />
+              <ExpandableText :text="htmlToText(currentProduct.description)" class="mt-2">
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <div
+                  class="rich-text text-base leading-7 text-stone-600"
+                  v-html="sanitizeHtml(currentProduct.description)"
+                />
+              </ExpandableText>
             </section>
           </Card>
         </section>
