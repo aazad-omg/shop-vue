@@ -28,7 +28,7 @@ const fullPostedOn = computed(() =>
 </script>
 
 <template>
-  <article class="py-6">
+  <article class="min-w-0 py-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <RatingStars :rating="review.rating" />
       <TooltipProvider>
@@ -40,23 +40,23 @@ const fullPostedOn = computed(() =>
         </Tooltip>
       </TooltipProvider>
     </div>
-    <h3 class="mt-2 font-serif font-semibold text-lg leading-snug line-clamp-1 truncate">
+    <h3 class="mt-2 font-serif font-semibold text-lg leading-snug wrap-break-word sm:line-clamp-1">
       {{ review.title }}
     </h3>
     <ExpandableText
       :text="htmlToText(review.body)"
       :lines="6"
-      class="mt-2 text-sm text-justify leading-relaxed text-pretty"
+      class="mt-2 text-sm leading-relaxed text-pretty sm:text-justify"
     >
       <!-- eslint-disable-next-line vue/no-v-html -->
       <div class="rich-text" v-html="sanitizeHtml(review.body)" />
     </ExpandableText>
     <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-      <span class="inline-flex items-center gap-2 font-medium text-ink">
-        <span class="flex size-6 items-center justify-center rounded-full bg-sand">
+      <span class="inline-flex min-w-0 items-center gap-2 font-medium text-ink">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-sand">
           <UserRound class="size-4" aria-hidden="true" />
         </span>
-        {{ review.author }}
+        <span class="min-w-0 wrap-break-word">{{ review.author }}</span>
       </span>
       <span v-if="review.verified" class="inline-flex items-center gap-1 text-brand">
         <Check class="size-3.5" aria-hidden="true" />

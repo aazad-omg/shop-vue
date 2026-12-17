@@ -220,9 +220,9 @@ const copyProductLink = async () => {
 
         <section
           id="customer-reviews"
-          class="grid gap-12 border-t border-stone-200 pt-10 sm:mt-20 md:grid-cols-2"
+          class="grid grid-cols-1 gap-8 border-t border-stone-200 pt-10 sm:mt-20 md:grid-cols-2 md:gap-12"
         >
-          <div class="gap-2">
+          <div class="min-w-0">
             <h2 class="py-2 text-2xl font-semibold text-stone-900 sm:text-3xl">Customer reviews</h2>
 
             <div
@@ -245,12 +245,12 @@ const copyProductLink = async () => {
         />
       </template>
 
-      <ProductDetailSkeleton v-if="isLoading" />
+      <ProductDetailSkeleton v-else-if="isLoading" />
 
-      <p v-else-if="error" class="py-16 text-lg text-red-700">
+      <p v-else-if="error" class="py-16 text-lg text-center text-red-700">
         Could not load product: {{ error }}
       </p>
-      <p v-else class="py-16 text-lg text-stone-600">Product not found.</p>
+      <p v-else class="py-16 text-lg text-center text-stone-600">Product not found.</p>
     </main>
   </div>
 </template>
