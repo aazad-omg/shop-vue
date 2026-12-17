@@ -3,11 +3,9 @@ import { handleImageFallback, sanitizeHtml } from '@/helpers';
 import { unsplashUrl } from '@/helpers/imageResizer';
 import type { ProductCardProps } from '@/types';
 import { NepaliRupee } from '@lucide/vue';
-import { useMediaQuery } from '@vueuse/core';
 import { computed } from 'vue';
 import { Button } from '../ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const props = withDefaults(defineProps<ProductCardProps>(), {
   product: () => ({
@@ -23,7 +21,6 @@ const props = withDefaults(defineProps<ProductCardProps>(), {
 });
 
 const { fallbackImage, handleImageError } = handleImageFallback();
-const isAboveMd = useMediaQuery('(min-width: 48rem)');
 
 const cardImage = computed(() => {
   const url = props.product.images[0];
@@ -52,22 +49,11 @@ const cardImage = computed(() => {
     </div>
 
     <CardHeader class="gap-1 px-4 pt-4 pb-0">
-      <TooltipProvider v-if="isAboveMd">
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <CardTitle class="text-lg font-semibold text-gray-800 line-clamp-1">
-              {{ props.product.name }}
-            </CardTitle>
-          </TooltipTrigger>
-          <TooltipContent>{{ props.product.name }}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-
-      <CardTitle v-else class="text-lg font-semibold text-gray-800 line-clamp-1">
+      <CardTitle class="text-lg font-semibold text-gray-800 line-clamp-1">
         {{ props.product.name }}
       </CardTitle>
 
-      <CardDescription>{{ props.product.subtitle }}</CardDescription>
+      <CardDescription class="min-h-10">{{ props.product.subtitle }}</CardDescription>
     </CardHeader>
 
     <CardContent class="px-4 pt-3 pb-4">

@@ -69,24 +69,30 @@ const router = createRouter({
       ],
     },
     {
-      path: '/login',
-      name: ROUTES.LOGIN,
-      component: () => import('@/views/LoginView.vue'),
-    },
-    {
-      path: '/forgot-password',
-      name: ROUTES.FORGOT_PASSWORD,
-      component: () => import('@/views/ForgotPasswordView.vue'),
-    },
-    {
-      path: '/reset-password',
-      name: ROUTES.RESET_PASSWORD,
-      component: () => import('@/views/ResetPasswordView.vue'),
-    },
-    {
-      path: '/register',
-      name: ROUTES.REGISTER,
-      component: () => import('@/views/RegisterView.vue'),
+      path: '/',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      children: [
+        {
+          path: 'login',
+          name: ROUTES.LOGIN,
+          component: () => import('@/views/LoginView.vue'),
+        },
+        {
+          path: 'forgot-password',
+          name: ROUTES.FORGOT_PASSWORD,
+          component: () => import('@/views/ForgotPasswordView.vue'),
+        },
+        {
+          path: 'reset-password',
+          name: ROUTES.RESET_PASSWORD,
+          component: () => import('@/views/ResetPasswordView.vue'),
+        },
+        {
+          path: 'register',
+          name: ROUTES.REGISTER,
+          component: () => import('@/views/RegisterView.vue'),
+        },
+      ],
     },
     {
       path: '/:pathMatch(.*)*',
@@ -119,7 +125,7 @@ router.beforeEach((to) => {
   }
 
   const isShopOrAdminRoute = to.matched.some(
-    (route) => route.path === '/' || route.path === '/admin',
+    (route) => route.name === ROUTES.SHOP_LAYOUT || route.name === ROUTES.ADMIN_LAYOUT,
   );
 
   if (authStore.isAuth && !isShopOrAdminRoute) {

@@ -68,7 +68,7 @@ const handleSubmit = async () => {
 
 <template>
   <Card
-    class="gap-0 rounded-2xl border-line bg-surface p-6 shadow-none md:p-8"
+    class="min-w-0 gap-0 rounded-2xl border-line bg-surface p-4 shadow-none sm:p-6 md:p-8"
     :aria-labelledby="`review-form-title-${formId}`"
   >
     <h3 :id="`review-form-title-${formId}`" class="font-serif text-xl">Write a review</h3>
@@ -115,8 +115,8 @@ const handleSubmit = async () => {
         </FormErrorMessage>
       </fieldset>
 
-      <div class="mt-6 grid gap-5">
-        <div class="grid gap-1.5">
+      <div class="mt-6 grid grid-cols-1 gap-5">
+        <div class="grid min-w-0 gap-1.5">
           <label :for="`review-title-${formId}`" class="text-sm font-medium">Title</label>
           <input
             :id="`review-title-${formId}`"
@@ -134,9 +134,13 @@ const handleSubmit = async () => {
           </FormErrorMessage>
         </div>
 
-        <div class="grid grid-cols-1 gap-1.5">
+        <div class="grid min-w-0 grid-cols-1 gap-1.5">
           <label :for="`review-body-${formId}`" class="text-sm font-medium">Review</label>
-          <RichTextEditor v-model="v$.body.$model" :invalid="v$.body.$error" />
+          <RichTextEditor
+            v-model="v$.body.$model"
+            class="min-w-0 wrap-break-word"
+            :invalid="v$.body.$error"
+          />
 
           <FormErrorMessage v-if="v$.body.$error" :id="`review-body-error-${formId}`">
             {{ getFieldErrorMessage(v$.body) }}
