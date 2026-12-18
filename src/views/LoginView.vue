@@ -1,28 +1,29 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { storeToRefs } from 'pinia';
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores';
-import { ROUTES } from '@/constants';
-import { getFieldErrorMessage } from '@/helpers';
-import useVuelidate from '@vuelidate/core';
-import { Button } from '@/components/ui/button';
-import FormErrorMessage from '@/components/FormErrorMessage.vue';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Label } from '@/components/ui/label';
 import ShopLogo from '@/components/ShopLogo.vue';
+import { Button } from '@/components/ui/button';
+import { InputGroupAddon } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
-import { Eye, EyeOff } from '@lucide/vue';
-import { toast } from 'vue-sonner';
+import ValidatedInput from '@/components/ValidatedInput.vue';
+import { ROUTES } from '@/constants';
+import { useAuthStore } from '@/stores';
 import { emailRules } from '@/validations/common';
+import { Eye, EyeOff } from '@lucide/vue';
+import useVuelidate from '@vuelidate/core';
 import { helpers, minLength, required } from '@vuelidate/validators';
+import { storeToRefs } from 'pinia';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const { isLoading, error } = storeToRefs(authStore);
 
-const email = ref<string>('');
-const password = ref<string>('');
+const loginForm = reactive({
+  email: '',
+  password: '',
+});
+
 const showPassword = ref<boolean>(false);
 const rememberMe = ref<boolean>(false);
 
@@ -32,7 +33,7 @@ onMounted(() => {
   const rememberedEmail = localStorage.getItem(rememberedEmailKey);
   if (!rememberedEmail) return;
 
-  email.value = rememberedEmail;
+  loginForm.email = rememberedEmail;
   rememberMe.value = true;
 });
 
@@ -44,14 +45,14 @@ const rules = computed(() => ({
   },
 }));
 
-const v$ = useVuelidate(rules, { email, password });
+const v$ = useVuelidate(rules, loginForm);
 
 const onSubmit = async () => {
   const isValid = await v$.value.$validate();
 
   if (!isValid) return;
 
-  const signedIn = await authStore.signIn(email.value, password.value);
+  const signedIn = await authStore.signIn(loginForm.email, loginForm.password);
 
   if (!signedIn) {
     toast.error(error.value ?? 'Login failed');
@@ -69,7 +70,7 @@ const onSubmit = async () => {
   toast.success(greeting);
 
   if (rememberMe.value) {
-    localStorage.setItem(rememberedEmailKey, email.value);
+    localStorage.setItem(rememberedEmailKey, loginForm.email);
   } else {
     localStorage.removeItem(rememberedEmailKey);
   }
@@ -95,46 +96,31 @@ const onSubmit = async () => {
 
     <div><p class="text-center text-2xl text-brand font-semibold">Login</p></div>
     <form novalidate @submit.prevent="onSubmit">
-      <div class="mb-4">
-        <Label for="email" class="py-2 text-lg text-brand-900">
-          Email <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
+      <ValidatedInput
+        id="email"
+        v-model="v$.email.$model"
+        label="Email"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+        trim
+        :validation="v$.email"
+        class="mb-4"
+      />
 
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="email"
-            name="email"
-            v-model.trim="v$.email.$model"
-            type="email"
-            placeholder="Enter your email"
-            data-slot="input-group-control"
-            :aria-invalid="v$.email.$error"
-          />
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.email) }}
-        </FormErrorMessage>
-      </div>
-
-      <div class="mb-4">
-        <Label for="password" class="py-2 text-lg text-brand-900">
-          Password <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="password"
-            name="password"
-            v-model="v$.password.$model"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="Enter your password"
-            data-slot="input-group-control"
-            :aria-invalid="v$.password.$error"
-          />
+      <ValidatedInput
+        id="password"
+        v-model="v$.password.$model"
+        label="Password"
+        :type="showPassword ? 'text' : 'password'"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+        :validation="v$.password"
+        class="mb-4"
+      >
+        <template #suffix>
           <InputGroupAddon align="inline-end">
             <Button
               type="button"
@@ -144,15 +130,12 @@ const onSubmit = async () => {
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >
-              <Eye v-if="!showPassword" />
-              <EyeOff v-else />
+              <Eye v-if="!showPassword" class="size-5" />
+              <EyeOff v-else class="size-5" />
             </Button>
           </InputGroupAddon>
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.password) }}
-        </FormErrorMessage>
-      </div>
+        </template>
+      </ValidatedInput>
 
       <div class="mb-4 flex items-center justify-between">
         <!-- <div class="flex gap-2">

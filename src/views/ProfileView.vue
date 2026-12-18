@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
+import ImageUploadInput from '@/components/ImageUploadInput.vue';
+import {
+  ProfileAccountDetails,
+  ProfileEditForm,
+  ProfilePasswordChange,
+} from '@/components/profile';
 import {
   Accordion,
   AccordionContent,
@@ -8,13 +15,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
-import ConfirmationDialog from '@/components/ConfirmationDialog.vue';
-import ImageUploadInput from '@/components/ImageUploadInput.vue';
-import {
-  ProfileAccountDetails,
-  ProfileEditForm,
-  ProfilePasswordChange,
-} from '@/components/profile';
 import { getInitials, getValidPhoneNumber } from '@/helpers';
 import { useAuthStore, useCartStore, useUiStore } from '@/stores';
 import {
@@ -151,6 +151,7 @@ const passwordRules = computed(() => ({
   newPassword: sharedPasswordRules,
   confirmPassword: confirmPasswordRules(newPassword),
 }));
+
 const passwordV$ = useVuelidate(passwordRules, passwordDraft, { $scope: 'PASSWORD_VALIDATION' });
 
 const requestChangePassword = async () => {

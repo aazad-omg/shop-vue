@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { getFieldErrorMessage } from '@/helpers';
 import { Eye, EyeOff } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import PasswordStrengthIndicator from '../PasswordStrengthIndicator.vue';
 import { Button } from '../ui/button';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group';
-import { Label } from '../ui/label';
+import { InputGroupAddon } from '../ui/input-group';
 import { Spinner } from '../ui/spinner';
+import ValidatedInput from '../ValidatedInput.vue';
 
 const props = defineProps<{
   isLoading: boolean;
@@ -39,25 +38,19 @@ defineEmits<{ submit: [] }>();
     <p class="text-sm text-stone-600">Choose a new password for your account.</p>
     <form class="border-stone-200 py-4" novalidate @submit.prevent="$emit('submit')">
       <div class="grid gap-x-6 sm:grid-cols-2">
-        <div class="mb-4">
-          <Label for="new-password" class="py-2 text-lg text-brand-900">
-            New password
-            <span class="text-destructive" aria-hidden="true">*</span>
-          </Label>
-          <InputGroup
-            class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-          >
-            <InputGroupInput
-              id="new-password"
-              v-model="passwordValidation.newPassword.$model"
-              name="new-password"
-              :type="showNewPassword ? 'text' : 'password'"
-              autocomplete="new-password"
-              placeholder="Enter a new password"
-              data-slot="input-group-control"
-              :disabled="isLoading"
-              :aria-invalid="passwordValidation.newPassword.$error"
-            />
+        <ValidatedInput
+          id="new-password"
+          v-model="passwordValidation.newPassword.$model"
+          label="New password"
+          :type="showNewPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Enter a new password"
+          required
+          :disabled="isLoading"
+          :validation="passwordValidation.newPassword"
+          class="mb-4"
+        >
+          <template #suffix>
             <InputGroupAddon align="inline-end">
               <Button
                 type="button"
@@ -69,35 +62,28 @@ defineEmits<{ submit: [] }>();
                 class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed"
                 @click="showNewPassword = !showNewPassword"
               >
-                <Eye v-if="!showNewPassword" aria-hidden="true" />
-                <EyeOff v-else aria-hidden="true" />
+                <Eye v-if="!showNewPassword" aria-hidden="true" class="size-5" />
+                <EyeOff v-else aria-hidden="true" class="size-5" />
               </Button>
             </InputGroupAddon>
-          </InputGroup>
-          <PasswordStrengthIndicator :password="passwordValidation.newPassword.$model" />
-          <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
-            {{ getFieldErrorMessage(passwordValidation.newPassword) }}
-          </p>
-        </div>
-        <div class="mb-4">
-          <Label for="confirm-password" class="py-2 text-lg text-brand-900">
-            Confirm new password
-            <span class="text-destructive" aria-hidden="true">*</span>
-          </Label>
-          <InputGroup
-            class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-          >
-            <InputGroupInput
-              id="confirm-password"
-              v-model="passwordValidation.confirmPassword.$model"
-              name="confirm-password"
-              :type="showConfirmPassword ? 'text' : 'password'"
-              autocomplete="new-password"
-              placeholder="Re-enter your new password"
-              data-slot="input-group-control"
-              :disabled="isLoading"
-              :aria-invalid="passwordValidation.confirmPassword.$error"
-            />
+          </template>
+          <template #below>
+            <PasswordStrengthIndicator :password="passwordValidation.newPassword.$model" />
+          </template>
+        </ValidatedInput>
+        <ValidatedInput
+          id="confirm-password"
+          v-model="passwordValidation.confirmPassword.$model"
+          label="Confirm new password"
+          :type="showConfirmPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Re-enter your new password"
+          required
+          :disabled="isLoading"
+          :validation="passwordValidation.confirmPassword"
+          class="mb-4"
+        >
+          <template #suffix>
             <InputGroupAddon align="inline-end">
               <Button
                 type="button"
@@ -111,15 +97,12 @@ defineEmits<{ submit: [] }>();
                 class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed"
                 @click="showConfirmPassword = !showConfirmPassword"
               >
-                <Eye v-if="!showConfirmPassword" aria-hidden="true" />
-                <EyeOff v-else aria-hidden="true" />
+                <Eye v-if="!showConfirmPassword" aria-hidden="true" class="size-5" />
+                <EyeOff v-else aria-hidden="true" class="size-5" />
               </Button>
             </InputGroupAddon>
-          </InputGroup>
-          <p class="mt-1.5 text-sm font-medium text-destructive" role="alert">
-            {{ getFieldErrorMessage(passwordValidation.confirmPassword) }}
-          </p>
-        </div>
+          </template>
+        </ValidatedInput>
       </div>
       <Button
         type="submit"
