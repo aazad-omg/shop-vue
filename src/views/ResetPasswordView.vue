@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import useVuelidate from '@vuelidate/core';
 import { ROUTES } from '@/constants';
 import { Eye, EyeOff, NepaliRupee } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import FormErrorMessage from '@/components/FormErrorMessage.vue';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Label } from '@/components/ui/label';
+import { InputGroupAddon } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuthStore } from '@/stores';
 import { passwordRules, confirmPasswordRules } from '@/validations/common';
-import { getFieldErrorMessage } from '@/helpers';
+import ValidatedInput from '@/components/ValidatedInput.vue';
 
 const authStore = useAuthStore();
 const { error, isLoading, isPasswordRecovery } = storeToRefs(authStore);
@@ -26,7 +25,7 @@ const rules = computed(() => ({
   confirmPassword: confirmPasswordRules(password),
 }));
 
-const v$ = useVuelidate(rules, { password, confirmPassword });
+const v$ = useVuelidate(rules, reactive({ password, confirmPassword }));
 
 const onSubmit = async () => {
   if (!(await v$.value.$validate())) return;
@@ -53,23 +52,18 @@ const onSubmit = async () => {
     </div>
 
     <form v-if="isPasswordRecovery && !resetSubmitted" novalidate @submit.prevent="onSubmit">
-      <div class="mb-4">
-        <Label for="password" class="py-2 text-lg text-brand-900">
-          New password <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="password"
-            v-model="v$.password.$model"
-            name="password"
-            :type="showPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            placeholder="Enter a new password"
-            data-slot="input-group-control"
-            :aria-invalid="v$.password.$error"
-          />
+      <ValidatedInput
+        id="password"
+        v-model="v$.password.$model"
+        label="New password"
+        :type="showPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        placeholder="Enter a new password"
+        required
+        :validation="v$.password"
+        class="mb-4"
+      >
+        <template #suffix>
           <InputGroupAddon align="inline-end">
             <Button
               type="button"
@@ -79,33 +73,25 @@ const onSubmit = async () => {
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >
-              <Eye v-if="!showPassword" />
-              <EyeOff v-else />
+              <Eye v-if="!showPassword" class="size-5" />
+              <EyeOff v-else class="size-5" />
             </Button>
           </InputGroupAddon>
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.password) }}
-        </FormErrorMessage>
-      </div>
+        </template>
+      </ValidatedInput>
 
-      <div class="mb-4">
-        <Label for="confirm-password" class="py-2 text-lg text-brand-900">
-          Confirm password <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="confirm-password"
-            v-model="v$.confirmPassword.$model"
-            name="confirm-password"
-            :type="showConfirmPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            placeholder="Confirm your new password"
-            data-slot="input-group-control"
-            :aria-invalid="v$.confirmPassword.$error"
-          />
+      <ValidatedInput
+        id="confirm-password"
+        v-model="v$.confirmPassword.$model"
+        label="Confirm password"
+        :type="showConfirmPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        placeholder="Confirm your new password"
+        required
+        :validation="v$.confirmPassword"
+        class="mb-4"
+      >
+        <template #suffix>
           <InputGroupAddon align="inline-end">
             <Button
               type="button"
@@ -115,15 +101,12 @@ const onSubmit = async () => {
               :aria-pressed="showConfirmPassword"
               @click="showConfirmPassword = !showConfirmPassword"
             >
-              <Eye v-if="!showConfirmPassword" />
-              <EyeOff v-else />
+              <Eye v-if="!showConfirmPassword" class="size-5" />
+              <EyeOff v-else class="size-5" />
             </Button>
           </InputGroupAddon>
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.confirmPassword) }}
-        </FormErrorMessage>
-      </div>
+        </template>
+      </ValidatedInput>
 
       <Button
         type="submit"

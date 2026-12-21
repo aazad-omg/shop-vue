@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import useVuelidate from '@vuelidate/core';
-import { computed, reactive, ref, toRef } from 'vue';
-import { useRouter } from 'vue-router';
-import { nameRules, emailRules, passwordRules, confirmPasswordRules } from '@/validations/common';
-import { Button } from '@/components/ui/button';
-import FormErrorMessage from '@/components/FormErrorMessage.vue';
 import PasswordStrengthIndicator from '@/components/PasswordStrengthIndicator.vue';
 import ShopLogo from '@/components/ShopLogo.vue';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { InputGroupAddon } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
-import { Eye, EyeOff } from '@lucide/vue';
-import { toast } from 'vue-sonner';
-import { useAuthStore } from '@/stores';
+import ValidatedInput from '@/components/ValidatedInput.vue';
 import { ROUTES } from '@/constants';
-import { getFieldErrorMessage } from '@/helpers';
+import { useAuthStore } from '@/stores';
+import { confirmPasswordRules, emailRules, nameRules, passwordRules } from '@/validations/common';
+import { Eye, EyeOff } from '@lucide/vue';
+import useVuelidate from '@vuelidate/core';
 import { storeToRefs } from 'pinia';
+import { computed, reactive, ref, toRef } from 'vue';
+import { useRouter } from 'vue-router';
+import { toast } from 'vue-sonner';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -69,69 +67,41 @@ const onSubmit = async () => {
     <div><p class="text-center text-2xl font-semibold text-brand">Create your account</p></div>
 
     <form novalidate @submit.prevent="onSubmit">
-      <div class="">
-        <Label for="name" class="py-2 text-lg text-brand-900">
-          Name <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
+      <ValidatedInput
+        id="name"
+        v-model="v$.name.$model"
+        label="Name"
+        type="text"
+        placeholder="Enter your name"
+        autocomplete="name"
+        required
+        trim
+        :validation="v$.name"
+      />
 
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="name"
-            name="name"
-            v-model.trim="v$.name.$model"
-            type="name"
-            placeholder="Enter your name"
-            data-slot="input-group-control"
-            :aria-invalid="v$.name.$error"
-          />
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.name) }}
-        </FormErrorMessage>
-      </div>
+      <ValidatedInput
+        id="email"
+        v-model="v$.email.$model"
+        label="Email"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+        trim
+        :validation="v$.email"
+      />
 
-      <div class="">
-        <Label for="email" class="py-2 text-lg text-brand-900">
-          Email <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="email"
-            name="email"
-            v-model.trim="v$.email.$model"
-            type="email"
-            placeholder="Enter your email"
-            data-slot="input-group-control"
-            :aria-invalid="v$.email.$error"
-          />
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.email) }}
-        </FormErrorMessage>
-      </div>
-
-      <div class="">
-        <Label for="password" class="py-2 text-lg text-brand-900">
-          Password <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="password"
-            name="password"
-            v-model="v$.password.$model"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="Enter your password"
-            data-slot="input-group-control"
-            :aria-invalid="v$.password.$error"
-          />
+      <ValidatedInput
+        id="password"
+        v-model="v$.password.$model"
+        label="Password"
+        :type="showPassword ? 'text' : 'password'"
+        placeholder="Enter your password"
+        autocomplete="new-password"
+        required
+        :validation="v$.password"
+      >
+        <template #suffix>
           <InputGroupAddon align="inline-end">
             <Button
               type="button"
@@ -141,34 +111,27 @@ const onSubmit = async () => {
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >
-              <Eye v-if="!showPassword" />
-              <EyeOff v-else />
+              <Eye v-if="!showPassword" class="size-5" />
+              <EyeOff v-else class="size-5" />
             </Button>
           </InputGroupAddon>
-        </InputGroup>
-        <PasswordStrengthIndicator :password="registrationForm.password" />
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.password) }}
-        </FormErrorMessage>
-      </div>
+        </template>
+        <template #below>
+          <PasswordStrengthIndicator :password="registrationForm.password" />
+        </template>
+      </ValidatedInput>
 
-      <div class="">
-        <Label for="confirmPassword" class="py-2 text-lg text-brand-900">
-          Confirm Password <span class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-
-        <InputGroup
-          class="has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30"
-        >
-          <InputGroupInput
-            id="confirmPassword"
-            name="confirmPassword"
-            v-model="v$.confirmPassword.$model"
-            :type="showConfirmPassword ? 'text' : 'password'"
-            placeholder="Confirm your password"
-            data-slot="input-group-control"
-            :aria-invalid="v$.confirmPassword.$error"
-          />
+      <ValidatedInput
+        id="confirmPassword"
+        v-model="v$.confirmPassword.$model"
+        label="Confirm Password"
+        :type="showConfirmPassword ? 'text' : 'password'"
+        placeholder="Confirm your password"
+        autocomplete="new-password"
+        required
+        :validation="v$.confirmPassword"
+      >
+        <template #suffix>
           <InputGroupAddon align="inline-end">
             <Button
               type="button"
@@ -178,15 +141,12 @@ const onSubmit = async () => {
               :aria-pressed="showConfirmPassword"
               @click="showConfirmPassword = !showConfirmPassword"
             >
-              <Eye v-if="!showConfirmPassword" />
-              <EyeOff v-else />
+              <Eye v-if="!showConfirmPassword" class="size-5" />
+              <EyeOff v-else class="size-5" />
             </Button>
           </InputGroupAddon>
-        </InputGroup>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(v$.confirmPassword) }}
-        </FormErrorMessage>
-      </div>
+        </template>
+      </ValidatedInput>
 
       <div class="mt-2 flex justify-center py-2 bg">
         <Button
