@@ -8,6 +8,7 @@ export type {
   CreateProductInput,
   FetchProductsByCategoriesOptions,
   FetchProductsOptions,
+  FilterInputs,
   Product,
   ProductBannerSlide,
   ProductCardProps,

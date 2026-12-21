@@ -37,6 +37,12 @@ export type ProductOptions = {
   excludeId?: string;
 };
 
+export type FilterInputs = {
+  minPriceInput: number | '';
+  maxPriceInput: number | '';
+  selectedBrands: string[];
+};
+
 export type ProductBannerSlide = {
   image: string;
   alt: string;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FilterInputs } from '@/types';
 import { computed } from 'vue';
 import BrandChecklistSkeleton from '../BrandChecklistSkeleton.vue';
 import { Button, Input } from '../ui/index.ts';
@@ -9,9 +10,7 @@ defineProps<{
   brandError: string | null;
 }>();
 
-const maxPriceInput = defineModel<number | ''>('maxPriceInput', { required: true });
-const minPriceInput = defineModel<number | ''>('minPriceInput', { required: true });
-const selectedBrands = defineModel<string[]>('selectedBrands', { required: true });
+const filters = defineModel<FilterInputs>('filters', { required: true });
 
 const emit = defineEmits<{
   clear: [];
@@ -19,10 +18,28 @@ const emit = defineEmits<{
 }>();
 
 const hasActiveFilters = computed(
-  () => selectedBrands.value.length > 0 || minPriceInput.value !== '' || maxPriceInput.value !== '',
+  () =>
+    filters.value.selectedBrands.length > 0 ||
+    filters.value.minPriceInput !== '' ||
+    filters.value.maxPriceInput !== '',
 );
 const emitPriceFilter = () => {
-  emit('applyPrice', minPriceInput.value, maxPriceInput.value);
+  emit('applyPrice', filters.value.minPriceInput, filters.value.maxPriceInput);
+};
+
+const toggleBrand = (brand: string) => {
+  const selectedBrands = filters.value.selectedBrands;
+  filters.value = {
+    ...filters.value,
+    selectedBrands: selectedBrands.includes(brand)
+      ? selectedBrands.filter((selected) => selected !== brand)
+      : [...selectedBrands, brand],
+  };
+};
+
+const updatePrice = (field: 'minPriceInput' | 'maxPriceInput', value: string | number) => {
+  const price = typeof value === 'number' || value === '' ? value : Number(value);
+  filters.value = { ...filters.value, [field]: price };
 };
 </script>
 
@@ -62,10 +79,11 @@ const emitPriceFilter = () => {
           class="flex cursor-pointer items-center gap-2 text-sm text-stone-700"
         >
           <input
-            v-model="selectedBrands"
             type="checkbox"
             :value="brand"
+            :checked="filters.selectedBrands.includes(brand)"
             class="size-4 accent-brand"
+            @change="toggleBrand(brand)"
           />
           <span>{{ brand }}</span>
         </label>
@@ -76,10 +94,24 @@ const emitPriceFilter = () => {
       class="flex items-center gap-2 mt-5 border-t border-stone-200 py-4"
       @submit.prevent="emitPriceFilter"
     >
-      <Input id="min-price" min="0" v-model="minPriceInput" type="number" placeholder="Min" />
+      <Input
+        id="min-price"
+        min="0"
+        :model-value="filters.minPriceInput"
+        type="number"
+        placeholder="Min"
+        @update:model-value="updatePrice('minPriceInput', $event)"
+      />
 
       <span>-</span>
-      <Input id="max-price" placeholder="Max" v-model="maxPriceInput" type="number" min="0" />
+      <Input
+        id="max-price"
+        placeholder="Max"
+        :model-value="filters.maxPriceInput"
+        type="number"
+        min="0"
+        @update:model-value="updatePrice('maxPriceInput', $event)"
+      />
       <Button type="button" @click="emitPriceFilter">Go</Button>
     </form>
   </aside>
