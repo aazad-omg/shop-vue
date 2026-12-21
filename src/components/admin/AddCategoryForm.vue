@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Spinner,
 } from '../ui';
 
 const props = defineProps<{
@@ -72,14 +71,10 @@ const handleAddDialogOpenChange = (open: boolean) => {
       <Button
         type="button"
         :disabled="props.isAddingCategory"
-        :aria-label="props.isAddingCategory ? 'Adding category' : undefined"
         class="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-900 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700"
       >
-        <Spinner v-if="props.isAddingCategory" />
-        <template v-else>
-          <Plus class="size-4" />
-          Add category
-        </template>
+        <Plus class="size-4" />
+        Add category
       </Button>
     </DialogTrigger>
     <DialogContent class="sm:max-w-md">

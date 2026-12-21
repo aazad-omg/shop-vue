@@ -11,7 +11,7 @@ import { useCartDrawer, useCategories, useProducts } from '@/composables';
 import { ROUTES } from '@/constants';
 import { fetchProductBrands } from '@/services';
 import { useCartStore } from '@/stores';
-import type { Product } from '@/types';
+import type { FilterInputs, Product } from '@/types';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
@@ -23,8 +23,11 @@ const router = useRouter();
 const { categories, isLoaded: categoriesLoaded, fetchCategories } = useCategories();
 
 const selectedCategorySlug = ref('');
-const minPriceInput = ref<number | ''>('');
-const maxPriceInput = ref<number | ''>('');
+const filterInputs = ref<FilterInputs>({
+  minPriceInput: '',
+  maxPriceInput: '',
+  selectedBrands: [],
+});
 
 const parsePrice = (value: number | ''): number | undefined => {
   if (value === '') return undefined;
@@ -37,7 +40,6 @@ const parseQueryPrice = (value: unknown): number | '' => {
   return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : '';
 };
 
-const selectedBrands = ref<string[]>([]);
 const availableBrands = ref<string[]>([]);
 const isLoadingBrands = ref(false);
 const brandError = ref<string | null>(null);
@@ -54,7 +56,7 @@ const { products, isLoading, error, hasMore, fetchProducts, loadMoreProducts } =
     categoryId: selectedCategoryId.value,
     minPrice: parsePrice(parseQueryPrice(route.query.minPrice)),
     maxPrice: parsePrice(parseQueryPrice(route.query.maxPrice)),
-    brands: selectedBrands.value,
+    brands: filterInputs.value.selectedBrands,
   }),
 );
 
@@ -85,7 +87,7 @@ watch(
   () => route.query.category,
   async (value) => {
     const categorySlug = typeof value === 'string' ? value : '';
-    if (categorySlug !== selectedCategorySlug.value) selectedBrands.value = [];
+    if (categorySlug !== selectedCategorySlug.value) filterInputs.value.selectedBrands = [];
     selectedCategorySlug.value = categorySlug;
     if (selectedCategorySlug.value && !categoriesLoaded.value) return;
     await fetchProducts();
@@ -97,7 +99,7 @@ watch(
   () => route.query.brand,
   (value) => {
     const brandNames = [value].flat().filter((name): name is string => typeof name === 'string');
-    selectedBrands.value = [...new Set(brandNames)];
+    filterInputs.value.selectedBrands = [...new Set(brandNames)];
   },
   { immediate: true },
 );
@@ -108,8 +110,8 @@ watch(
     max: parseQueryPrice(route.query.maxPrice),
   }),
   ({ min, max }) => {
-    minPriceInput.value = min;
-    maxPriceInput.value = max;
+    filterInputs.value.minPriceInput = min;
+    filterInputs.value.maxPriceInput = max;
   },
   { immediate: true },
 );
@@ -125,12 +127,14 @@ watch(categoriesLoaded, async (loaded) => {
 });
 
 watch(
-  selectedBrands,
+  () => filterInputs.value.selectedBrands,
   async () => {
     await router.replace({
       query: {
         ...route.query,
-        brand: selectedBrands.value.length ? [...selectedBrands.value] : undefined,
+        brand: filterInputs.value.selectedBrands.length
+          ? [...filterInputs.value.selectedBrands]
+          : undefined,
       },
     });
     await fetchProducts();
@@ -180,8 +184,8 @@ const selectCategory = (categorySlug: string) => {
 };
 
 const clearFilters = async () => {
-  minPriceInput.value = '';
-  maxPriceInput.value = '';
+  filterInputs.value.minPriceInput = '';
+  filterInputs.value.maxPriceInput = '';
   await router.replace({
     query: {
       ...route.query,
@@ -190,26 +194,26 @@ const clearFilters = async () => {
       maxPrice: undefined,
     },
   });
-  if (selectedBrands.value.length) selectedBrands.value = [];
+  if (filterInputs.value.selectedBrands.length) filterInputs.value.selectedBrands = [];
 };
 
 const applyPriceFilter = async (submittedMinPrice: number | '', submittedMaxPrice: number | '') => {
   const normalizedMinPrice = parsePrice(submittedMinPrice);
   const normalizedMaxPrice = parsePrice(submittedMaxPrice);
 
-  minPriceInput.value = normalizedMinPrice ?? '';
-  maxPriceInput.value = normalizedMaxPrice ?? '';
+  filterInputs.value.minPriceInput = normalizedMinPrice ?? '';
+  filterInputs.value.maxPriceInput = normalizedMaxPrice ?? '';
 
   if (
     normalizedMinPrice !== undefined &&
     normalizedMaxPrice !== undefined &&
     normalizedMinPrice > normalizedMaxPrice
   ) {
-    maxPriceInput.value = normalizedMinPrice;
+    filterInputs.value.maxPriceInput = normalizedMinPrice;
   }
 
-  const appliedMinPrice = parsePrice(minPriceInput.value);
-  const appliedMaxPrice = parsePrice(maxPriceInput.value);
+  const appliedMinPrice = parsePrice(filterInputs.value.minPriceInput);
+  const appliedMaxPrice = parsePrice(filterInputs.value.maxPriceInput);
 
   await router.replace({
     query: {
@@ -241,9 +245,7 @@ const addCurrentProductToCart = (product: Product) => {
       <div class="mt-6 grid items-start gap-6 md:grid-cols-4 lg:gap-8">
         <ProductFilters
           class="hidden md:grid md:sticky md:top-40 md:col-span-1"
-          v-model:min-price-input="minPriceInput"
-          v-model:max-price-input="maxPriceInput"
-          v-model:selected-brands="selectedBrands"
+          v-model:filters="filterInputs"
           :available-brands="availableBrands"
           :is-loading-brands="isLoadingBrands"
           :brand-error="brandError"
