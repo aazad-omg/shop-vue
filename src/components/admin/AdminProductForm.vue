@@ -26,6 +26,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import AdminProductDetailsFields from './AdminProductDetailsFields.vue';
 import AdminProductImageField from './AdminProductImageField.vue';
+import { ROUTES } from '@/constants';
 
 const props = defineProps<{
   mode: 'create' | 'edit';
@@ -185,7 +186,7 @@ const handleSubmit = async () => {
     }
     productSaved = true;
     await removeStoredImages(removedImageUrls.value);
-    await router.push({ name: 'admin-products' });
+    await router.push({ name: ROUTES.ADMIN_PRODUCTS });
   } catch (error) {
     if (uploadedImagePaths.length && !productSaved) {
       for (const path of uploadedImagePaths) {
@@ -244,7 +245,7 @@ const handleSubmit = async () => {
 
     <div class="mt-6 flex flex-col-reverse justify-between gap-3 sm:flex-row">
       <RouterLink
-        :to="{ name: 'admin-products' }"
+        :to="{ name: ROUTES.ADMIN_PRODUCTS }"
         class="inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-stone-600 transition hover:bg-stone-100"
       >
         Cancel

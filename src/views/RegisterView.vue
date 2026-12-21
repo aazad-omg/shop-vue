@@ -53,7 +53,7 @@ const onSubmit = async () => {
   }
 
   toast.success('Successfully registered');
-  await router.push('/login');
+  await router.push(ROUTES.LOGIN);
 };
 </script>
 

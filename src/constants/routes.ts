@@ -6,7 +6,7 @@ export const ROUTES = {
   PURCHASE: 'purchase',
   ADMIN_LAYOUT: 'admin-layout',
   ADMIN_DASHBOARD: 'admin-dashboard',
-  ADMIN_PRODUCTS: 'admin-products',
+  ADMIN_PRODUCTS: 'admin-product',
   ADMIN_CATEGORIES: 'admin-categories',
   ADMIN_PRODUCT_CREATE: 'admin-product-create',
   ADMIN_PRODUCT_EDIT: 'admin-product-edit',

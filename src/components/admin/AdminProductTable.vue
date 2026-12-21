@@ -39,6 +39,7 @@ import type { Product } from '@/types';
 import { deleteProduct, deleteProducts } from '@/services';
 import { unsplashUrl } from '@/helpers/imageResizer';
 import TableHeadSorter from './TableHeadSorter.vue';
+import { ROUTES } from '@/constants';
 
 type AdminProductRow = Product & Partial<Pick<AdminProduct, 'sku' | 'stock' | 'status'>>;
 
@@ -297,7 +298,7 @@ const thumbnailUrl = (url?: string) =>
               <Tooltip>
                 <TooltipTrigger as-child>
                   <RouterLink
-                    :to="{ name: 'admin-product-edit', params: { id: row.original.id } }"
+                    :to="{ name: ROUTES.ADMIN_PRODUCT_EDIT, params: { id: row.original.id } }"
                     class="inline-flex size-9 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white hover:text-stone-800"
                     :aria-label="`Edit ${row.original.name}`"
                   >
