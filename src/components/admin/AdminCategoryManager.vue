@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { Plus, Trash2 } from '@lucide/vue';
+import { useCategories } from '@/composables';
+import { Trash2 } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import { useCategories } from '@/composables';
-import { createCategory, deleteCategory } from '@/services';
-import { useUiStore } from '@/stores';
 import ConfirmationDialog from '../ConfirmationDialog.vue';
 import { Button, Skeleton } from '../ui';
+import AddCategoryForm from './AddCategoryForm.vue';
 
-const uiStore = useUiStore();
 const {
   categories,
   isLoading: categoriesLoading,
   error: categoriesError,
   fetchCategories,
+  addCategory: addCategoryAndRefresh,
+  removeCategory,
 } = useCategories();
-const categoryName = ref('');
 const isAddingCategory = ref(false);
 const removingCategoryId = ref<string | null>(null);
 const isRemoveDialogOpen = ref(false);
@@ -27,31 +26,10 @@ const removeDialogConfig = computed(() => ({
   confirmLabel: 'Remove category',
 }));
 
-const slugify = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-const addCategory = async () => {
-  const name = categoryName.value.trim();
-  if (!name) {
-    toast.error('Enter a category name');
-    return;
-  }
-
-  const slug = slugify(name);
-  if (!slug) {
-    toast.error('Enter a valid category name');
-    return;
-  }
-
+const addCategory = async (name: string, slug: string) => {
   isAddingCategory.value = true;
   try {
-    await createCategory(name, slug);
-    categoryName.value = '';
-    await fetchCategories();
+    await addCategoryAndRefresh(name, slug);
     toast.success('Category added');
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Failed to add category');
@@ -71,17 +49,14 @@ const confirmRemoveCategory = async () => {
   if (!category || removingCategoryId.value) return;
 
   removingCategoryId.value = category.id;
-  uiStore.startSpinner();
   try {
-    await deleteCategory(category.id);
-    await fetchCategories();
+    await removeCategory(category.id);
     toast.success('Category removed');
     categoryToRemove.value = null;
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Failed to remove category');
   } finally {
     removingCategoryId.value = null;
-    uiStore.stopSpinner();
   }
 };
 
@@ -95,24 +70,7 @@ onMounted(() => fetchCategories());
         <h2 class="text-base font-semibold text-stone-900">Categories</h2>
         <p class="mt-1 text-sm text-stone-500">Add or remove product categories</p>
       </div>
-      <form class="flex w-full gap-2 sm:w-auto" @submit.prevent="addCategory">
-        <label class="sr-only" for="category-name">Category name</label>
-        <input
-          id="category-name"
-          v-model="categoryName"
-          type="text"
-          placeholder="Category name"
-          class="h-10 min-w-0 flex-1 rounded-xl border border-stone-200 px-3 text-sm text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-400 focus:ring-4 focus:ring-stone-100 sm:w-52"
-        />
-        <Button
-          type="submit"
-          :disabled="isAddingCategory"
-          class="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-900 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Plus class="size-4" />
-          Add
-        </Button>
-      </form>
+      <AddCategoryForm :is-adding-category="isAddingCategory" @add="addCategory" />
     </div>
 
     <div v-if="categoriesLoading" role="status">

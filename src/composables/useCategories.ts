@@ -1,4 +1,8 @@
-import { fetchCategories as fetchCategoriesFromService } from '@/services';
+import {
+  createCategory as createCategoryFromService,
+  deleteCategory as deleteCategoryFromService,
+  fetchCategories as fetchCategoriesFromService,
+} from '@/services';
 import type { Category } from '@/types/product';
 import { onScopeDispose, ref } from 'vue';
 
@@ -62,6 +66,16 @@ export function useCategories() {
     }
   };
 
+  const addCategory = async (name: string, slug: string) => {
+    await createCategoryFromService(name, slug);
+    await fetchCategories();
+  };
+
+  const removeCategory = async (id: string) => {
+    await deleteCategoryFromService(id);
+    await fetchCategories();
+  };
+
   onScopeDispose(cancelFetch);
 
   return {
@@ -70,6 +84,8 @@ export function useCategories() {
     isLoaded,
     error,
     fetchCategories,
+    addCategory,
+    removeCategory,
     cancelFetch,
   };
 }

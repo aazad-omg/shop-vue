@@ -2,11 +2,12 @@
 import { LayoutDashboard, Package, Tags } from '@lucide/vue';
 import AdminNavbar from '@/components/AdminNavbar.vue';
 import AppFooterCompact from '@/components/AppFooterCompact.vue';
+import { ROUTES } from '@/constants';
 
 const navigation = [
-  { label: 'Overview', name: 'admin-dashboard', icon: LayoutDashboard },
-  { label: 'Products', name: 'admin-products', icon: Package },
-  { label: 'Categories', name: 'admin-categories', icon: Tags },
+  { label: 'Overview', name: ROUTES.ADMIN_DASHBOARD, icon: LayoutDashboard },
+  { label: 'Products', name: ROUTES.ADMIN_PRODUCTS, icon: Package },
+  { label: 'Categories', name: ROUTES.ADMIN_CATEGORIES, icon: Tags },
 ];
 </script>
 
@@ -27,6 +28,11 @@ const navigation = [
             :key="item.name"
             :to="{ name: item.name }"
             class="flex shrink-0 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-lg font-medium text-brand-900 transition-colors hover:bg-stone-100 hover:text-stone-950"
+            :class="{
+              'border-stone-200 bg-white text-stone-950 shadow-sm': (
+                $route.name as string
+              )?.startsWith(item.name),
+            }"
             active-class="border-stone-200 bg-white text-stone-950 shadow-sm"
             exact-active-class="border-stone-200 bg-white text-stone-950 shadow-sm"
           >

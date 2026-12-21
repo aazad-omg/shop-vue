@@ -18,6 +18,7 @@ import { useRouter } from 'vue-router';
 import { useProducts } from '@/composables';
 import { handleImageFallback } from '@/helpers';
 import { unsplashUrl } from '@/helpers/imageResizer';
+import { ROUTES } from '@/constants';
 
 const router = useRouter();
 const searchElement = ref<HTMLElement | null>(null);
@@ -83,7 +84,7 @@ const handleSearchShortcut = (event: KeyboardEvent) => {
 
 const handleProductSelect = (product: Product) => {
   router.push({
-    name: 'product-detail',
+    name: ROUTES.PRODUCT_DETAIL,
     params: { slug: product.slug },
     query: { id: product.id },
   });

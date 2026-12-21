@@ -2,6 +2,7 @@
 import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
+import { ROUTES } from '@/constants';
 import { AdminProductForm } from '@/components/admin';
 
 const route = useRoute();
@@ -12,7 +13,7 @@ const mode = computed(() => (route.name === 'admin-product-edit' ? 'edit' : 'cre
   <section class="space-y-6">
     <header>
       <RouterLink
-        :to="{ name: 'admin-products' }"
+        :to="{ name: ROUTES.ADMIN_PRODUCTS }"
         class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-stone-500 transition hover:text-stone-900"
       >
         <ArrowLeft class="size-4" />

@@ -8,6 +8,7 @@ import {
 } from '@/components/product';
 import { Spinner } from '@/components/ui/spinner';
 import { useCartDrawer, useCategories, useProducts } from '@/composables';
+import { ROUTES } from '@/constants';
 import { fetchProductBrands } from '@/services';
 import { useCartStore } from '@/stores';
 import type { Product } from '@/types';
@@ -269,7 +270,7 @@ const addCurrentProductToCart = (product: Product) => {
                 v-for="product in products"
                 :key="product.id"
                 :to="{
-                  name: 'product-detail',
+                  name: ROUTES.PRODUCT_DETAIL,
                   params: { slug: product.slug },
                   query: { id: product.id },
                 }"
