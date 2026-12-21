@@ -43,6 +43,23 @@ export type FilterInputs = {
   selectedBrands: string[];
 };
 
+export type ValidatedField<T> = {
+  $model: T;
+  $error: boolean;
+  $errors: { $message: unknown }[];
+};
+
+export type ProductValidation = {
+  name: ValidatedField<string>;
+  brand: ValidatedField<string>;
+  slug: ValidatedField<string>;
+  subtitle: ValidatedField<string>;
+  price: ValidatedField<number>;
+  stock: ValidatedField<number>;
+  categories: ValidatedField<string[]>;
+  description: ValidatedField<string>;
+};
+
 export type ProductBannerSlide = {
   image: string;
   alt: string;

@@ -33,11 +33,14 @@ const props = withDefaults(
   },
 );
 
-const model = defineModel<string>({ required: true });
+const model = defineModel<string | number>({ required: true });
 
 const updateModel = (value: string | number) => {
-  const nextValue = String(value);
-  model.value = props.trim ? nextValue.trim() : nextValue;
+  if (props.type === 'number' && value === '') {
+    model.value = 0;
+    return;
+  }
+  model.value = props.trim && typeof value === 'string' ? value.trim() : value;
 };
 </script>
 
@@ -54,6 +57,8 @@ const updateModel = (value: string | number) => {
         { 'cursor-not-allowed': disabled },
       ]"
     >
+      <!-- for the currency prefix-->
+      <slot name="prefix" />
       <InputGroupInput
         :id="id"
         :name="id"

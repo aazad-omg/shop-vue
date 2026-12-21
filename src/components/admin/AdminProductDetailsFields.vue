@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import FormErrorMessage from '@/components/FormErrorMessage.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
+import ValidatedInput from '@/components/ValidatedInput.vue';
+import CategoryMultiSelect from '@/components/admin/CategoryMultiSelect.vue';
+import { InputGroupAddon } from '@/components/ui/input-group';
 import {
   Select,
   SelectContent,
@@ -10,26 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { getFieldErrorMessage } from '@/helpers';
-import type { Category } from '@/types/product';
-
-type ValidatedField<T> = {
-  $model: T;
-  $error: boolean;
-  $errors: { $message: unknown }[];
-};
-
-type ProductValidation = {
-  name: ValidatedField<string>;
-  brand: ValidatedField<string>;
-  slug: ValidatedField<string>;
-  subtitle: ValidatedField<string>;
-  price: ValidatedField<number | null>;
-  stock: ValidatedField<number | null>;
-  categories: ValidatedField<string[]>;
-  description: ValidatedField<string>;
-};
+import type { Category, ProductValidation } from '@/types/product';
 
 const props = defineProps<{
   validation: ProductValidation;
@@ -48,149 +33,88 @@ const emit = defineEmits<{
 
 <template>
   <div class="space-y-6">
-    <label class="block">
-      <span class="mb-2 block text-sm font-medium text-stone-700">
-        Product name <span class="text-red-700" aria-hidden="true">*</span>
-      </span>
-      <input
-        v-model.trim="validation.name.$model"
-        placeholder="e.g. Apple Watch SE"
-        :aria-invalid="validation.name.$error"
-        class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-      />
-      <FormErrorMessage>
-        {{ getFieldErrorMessage(validation.name) }}
-      </FormErrorMessage>
-    </label>
+    <ValidatedInput
+      id="product-name"
+      v-model="validation.name.$model"
+      label="Product name"
+      placeholder="e.g. Apple Watch SE"
+      :validation="validation.name"
+      required
+      trim
+    />
 
-    <label class="block">
-      <span class="mb-2 block text-sm font-medium text-stone-700">
-        Brand <span class="text-red-700" aria-hidden="true">*</span>
-      </span>
-      <input
-        v-model.trim="validation.brand.$model"
-        placeholder="e.g. Apple"
-        :aria-invalid="validation.brand.$error"
-        class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-      />
-      <FormErrorMessage>
-        {{ getFieldErrorMessage(validation.brand) }}
-      </FormErrorMessage>
-    </label>
+    <ValidatedInput
+      id="product-brand"
+      v-model="validation.brand.$model"
+      label="Brand"
+      placeholder="e.g. Apple"
+      :validation="validation.brand"
+      required
+      trim
+    />
 
     <div class="grid gap-5 sm:grid-cols-2">
-      <label class="block">
-        <span class="mb-2 block text-sm font-medium text-stone-700">
-          Slug <span class="text-red-700" aria-hidden="true">*</span>
-        </span>
-        <input
-          v-model.trim="validation.slug.$model"
-          placeholder="apple-watch-se"
-          :aria-invalid="validation.slug.$error"
-          class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-          @input="emit('slug-manual-edit')"
-        />
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(validation.slug) }}
-        </FormErrorMessage>
-      </label>
-      <label class="block">
-        <span class="mb-2 block text-sm font-medium text-stone-700">
-          Subtitle <span class="text-red-700" aria-hidden="true">*</span>
-        </span>
-        <input
-          v-model.trim="validation.subtitle.$model"
-          placeholder="Stay connected and active"
-          :aria-invalid="validation.subtitle.$error"
-          class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-        />
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(validation.subtitle) }}
-        </FormErrorMessage>
-      </label>
+      <ValidatedInput
+        id="product-slug"
+        v-model="validation.slug.$model"
+        label="Slug"
+        placeholder="apple-watch-se"
+        :validation="validation.slug"
+        required
+        trim
+        @input="emit('slug-manual-edit')"
+      />
+
+      <ValidatedInput
+        id="product-subtitle"
+        v-model="validation.subtitle.$model"
+        label="Subtitle"
+        placeholder="Stay connected and active"
+        :validation="validation.subtitle"
+        required
+        trim
+      />
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2">
-      <label class="block">
-        <span class="mb-2 block text-sm font-medium text-stone-700">
-          Price <span class="text-red-700" aria-hidden="true">*</span>
-        </span>
-        <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-stone-400">NPR</span>
-          <input
-            v-model.number="validation.price.$model"
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="0.00"
-            :aria-invalid="validation.price.$error"
-            class="h-11 w-full rounded-xl border border-stone-200 bg-white pl-12 pr-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-          />
-        </div>
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(validation.price) }}
-        </FormErrorMessage>
-      </label>
-      <label class="block">
-        <span class="mb-2 block text-sm font-medium text-stone-700">
-          Stock quantity <span class="text-red-700" aria-hidden="true">*</span>
-        </span>
-        <input
-          v-model.number="validation.stock.$model"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="0"
-          :aria-invalid="validation.stock.$error"
-          class="h-11 w-full rounded-xl border border-stone-200 bg-white px-3.5 text-sm text-stone-800 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100"
-        />
-        <FormErrorMessage>
-          {{ getFieldErrorMessage(validation.stock) }}
-        </FormErrorMessage>
-      </label>
+      <ValidatedInput
+        id="product-price"
+        v-model="validation.price.$model"
+        label="Price"
+        type="number"
+        placeholder="0.00"
+        :validation="validation.price"
+        required
+      >
+        <template #prefix>
+          <InputGroupAddon>NPR</InputGroupAddon>
+        </template>
+      </ValidatedInput>
+
+      <ValidatedInput
+        id="product-stock"
+        v-model="validation.stock.$model"
+        label="Stock quantity"
+        type="number"
+        placeholder="0"
+        :validation="validation.stock"
+        required
+      />
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2">
-      <fieldset>
-        <legend class="mb-2 block text-sm font-medium text-stone-700">
+      <fieldset class="min-w-0">
+        <legend id="product-categories-label" class="mb-2 block text-sm font-medium text-stone-700">
           Categories <span class="text-red-700" aria-hidden="true">*</span>
         </legend>
-        <Select v-model="validation.categories.$model" multiple>
-          <SelectTrigger
-            :aria-invalid="validation.categories.$error"
-            class="h-11 w-full rounded-xl border-stone-200 bg-white px-3.5 hover:cursor-pointer"
-          >
-            <SelectValue placeholder="Select categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Categories</SelectLabel>
-              <div
-                v-if="categoriesLoading"
-                class="flex justify-center items-center py-10 gap-2 text-sm text-stone-500"
-                role="status"
-              >
-                <Spinner class="size-8 text-brand-700" aria-hidden="true" />
-                <p class="text-brand-700 font-medium">Loading categories...</p>
-              </div>
-              <p v-else-if="categoriesError" role="alert" class="text-sm text-red-700">
-                {{ categoriesError }}
-              </p>
-              <template v-else-if="categories.length">
-                <SelectItem
-                  v-for="category in categories"
-                  :key="category.id"
-                  :value="category.id"
-                  class="hover:bg-stone-100 data-[state=checked]:bg-stone-100 hover:cursor-pointer"
-                >
-                  {{ category.name }}
-                </SelectItem>
-              </template>
-              <p v-else class="text-sm text-stone-500">No categories available.</p>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <FormErrorMessage>
+        <CategoryMultiSelect
+          v-model="validation.categories.$model"
+          :categories="categories"
+          :loading="categoriesLoading"
+          :error="categoriesError"
+          :invalid="validation.categories.$error"
+        />
+        <FormErrorMessage id="product-categories-error">
           {{ getFieldErrorMessage(validation.categories) }}
         </FormErrorMessage>
       </fieldset>
@@ -199,7 +123,7 @@ const emit = defineEmits<{
         <span class="mb-2 block text-sm font-medium text-stone-700">Publishing status</span>
         <Select v-model="publishingStatus">
           <SelectTrigger
-            class="h-11 w-full rounded-xl border-stone-200 bg-white px-3.5 text-stone-600 hover:cursor-pointer"
+            class="w-full rounded-xl border-stone-200 px-3.5 text-stone-600 hover:cursor-pointer"
           >
             <SelectValue placeholder="Select status" />
           </SelectTrigger>

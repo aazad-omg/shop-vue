@@ -14,7 +14,9 @@ export type {
   ProductCardProps,
   ProductOptions,
   ProductSampleReview,
+  ProductValidation,
   ProductWithCategories,
   UpdateProductInput,
+  ValidatedField,
 } from './product';
 export type { Profile, FetchedProfile } from './profile';
