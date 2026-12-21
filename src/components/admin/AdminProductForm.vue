@@ -80,8 +80,8 @@ const form = reactive({
   subtitle: '',
   brand: '',
   categories: [] as string[],
-  price: null as number | null,
-  stock: null as number | null,
+  price: 0,
+  stock: 0,
   is_active: true,
   description: '',
 });
@@ -114,7 +114,7 @@ onMounted(async () => {
   form.subtitle = product.subtitle;
   form.brand = product.brand ?? '';
   form.price = product.price;
-  form.stock = product.stock ?? null;
+  form.stock = product.stock ?? 0;
   form.is_active = product.is_active ?? true;
   form.description = product.description;
   form.categories = product.categories.map((category) => category.id);
@@ -149,7 +149,7 @@ const handleSubmit = async () => {
   }
 
   const isValid = await v$.value.$validate();
-  if (!isValid || form.price === null || form.stock === null) return;
+  if (!isValid) return;
 
   isSubmitting.value = true;
   submitError.value = '';
