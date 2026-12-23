@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getFieldErrorMessage } from '@/helpers';
+import type { ValidatedField } from '@/types';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
 import ValidatedInput from '../ValidatedInput.vue';
@@ -12,8 +13,8 @@ const phoneCountry = defineModel<CountryCode>('phoneCountry', { required: true }
 defineProps<{
   isLoading: boolean;
   profileValidation: {
-    name: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
-    email: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
+    name: ValidatedField<string>;
+    email: ValidatedField<string>;
     phone: {
       $model: string;
       $error: boolean;

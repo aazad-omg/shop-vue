@@ -233,7 +233,7 @@ const addCurrentProductToCart = (product: Product) => {
 
 <template>
   <!-- Root div -->
-  <div class="min-h-screen w-full bg-amber-50">
+  <div class="min-h-screen w-full bg-amber-50 dark:bg-dark-canvas dark:text-dark-text">
     <CategoryNavBar
       v-if="categoriesLoaded"
       :categories="categories"
@@ -262,7 +262,7 @@ const addCurrentProductToCart = (product: Product) => {
             <ProductCardSkeleton v-for="index in 8" :key="index" />
           </div>
 
-          <p v-else-if="error" class="py-16 text-center text-red-700" role="alert">
+          <p v-else-if="error" class="py-16 text-center text-red-700 dark:text-red-400" role="alert">
             Could not load products: {{ error }}
           </p>
 
@@ -285,7 +285,7 @@ const addCurrentProductToCart = (product: Product) => {
               </RouterLink>
             </div>
 
-            <p v-if="products.length === 0" class="py-16 text-center text-stone-600">
+            <p v-if="products.length === 0" class="py-16 text-center text-stone-600 dark:text-stone-300">
               No products match these filters.
             </p>
           </div>
@@ -293,7 +293,9 @@ const addCurrentProductToCart = (product: Product) => {
           <div ref="loadMoreTrigger" class="flex justify-center py-8">
             <Spinner class="size-10" aria-hidden="true" v-if="isLoading" />
 
-            <p v-else-if="!hasMore" class="text-sm text-gray-500">You've reached the end.</p>
+            <p v-else-if="!hasMore" class="text-sm text-gray-500 dark:text-stone-400">
+              You've reached the end.
+            </p>
           </div>
         </section>
       </div>

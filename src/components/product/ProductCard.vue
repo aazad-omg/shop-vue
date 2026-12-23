@@ -29,7 +29,9 @@ const cardImage = computed(() => {
 </script>
 
 <template>
-  <Card class="group w-full overflow-hidden gap-0 p-0 transition-shadow hover:shadow-md">
+  <Card
+    class="group w-full overflow-hidden gap-0 p-0 transition-shadow hover:shadow-md dark:border-dark-border dark:bg-dark-surface"
+  >
     <div class="relative">
       <img
         :src="cardImage"
@@ -49,24 +51,26 @@ const cardImage = computed(() => {
     </div>
 
     <CardHeader class="gap-1 px-4 pt-4 pb-0">
-      <CardTitle class="text-lg font-semibold text-gray-800 line-clamp-1">
+      <CardTitle class="text-lg font-semibold text-gray-800 line-clamp-1 dark:text-stone-100">
         {{ props.product.name }}
       </CardTitle>
 
-      <CardDescription class="min-h-10">{{ props.product.subtitle }}</CardDescription>
+      <CardDescription class="min-h-10 dark:text-stone-300">
+        {{ props.product.subtitle }}
+      </CardDescription>
     </CardHeader>
 
     <CardContent class="px-4 pt-3 pb-4">
       <!-- eslint-disable-next-line vue/no-v-html -->
       <section
-        class="rich-text min-h-10 text-sm text-gray-600 line-clamp-2"
+        class="rich-text min-h-10 text-sm text-gray-600 line-clamp-2 dark:text-stone-300"
         :aria-label="`${props.product.name} description`"
         v-html="sanitizeHtml(props.product.description)"
       />
       <div class="mt-3 flex items-center justify-between">
-        <p class="text-sm text-amber-500" role="img" aria-label="Rating">⭐</p>
-        <p class="flex items-center text-lg font-bold text-brand">
-          <NepaliRupee :size="17" color="#2a3a5e" :stroke-width="2.75" />
+        <p class="text-sm text-amber-500 dark:text-dark-clay" role="img" aria-label="Rating">⭐</p>
+        <p class="flex items-center text-lg font-bold text-brand dark:text-dark-brand">
+          <NepaliRupee :size="17" :stroke-width="2.75" />
           <span class="pl-0.5">{{ props.product.price.toFixed(2) }}</span>
         </p>
       </div>

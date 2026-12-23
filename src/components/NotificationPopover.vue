@@ -39,7 +39,7 @@ const openShop = (id: string) => {
         class="relative"
         :aria-label="`Open notifications, ${notifications.unreadCount} unread`"
       >
-        <Bell class="size-7" color="#2a3a5e" :stroke-width="2.5" />
+        <Bell class="size-7 text-brand dark:text-stone-100" :stroke-width="2.5" />
         <Badge
           v-if="notifications.unreadCount > 0"
           as="span"

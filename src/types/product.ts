@@ -45,6 +45,7 @@ export type FilterInputs = {
 
 export type ValidatedField<T> = {
   $model: T;
+  $invalid: boolean;
   $error: boolean;
   $errors: { $message: unknown }[];
 };
