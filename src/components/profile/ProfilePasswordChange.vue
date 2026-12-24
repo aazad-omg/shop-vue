@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from '@lucide/vue';
+import type { ValidatedField } from '@/types';
 import { ref, watch } from 'vue';
 import PasswordStrengthIndicator from '../PasswordStrengthIndicator.vue';
 import { Button } from '../ui/button';
@@ -10,8 +11,8 @@ import ValidatedInput from '../ValidatedInput.vue';
 const props = defineProps<{
   isLoading: boolean;
   passwordValidation: {
-    newPassword: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
-    confirmPassword: { $model: string; $error: boolean; $errors: { $message: unknown }[] };
+    newPassword: ValidatedField<string>;
+    confirmPassword: ValidatedField<string>;
     $anyDirty: boolean;
   };
 }>();

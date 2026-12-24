@@ -3,8 +3,10 @@ import FormErrorMessage from '@/components/FormErrorMessage.vue';
 import { Label } from '@/components/ui/label';
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
 import { getFieldErrorMessage } from '@/helpers';
+import { computed } from 'vue';
 
 interface ValidationField {
+  $invalid: boolean;
   $error: boolean;
   $errors: { $message: unknown }[];
 }
@@ -35,6 +37,12 @@ const props = withDefaults(
 
 const model = defineModel<string | number>({ required: true });
 
+const isValid = computed(() => {
+  const value = model.value;
+  const hasValue = typeof value === 'number' || value.trim().length > 0;
+  return !props.validation.$invalid && hasValue;
+});
+
 const updateModel = (value: string | number) => {
   if (props.type === 'number' && value === '') {
     model.value = 0;
@@ -53,7 +61,10 @@ const updateModel = (value: string | number) => {
 
     <InputGroup
       :class="[
-        'has-[[data-slot=input-group-control]:focus-visible]:border-amber-500 has-[[data-slot=input-group-control]:focus-visible]:ring-amber-500/30',
+        {
+          'has-[[data-slot=input-group-control]:focus-visible]:border-success has-[[data-slot=input-group-control]:focus-visible]:ring-success/20':
+            isValid,
+        },
         { 'cursor-not-allowed': disabled },
       ]"
     >

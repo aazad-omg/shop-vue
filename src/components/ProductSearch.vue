@@ -105,7 +105,7 @@ onUnmounted(() => {
   >
     <Combobox :ignore-filter="true">
       <ComboboxAnchor
-        class="flex w-full items-center rounded-md border border-stone-300 bg-white shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20"
+        class="flex w-full items-center rounded-md border border-stone-300 bg-white shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-dark-border dark:bg-dark-secondary dark:focus-within:border-dark-brand dark:focus-within:ring-dark-brand/20"
       >
         <ComboboxInput
           v-model="searchTerm"
@@ -119,7 +119,7 @@ onUnmounted(() => {
           size="icon-sm"
           aria-label="Clear search"
           title="Clear search"
-          class="mr-2 size-8 shrink-0 rounded-sm text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+          class="mr-2 size-8 shrink-0 rounded-sm text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-dark-muted dark:hover:bg-dark-secondary dark:hover:text-dark-text"
           @mousedown.prevent
           @click.stop="clearSearch"
         >

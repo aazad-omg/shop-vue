@@ -17,7 +17,7 @@ const columns = [
 </script>
 
 <template>
-  <footer class="bg-brand-900 text-canvas/80">
+  <footer class="bg-brand-900 text-canvas/80 dark:bg-dark-footer dark:text-dark-muted">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
       <div>
         <ShopLogo class="text-white" />

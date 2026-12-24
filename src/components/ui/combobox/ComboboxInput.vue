@@ -31,7 +31,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     <SearchIcon class="size-4 shrink-0 opacity-50" />
     <ComboboxInput
       data-slot="command-input"
-      :class="'flex h-full w-full rounded-md bg-transparent py-0 text-sm text-stone-800 placeholder:text-stone-400 outline-hidden focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50'"
+      :class="'flex h-full w-full rounded-md bg-transparent py-0 text-sm text-stone-800 placeholder:text-stone-400 outline-hidden focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50 dark:text-stone-100 dark:placeholder:text-stone-400'"
       v-bind="{ ...$attrs, ...forwarded }"
     >
       <slot />

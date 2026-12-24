@@ -18,7 +18,7 @@ const formatCount = (count: number) =>
   <div class="flex items-center gap-1.5">
     <span class="sr-only">Rated {{ rating }} out of 5</span>
     <div class="relative flex" aria-hidden="true">
-      <div class="flex text-line">
+      <div class="flex text-line dark:text-dark-secondary">
         <Star
           v-for="i in 5"
           :key="i"
@@ -28,7 +28,7 @@ const formatCount = (count: number) =>
         />
       </div>
       <div
-        class="absolute inset-0 flex overflow-hidden text-clay"
+        class="absolute inset-0 flex overflow-hidden text-clay dark:text-dark-clay"
         :style="{ width: `${(rating / 5) * 100}%` }"
       >
         <Star

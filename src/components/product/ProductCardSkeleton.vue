@@ -4,7 +4,7 @@ import { Skeleton } from '../ui/skeleton';
 </script>
 
 <template>
-  <Card aria-hidden="true" class="group w-full overflow-hidden gap-0 p-0">
+  <Card aria-hidden="true" class="group w-full overflow-hidden gap-0 p-0 dark:border-dark-border dark:bg-dark-surface">
     <Skeleton class="h-72 w-full" />
     <CardHeader class="gap-2 px-4 pt-4 pb-0">
       <Skeleton class="h-6 w-3/5" />
